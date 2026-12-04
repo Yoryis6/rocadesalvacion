@@ -46,8 +46,22 @@ function parciales() {
   };
 }
 
+// En desarrollo, «/admin» (sin barra final) mostraba el inicio: se redirige a «/admin/».
+// En Vercel lo resuelve cleanUrls.
+function redirigirPanel() {
+  const redirigir = (req, res, siguiente) => {
+    if (req.url === '/admin' || req.url === '/admin.html') { res.statusCode = 301; res.setHeader('Location', '/admin/'); res.end(); return; }
+    siguiente();
+  };
+  return {
+    name: 'redirigir-panel',
+    configureServer(servidor) { servidor.middlewares.use(redirigir); },
+    configurePreviewServer(servidor) { servidor.middlewares.use(redirigir); },
+  };
+}
+
 export default defineConfig({
-  plugins: [parciales()],
+  plugins: [parciales(), redirigirPanel()],
   build: {
     rollupOptions: { input: buscarPaginas() },
     assetsInlineLimit: 0, // nada en línea: compatible con la política de seguridad (CSP)
