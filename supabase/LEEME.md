@@ -13,7 +13,10 @@ Se aplican en el proyecto: menú «SQL Editor» → pegar el contenido → «Run
 
 Los registros públicos están apagados: nadie puede crear su propia cuenta.
 
-1. En Supabase: «Authentication» → «Users» → «Add user» → «Create new user». Correo y contraseña de la persona, marcar «Auto Confirm User».
+1. En Supabase: «Authentication» → «Users» → «Add user» → **«Create new user»** (no «Send invitation»). Correo y contraseña de la persona, marcar «Auto Confirm User».
+   - «Send invitation» deja al usuario sin contraseña y su enlace abre `localhost:3000`, que no existe (pasó el 4/12/2026).
+   - El usuario del panel es distinto de la cuenta para entrar a supabase.com, aunque use el mismo correo; tiene su propia contraseña.
+   - Revisar el correo letra por letra: un correo mal escrito da «Correo o contraseña incorrectos».
 2. En «SQL Editor», con el correo de esa persona:
 
 ```sql

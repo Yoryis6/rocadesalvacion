@@ -169,6 +169,7 @@ supabase/LEEME.md             Cómo aplicar las migraciones y crear administrado
   - Videos solo por enlace de Facebook; fotos reducidas en el navegador antes de subir (máx. 5 MB en la carpeta).
   - Si la base de datos no responde en 4 s o no hay `.env`, el sitio muestra los datos de `public/data/*.json`.
   - La clave secreta y la contraseña de la base de datos nunca van en el código ni en el chat.
+  - 4/12/2026: primer administrador del panel creado y funcionando. Los usuarios del panel se crean con «Add user» → «Create new user» y «Auto Confirm User», nunca con «Send invitation» (ver `supabase/LEEME.md`). El archivo `.env` lo crea el usuario en su PC (las herramientas remotas no pueden escribirlo).
 - 4/12/2026: en `console.error`, `console.log` y similares, el primer argumento siempre es un texto fijo; los datos van como argumentos aparte (regla de seguridad del análisis de código).
 
 ---
