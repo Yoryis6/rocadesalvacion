@@ -149,6 +149,9 @@ public/data/*.json            Contenido semanal (HOY SON DATOS DE EJEMPLO)
 - 3/12/2026: **crédito en el pie de todas las páginas**: «Sitio hecho por Infinity Systems®» con enlace a https://www.infinitysystems.tech (nueva pestaña), a la derecha junto al botón de volver arriba (`src/parciales/pie.html`, estilos `.pie__credito` en `componentes.css`).
 - 3/12/2026: **repositorio en GitHub**: https://github.com/Yoryis6/rocadesalvacion (rama `main`). El usuario lo creó y pidió enlazarlo el mismo día. La propuesta en Word (`*.docx`) no se sube (`.gitignore`). Aún **no se publica** en Vercel: eso espera a que el usuario apruebe el sitio.
 - Flujo con GitHub: antes de cambiar algo en el PC, `git pull`; después de verificar, `git add .`, `git commit -m "qué cambió"` y `git push`. Cada envío a `main` dispara `.github/workflows/mantenimiento.yml`.
+- 4/12/2026: el archivo `.github/workflows/mantenimiento.yml` está protegido en el PC (las herramientas remotas no pueden escribirlo). Los cambios a ese archivo se hacen en GitHub y el usuario los trae con `git pull`.
+- 4/12/2026: la revisión «Claves filtradas en el historial» necesita el permiso `pull-requests: read` en su trabajo; sin él falla en las propuestas automáticas de actualización (Dependabot).
+- 4/12/2026: en `console.error`, `console.log` y similares, el primer argumento siempre es un texto fijo; los datos van como argumentos aparte (regla de seguridad del análisis de código).
 
 ---
 
