@@ -48,8 +48,17 @@ async function entrar(e) {
   mensaje(aviso, '', 'Entrando…');
   const { error } = await supabase.auth.signInWithPassword({ email: datos.get('correo'), password: datos.get('clave') });
   boton.disabled = false;
-  if (error) mensaje(aviso, 'error', 'Correo o contraseña incorrectos.');
-  else formulario.reset();
+  if (!error) { formulario.reset(); return; }
+  console.error('No se pudo iniciar sesión:', error.code, error.status);
+  const motivos = {
+    invalid_credentials: 'Correo o contraseña incorrectos. Revisa mayúsculas y que el correo sea exactamente el registrado.',
+    email_not_confirmed: 'Este usuario aún no está confirmado. En Supabase: Authentication → Users → abre el usuario → «Confirm user».',
+    user_banned: 'Este usuario está bloqueado. Pídele al administrador que lo revise.',
+    over_request_rate_limit: 'Demasiados intentos seguidos. Espera unos minutos e intenta de nuevo.',
+  };
+  const texto = motivos[error.code]
+    ?? (error.status === 0 || !error.status ? 'No hay conexión con la base de datos. Revisa internet y el archivo .env.' : `No se pudo entrar (código: ${error.code ?? error.status}).`);
+  mensaje(aviso, 'error', texto);
 }
 
 async function abrirPanel(usuario) {
