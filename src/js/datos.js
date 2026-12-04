@@ -30,7 +30,8 @@ export async function cargarContenido() {
       if (!lista.length) return vacio(contenedor);
       contenedor.replaceChildren(...lista.map(tipo.pintar));
     } catch (error) {
-      console.error(`No se pudo cargar ${tipo.archivo}.json`, error);
+      // Texto fijo como primer argumento: un texto armado con datos puede alterar el formato del mensaje
+      console.error('No se pudo cargar el archivo de datos:', tipo.archivo, error);
       vacio(contenedor);
     }
   }));
