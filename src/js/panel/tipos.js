@@ -1,0 +1,139 @@
+// Qué se puede actualizar desde el panel y cómo es el formulario de cada cosa.
+// Para agregar un campo nuevo: primero la columna en Supabase (migración), luego aquí.
+//
+// Tipos de campo: texto, area (texto largo), fecha, hora, numero, lista (opciones),
+// casilla (sí/no), enlace (dirección web) e imagen (se reduce y se sube a la carpeta de fotos).
+
+export const DIAS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+export const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+const MINISTERIOS = [
+  ['jovenes', 'Jóvenes'], ['damas', 'Damas'], ['caballeros', 'Caballeros'],
+  ['ninos', 'Niños y escuela dominical'], ['servicio-social', 'Servicio social'], ['general', 'General de la iglesia'],
+];
+const CONTENIDO = ['administrador', 'editor'];
+
+const fechaLarga = (iso) => {
+  if (!iso) return '';
+  const [a, m, d] = iso.slice(0, 10).split('-').map(Number);
+  return new Date(a, m - 1, d).toLocaleDateString('es-CO', { day: 'numeric', month: 'short', year: 'numeric' });
+};
+const hora = (h) => (h ? h.slice(0, 5) : '');
+
+export const TIPOS = {
+  eventos: {
+    nombre: 'Eventos',
+    roles: CONTENIDO,
+    orden: { columna: 'fecha', ascendente: false },
+    visible: 'publicado',
+    campos: [
+      { nombre: 'titulo', etiqueta: 'Título del evento', tipo: 'texto', requerido: true, maximo: 120 },
+      { nombre: 'fecha', etiqueta: 'Fecha', tipo: 'fecha', requerido: true },
+      { nombre: 'hora', etiqueta: 'Hora', tipo: 'hora' },
+      { nombre: 'lugar', etiqueta: 'Lugar', tipo: 'texto', maximo: 120 },
+      { nombre: 'descripcion', etiqueta: 'Descripción', tipo: 'area', maximo: 600 },
+      { nombre: 'imagen', etiqueta: 'Imagen del evento', tipo: 'imagen', carpeta: 'eventos' },
+      { nombre: 'publicado', etiqueta: 'Mostrar en el sitio', tipo: 'casilla', inicial: true },
+    ],
+    resumen: (f) => [f.titulo, `${fechaLarga(f.fecha)}${f.hora ? ' · ' + hora(f.hora) : ''}${f.lugar ? ' · ' + f.lugar : ''}`],
+  },
+
+  predicas: {
+    nombre: 'Prédicas',
+    roles: CONTENIDO,
+    orden: { columna: 'fecha', ascendente: false },
+    visible: 'publicado',
+    campos: [
+      { nombre: 'titulo', etiqueta: 'Título de la prédica', tipo: 'texto', requerido: true, maximo: 120 },
+      { nombre: 'predicador', etiqueta: 'Predicador', tipo: 'texto', requerido: true, maximo: 80, inicial: 'Pastor José Sarmiento' },
+      { nombre: 'serie', etiqueta: 'Serie (opcional)', tipo: 'texto', maximo: 80 },
+      { nombre: 'fecha', etiqueta: 'Fecha', tipo: 'fecha', requerido: true },
+      { nombre: 'enlace', etiqueta: 'Enlace del video en Facebook', tipo: 'enlace', requerido: true,
+        patron: '^https://(www\\.|m\\.|web\\.)?(facebook\\.com|fb\\.watch)/.+', ayuda: 'Copia el enlace del video desde Facebook (botón Compartir → Copiar enlace).' },
+      { nombre: 'imagen', etiqueta: 'Miniatura (opcional)', tipo: 'imagen', carpeta: 'predicas' },
+      { nombre: 'publicado', etiqueta: 'Mostrar en el sitio', tipo: 'casilla', inicial: true },
+    ],
+    resumen: (f) => [f.titulo, `${f.predicador} · ${fechaLarga(f.fecha)}`],
+  },
+
+  servicios: {
+    nombre: 'Horarios de servicios',
+    roles: CONTENIDO,
+    orden: { columna: 'dia', ascendente: true },
+    visible: 'publicado',
+    campos: [
+      { nombre: 'nombre', etiqueta: 'Nombre del servicio', tipo: 'texto', requerido: true, maximo: 80, ayuda: 'Ejemplo: Servicio dominical, Escuela dominical, Reunión de jóvenes.' },
+      { nombre: 'dia', etiqueta: 'Día', tipo: 'lista', requerido: true, opciones: DIAS.map((d, i) => [String(i), d]), numero: true },
+      { nombre: 'hora', etiqueta: 'Hora de inicio', tipo: 'hora', requerido: true },
+      { nombre: 'duracion_minutos', etiqueta: 'Duración en minutos', tipo: 'numero', requerido: true, minimo: 15, maximoNumero: 600, inicial: 120,
+        ayuda: 'Se usa para mostrar «En vivo ahora» mientras dura el servicio.' },
+      { nombre: 'publicado', etiqueta: 'Mostrar en el sitio', tipo: 'casilla', inicial: true },
+    ],
+    resumen: (f) => [f.nombre, `${DIAS[f.dia]} · ${hora(f.hora)} · ${f.duracion_minutos} min`],
+  },
+
+  testimonios: {
+    nombre: 'Testimonios',
+    roles: CONTENIDO,
+    orden: { columna: 'creado', ascendente: false },
+    visible: 'aprobado',
+    textoVisible: ['Aprobar', 'Quitar aprobación'],
+    campos: [
+      { nombre: 'nombre', etiqueta: 'Nombre (como se mostrará)', tipo: 'texto', requerido: true, maximo: 80, ayuda: 'Puede ser solo el nombre o «Hermana María».' },
+      { nombre: 'ministerio', etiqueta: 'Ministerio (opcional)', tipo: 'texto', maximo: 80 },
+      { nombre: 'cita', etiqueta: 'Testimonio', tipo: 'area', requerido: true, minimoTexto: 10, maximo: 600 },
+      { nombre: 'aprobado', etiqueta: 'Aprobado: mostrar en el sitio', tipo: 'casilla', inicial: true },
+    ],
+    resumen: (f) => [f.nombre, `${f.cita.slice(0, 90)}${f.cita.length > 90 ? '…' : ''}`],
+  },
+
+  cumpleanos: {
+    nombre: 'Cumpleaños',
+    roles: CONTENIDO,
+    orden: { columna: 'mes', ascendente: true },
+    visible: 'publicado',
+    campos: [
+      { nombre: 'nombre', etiqueta: 'Nombre', tipo: 'texto', requerido: true, maximo: 80 },
+      { nombre: 'dia', etiqueta: 'Día', tipo: 'numero', requerido: true, minimo: 1, maximoNumero: 31 },
+      { nombre: 'mes', etiqueta: 'Mes', tipo: 'lista', requerido: true, opciones: MESES.map((m, i) => [String(i + 1), m]), numero: true },
+      { nombre: 'consentimiento', etiqueta: 'La persona autorizó publicar su cumpleaños (obligatorio)', tipo: 'casilla', requerido: true },
+      { nombre: 'publicado', etiqueta: 'Mostrar en el sitio', tipo: 'casilla', inicial: true },
+    ],
+    resumen: (f) => [f.nombre, `${f.dia} de ${MESES[f.mes - 1]?.toLowerCase() ?? ''}`],
+  },
+
+  fotos: {
+    nombre: 'Fotos de ministerios',
+    roles: CONTENIDO,
+    orden: { columna: 'creado', ascendente: false },
+    visible: 'publicado',
+    campos: [
+      { nombre: 'ministerio', etiqueta: 'Ministerio', tipo: 'lista', requerido: true, opciones: MINISTERIOS },
+      { nombre: 'imagen', etiqueta: 'Foto', tipo: 'imagen', requerido: true, carpeta: 'fotos',
+        ayuda: 'Solo fotos con autorización. Fotos de niños: con autorización escrita de sus padres.' },
+      { nombre: 'descripcion', etiqueta: 'Descripción corta', tipo: 'texto', maximo: 200 },
+      { nombre: 'publicado', etiqueta: 'Mostrar en el sitio', tipo: 'casilla', inicial: true },
+    ],
+    resumen: (f) => [MINISTERIOS.find(([v]) => v === f.ministerio)?.[1] ?? f.ministerio, f.descripcion || 'Sin descripción'],
+    miniatura: 'imagen',
+  },
+
+  peticiones_oracion: {
+    nombre: 'Peticiones de oración',
+    roles: ['administrador', 'oracion'],
+    soloLectura: true,
+    orden: { columna: 'creado', ascendente: false },
+    marca: { columna: 'atendida', textos: ['Marcar como atendida', 'Marcar sin atender'], etiqueta: 'Atendida' },
+    borrarRoles: ['administrador'],
+    resumen: (f) => [`${f.nombre}${f.privada ? ' · privada' : ''}`, f.peticion, `${fechaLarga(f.creado)}${f.contacto ? ' · ' + f.contacto : ''}`],
+  },
+
+  mensajes_contacto: {
+    nombre: 'Mensajes de contacto',
+    roles: ['administrador'],
+    soloLectura: true,
+    orden: { columna: 'creado', ascendente: false },
+    marca: { columna: 'leido', textos: ['Marcar como leído', 'Marcar sin leer'], etiqueta: 'Leído' },
+    borrarRoles: ['administrador'],
+    resumen: (f) => [`${f.nombre} · ${f.correo}`, f.mensaje, fechaLarga(f.creado)],
+  },
+};

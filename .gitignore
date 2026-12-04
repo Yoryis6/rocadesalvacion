@@ -5,6 +5,7 @@ dist/
 # Claves y variables locales: nunca se suben
 .env
 .env.*
+!.env.example
 
 # Archivos del sistema y registros
 *.log

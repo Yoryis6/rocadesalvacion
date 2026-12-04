@@ -62,8 +62,17 @@ src/js/desplazamiento.js      Lenis + animaciones GSAP (data-aparecer, data-apar
 src/js/carrusel.js            Carrusel de eventos (centrado si cabe, flechas si no)
 src/js/ajuste-secciones.js    Ajuste automático a secciones al desplazar (solo inicio, solo computador)
 src/js/menu.js                Menú fijo, menú móvil y página activa
-src/js/formularios.js         Validación de formularios (AÚN NO ENVÍAN)
-public/data/*.json            Contenido semanal (HOY SON DATOS DE EJEMPLO)
+src/js/formularios.js         Formularios públicos (oración y contacto): validan y guardan en Supabase
+src/js/supabase.js            Conexión con Supabase (lee .env: VITE_SUPABASE_URL y VITE_SUPABASE_CLAVE_PUBLICA)
+src/js/fuente-datos.js        Fuente única de datos: Supabase y, si falla o no hay .env, public/data/*.json
+public/data/*.json            Respaldo con datos de ejemplo
+admin/index.html              Panel administrativo (/admin, no aparece en buscadores)
+src/js/panel/panel.js         Lógica del panel: sesión, «¿Qué deseas actualizar?», formulario y lista
+src/js/panel/tipos.js         Qué se puede actualizar y los campos de cada formulario
+src/js/panel/imagenes.js      Reduce las fotos (1600 px, WebP) y las sube a la carpeta «imagenes»
+src/css/panel.css             Estilos propios del panel
+supabase/migraciones/*.sql    Base de datos: tablas, seguridad por filas y permisos (aplicar en orden)
+supabase/LEEME.md             Cómo aplicar las migraciones y crear administradores
 ```
 
 **Generador:** las páginas internas se crearon una vez con un generador. **Ya no se usa**: cada página se edita directamente.
@@ -119,6 +128,8 @@ public/data/*.json            Contenido semanal (HOY SON DATOS DE EJEMPLO)
 - [ ] Computador: al bajar con la rueda y detenerse cerca del comienzo de una sección, se encuadra sola bajo el menú, sin restos de la sección anterior.
 - [ ] Computador: cada sección del inicio ocupa la pantalla; celular: las secciones miden según su contenido.
 - [ ] Entre secciones no hay cortes rectos ni líneas: los fondos se difuminan.
+- [ ] Sin `.env` (o con la base de datos caída) el sitio sigue mostrando eventos, prédicas, horarios, testimonios y cumpleaños.
+- [ ] Panel `/admin`: entrar, ver el selector, agregar, editar, ocultar y borrar; el rol `oracion` solo ve peticiones.
 - [ ] Sin barras de desplazamiento horizontales en celular (la página no se mueve de lado).
 
 ### 3.2 Decisiones del usuario (no revertir)
@@ -151,6 +162,13 @@ public/data/*.json            Contenido semanal (HOY SON DATOS DE EJEMPLO)
 - Flujo con GitHub: antes de cambiar algo en el PC, `git pull`; después de verificar, `git add .`, `git commit -m "qué cambió"` y `git push`. Cada envío a `main` dispara `.github/workflows/mantenimiento.yml`.
 - 4/12/2026: el archivo `.github/workflows/mantenimiento.yml` está protegido en el PC (las herramientas remotas no pueden escribirlo). Los cambios a ese archivo se hacen en GitHub y el usuario los trae con `git pull`.
 - 4/12/2026: la revisión «Claves filtradas en el historial» necesita el permiso `pull-requests: read` en su trabajo; sin él falla en las propuestas automáticas de actualización (Dependabot).
+- 4/12/2026, **panel administrativo**:
+  - Base de datos en la **cuenta de Supabase de la iglesia** (los datos quedan a nombre de la iglesia, responsable ante la Ley 1581): `https://xefwfgbrnambwvjowtcu.supabase.co`. El usuario entra a esa organización como Developer.
+  - Registros públicos apagados: solo entran al panel las personas que el administrador crea.
+  - Roles: `administrador` (todo), `editor` (contenido del sitio), `oracion` (solo peticiones de oración). Los permisos los hace cumplir la base de datos (RLS), no la página.
+  - Videos solo por enlace de Facebook; fotos reducidas en el navegador antes de subir (máx. 5 MB en la carpeta).
+  - Si la base de datos no responde en 4 s o no hay `.env`, el sitio muestra los datos de `public/data/*.json`.
+  - La clave secreta y la contraseña de la base de datos nunca van en el código ni en el chat.
 - 4/12/2026: en `console.error`, `console.log` y similares, el primer argumento siempre es un texto fijo; los datos van como argumentos aparte (regla de seguridad del análisis de código).
 
 ---
@@ -190,7 +208,7 @@ public/data/*.json            Contenido semanal (HOY SON DATOS DE EJEMPLO)
 3. Fotos autorizadas: alabanza, ministerios, pastores, fachada. Video de portada de 10 a 15 s sin sonido (opcional).
 4. Reemplazar los **datos de ejemplo** de `public/data/` (eventos, prédicas, testimonios, cumpleaños).
 5. Calendario mensual en Agenda y galería por ministerio.
-6. Panel administrativo con Supabase y conectar los formularios de oración y contacto.
+6. Panel administrativo: código hecho (4/12/2026). Falta: aplicar las migraciones en el proyecto de la iglesia, crear el primer administrador, poner la clave pública en `.env` y en Vercel. Después, «Comparte tu testimonio» y la galería por ministerio en el sitio.
 7. Medios de ofrendas (decisión de los pastores).
 8. Repositorio en GitHub: hecho (3/12/2026). Publicar **solo cuando el usuario apruebe el sitio**: dominio, publicación en Vercel, `sitemap.xml`, perfil de empresa en Google.
 9. Revisión del borrador de la política de datos (NIT, correo).
@@ -247,6 +265,6 @@ Al final, fuera de los agentes, una línea con lo que el usuario debe hacer (por
 |---|---|---|
 | 1. Estrategia y diseño | Hecha | Mapa, secciones, paleta y tipografías |
 | 2. Textos | Hecha | Borrador con datos de ejemplo |
-| 3. Implementación | En curso | Plantilla base y 16 páginas hechas; faltan datos reales, calendario y panel |
+| 3. Implementación | En curso | Plantilla base, 16 páginas y código del panel hechos; faltan conectar la base de datos, datos reales y calendario |
 | 4. Revisión móvil y pruebas | Pendiente | |
 | 5. Buscadores y lanzamiento | Pendiente | |

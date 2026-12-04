@@ -1,8 +1,8 @@
-// Carga el contenido que cambia cada semana desde /public/data/*.json
-// y lo pinta en los contenedores marcados con data-lista="...".
-// Más adelante estos datos vendrán del panel administrativo (Supabase) sin cambiar el diseño.
+// Pinta el contenido que cambia cada semana en los contenedores marcados con data-lista="...".
+// Los datos vienen del panel administrativo (Supabase) o, como respaldo, de /public/data/*.json.
 // Seguridad: todo se escribe con textContent, nunca con innerHTML.
 import { DIAS, formatoHora } from './contador.js';
+import { obtener } from './fuente-datos.js';
 
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 
@@ -16,13 +16,11 @@ const pintores = {
 
 export async function cargarContenido() {
   const contenedores = document.querySelectorAll('[data-lista]');
-  const cache = {};
   await Promise.all([...contenedores].map(async (contenedor) => {
     const tipo = pintores[contenedor.dataset.lista];
     if (!tipo) return;
     try {
-      cache[tipo.archivo] ??= fetch(`/data/${tipo.archivo}.json`).then((r) => r.json());
-      let lista = (await cache[tipo.archivo])[tipo.clave] ?? [];
+      let lista = await obtener(tipo.archivo);
       if (tipo.filtrar) lista = tipo.filtrar(lista);
       const limite = Number(contenedor.dataset.limite) || lista.length;
       lista = lista.slice(0, limite);
@@ -31,7 +29,7 @@ export async function cargarContenido() {
       contenedor.replaceChildren(...lista.map(tipo.pintar));
     } catch (error) {
       // Texto fijo como primer argumento: un texto armado con datos puede alterar el formato del mensaje
-      console.error('No se pudo cargar el archivo de datos:', tipo.archivo, error);
+      console.error('No se pudieron cargar los datos:', tipo.archivo, error);
       vacio(contenedor);
     }
   }));

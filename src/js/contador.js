@@ -1,5 +1,7 @@
 // Contador al próximo servicio e indicador "En vivo".
-// Lee los horarios de /data/servicios.json (día 0 = domingo ... 6 = sábado, hora en formato 24 h).
+// Lee los horarios del panel (o de /data/servicios.json): día 0 = domingo ... 6 = sábado, hora en 24 h.
+import { obtener } from './fuente-datos.js';
+
 const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
 
 export async function iniciarContador() {
@@ -7,8 +9,7 @@ export async function iniciarContador() {
   if (!contador) return;
   let servicios = [];
   try {
-    const r = await fetch('/data/servicios.json');
-    servicios = (await r.json()).servicios ?? [];
+    servicios = await obtener('servicios');
   } catch { /* sin datos: se deja el texto por defecto */ }
   if (!servicios.length) { contador.textContent = 'Horarios por confirmar'; return; }
 

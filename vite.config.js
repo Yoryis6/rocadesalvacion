@@ -13,7 +13,7 @@ const carpetaParciales = resolve(raiz, 'src/parciales');
 // Busca las páginas .html en la raíz y en las subcarpetas indicadas
 function buscarPaginas() {
   const entradas = {};
-  const carpetas = ['.', 'ministerios'];
+  const carpetas = ['.', 'ministerios', 'admin'];
   for (const carpeta of carpetas) {
     for (const archivo of readdirSync(resolve(raiz, carpeta))) {
       if (!archivo.endsWith('.html')) continue;

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Panel · Iglesia Roca de Salvación</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0b1020">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <script type="module" src="/src/js/panel/panel.js"></script>
+</head>
+<body class="panel">
+  <!-- Panel administrativo: solo para personas autorizadas por los pastores -->
+
+  <!-- ============ INICIO DE SESIÓN ============ -->
+  <div class="panel-acceso" data-vista="acceso">
+    <form class="panel-tarjeta formulario" data-formulario-acceso novalidate>
+      <img src="/img/logo-96.webp" width="72" height="72" alt="Logo Iglesia Roca de Salvación">
+      <h1>Panel de la iglesia</h1>
+      <p class="panel-ayuda">Entra con el correo y la contraseña que te dio el administrador.</p>
+      <div class="campo"><label for="acceso-correo">Correo</label><input id="acceso-correo" name="correo" type="email" autocomplete="username" required></div>
+      <div class="campo"><label for="acceso-clave">Contraseña</label><input id="acceso-clave" name="clave" type="password" autocomplete="current-password" required></div>
+      <button class="boton boton--dorado" type="submit">Entrar</button>
+      <p class="formulario__estado" role="status" data-estado-acceso></p>
+    </form>
+  </div>
+
+  <!-- ============ PANEL ============ -->
+  <div class="panel-app" data-vista="panel" hidden>
+    <header class="panel-barra">
+      <a class="marca" href="/index.html" target="_blank" rel="noopener" aria-label="Ver el sitio en otra pestaña">
+        <img src="/img/logo-96.webp" width="40" height="40" alt="">
+        <span class="marca__texto">Roca de <em>Salvación</em></span>
+      </a>
+      <p class="panel-usuario"><span data-usuario-nombre></span> · <span class="panel-rol" data-usuario-rol></span></p>
+      <button class="boton boton--contorno boton--chico" type="button" data-cerrar-sesion>Cerrar sesión</button>
+    </header>
+
+    <main class="panel-contenido">
+      <div class="campo panel-selector">
+        <label for="tipo">¿Qué deseas actualizar?</label>
+        <select id="tipo" name="tipo" data-selector-tipo></select>
+      </div>
+
+      <div class="panel-columnas">
+        <section class="panel-tarjeta" data-zona-formulario aria-labelledby="titulo-formulario">
+          <h2 id="titulo-formulario" data-titulo-formulario>Nuevo</h2>
+          <form class="formulario" data-formulario-panel novalidate>
+            <div data-campos></div>
+            <div class="panel-acciones">
+              <button class="boton boton--dorado" type="submit" data-boton-guardar>Publicar</button>
+              <button class="boton boton--contorno" type="button" data-cancelar hidden>Cancelar edición</button>
+            </div>
+            <p class="formulario__estado" role="status" data-estado-panel></p>
+          </form>
+        </section>
+
+        <section class="panel-tarjeta" aria-labelledby="titulo-lista">
+          <h2 id="titulo-lista" data-titulo-lista>Publicado</h2>
+          <ul class="panel-lista" data-lista-panel></ul>
+        </section>
+      </div>
+    </main>
+  </div>
+</body>
+</html>
