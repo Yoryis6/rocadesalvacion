@@ -41,4 +41,6 @@ El panel tiene pantallas para crear contraseña desde una invitación y para rec
    - **Redirect URLs**: agregar `http://localhost:5173/admin/` y, al publicar, `https://DOMINIO/admin/`.
 2. Para invitar: «Users» → «Add user» → «Send invitation». La persona recibe el correo, abre el enlace y crea su contraseña en el panel. Después hay que darle su rol con la instrucción de arriba.
 
+**Decisión del 4/12/2026:** solo el administrador tiene cuenta; los miembros de la iglesia no se registran. Como el correo del administrador es miembro del equipo de Supabase, «¿Olvidaste tu contraseña?» funciona con el correo gratuito.
+
 **Límite del correo gratuito de Supabase:** sin un servidor de correo propio (SMTP), Supabase solo envía correos a los miembros del equipo de la organización y muy pocos por hora. Para invitar o recuperar contraseñas de personas de la iglesia hay que configurar un servicio de correo (por ejemplo, Resend, que tiene plan gratuito) en «Authentication» → «Emails» → «SMTP Settings». Mientras tanto, crear los usuarios con «Create new user» y entregar la contraseña en persona.
