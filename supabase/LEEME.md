@@ -13,7 +13,7 @@ Se aplican en el proyecto: menú «SQL Editor» → pegar el contenido → «Run
 
 Los registros públicos están apagados: nadie puede crear su propia cuenta.
 
-1. En Supabase: «Authentication» → «Users» → «Add user» → **«Create new user»** (no «Send invitation»). Correo y contraseña de la persona, marcar «Auto Confirm User».
+1. En Supabase: «Authentication» → «Users» → «Add user» → **«Create new user»** (o «Send invitation» solo cuando estén configurados los enlaces y el correo: ver más abajo). Correo y contraseña de la persona, marcar «Auto Confirm User».
    - «Send invitation» deja al usuario sin contraseña y su enlace abre `localhost:3000`, que no existe (pasó el 4/12/2026).
    - El usuario del panel es distinto de la cuenta para entrar a supabase.com, aunque use el mismo correo; tiene su propia contraseña.
    - Revisar el correo letra por letra: un correo mal escrito da «Correo o contraseña incorrectos».
@@ -31,3 +31,14 @@ Roles: `administrador` (todo), `editor` (contenido del sitio), `oracion` (solo p
 
 - En el sitio solo va la clave pública (`sb_publishable_...`), en el archivo `.env` (no se sube a GitHub) y en las variables del proyecto en Vercel.
 - La clave secreta (`sb_secret_...` o `service_role`) y la contraseña de la base de datos **nunca** van en el código.
+
+## Invitaciones y «Olvidé mi contraseña»
+
+El panel tiene pantallas para crear contraseña desde una invitación y para recuperarla («¿Olvidaste tu contraseña?»). Para que los enlaces del correo abran el panel:
+
+1. «Authentication» → «URL Configuration»:
+   - **Site URL**: la dirección del panel. En desarrollo `http://localhost:5173/admin/`; al publicar, `https://DOMINIO/admin/`.
+   - **Redirect URLs**: agregar `http://localhost:5173/admin/` y, al publicar, `https://DOMINIO/admin/`.
+2. Para invitar: «Users» → «Add user» → «Send invitation». La persona recibe el correo, abre el enlace y crea su contraseña en el panel. Después hay que darle su rol con la instrucción de arriba.
+
+**Límite del correo gratuito de Supabase:** sin un servidor de correo propio (SMTP), Supabase solo envía correos a los miembros del equipo de la organización y muy pocos por hora. Para invitar o recuperar contraseñas de personas de la iglesia hay que configurar un servicio de correo (por ejemplo, Resend, que tiene plan gratuito) en «Authentication» → «Emails» → «SMTP Settings». Mientras tanto, crear los usuarios con «Create new user» y entregar la contraseña en persona.

@@ -12,11 +12,17 @@ import '../../css/panel.css';
 import { supabase } from '../supabase.js';
 import { TIPOS } from './tipos.js';
 import { subirImagen, borrarImagen } from './imagenes.js';
+import { agregarOjos, enlace, vieneDeEnlaceDeClave, limpiarDireccion, mensajeErrorEnlace, pedirEnlace, guardarClave } from './cuenta.js';
 
 const $ = (selector) => document.querySelector(selector);
 const NOMBRES_ROL = { administrador: 'Administrador', editor: 'Editor', oracion: 'Equipo de oración' };
 
-const estado = { usuario: null, rol: null, tipo: null, editando: null, registros: [] };
+const estado = { usuario: null, rol: null, tipo: null, editando: null, registros: [], claveCreada: false };
+
+// Muestra una sola pantalla: acceso, olvido, crear-clave o panel
+function mostrarVista(nombre) {
+  document.querySelectorAll('[data-vista]').forEach((v) => { v.hidden = v.dataset.vista !== nombre; });
+}
 
 // ======================= SESIÓN =======================
 async function iniciar() {
@@ -25,15 +31,29 @@ async function iniciar() {
     $('[data-formulario-acceso] button').disabled = true;
     return;
   }
+  agregarOjos();
   $('[data-formulario-acceso]').addEventListener('submit', entrar);
+  $('[data-ir-olvido]').addEventListener('click', () => { mostrarVista('olvido'); $('#olvido-correo').value = $('#acceso-correo').value; });
+  $('[data-ir-acceso]').addEventListener('click', () => mostrarVista('acceso'));
+  $('[data-formulario-olvido]').addEventListener('submit', olvide);
+  $('[data-formulario-clave]').addEventListener('submit', crearClave);
+  if (enlace.error) {
+    mensaje($('[data-estado-acceso]'), 'error', mensajeErrorEnlace());
+    limpiarDireccion();
+  }
   $('[data-cerrar-sesion]').addEventListener('click', () => supabase.auth.signOut());
   $('[data-selector-tipo]').addEventListener('change', (e) => elegirTipo(e.target.value));
   $('[data-formulario-panel]').addEventListener('submit', guardar);
   $('[data-cancelar]').addEventListener('click', () => prepararFormulario(null));
 
-  supabase.auth.onAuthStateChange((_evento, sesion) => {
+  supabase.auth.onAuthStateChange((evento, sesion) => {
     // Se difiere para no llamar a Supabase dentro del aviso de cambio de sesión
-    setTimeout(() => (sesion ? abrirPanel(sesion.user) : mostrarAcceso()), 0);
+    setTimeout(() => {
+      const debeCrearClave = evento === 'PASSWORD_RECOVERY' || (sesion && vieneDeEnlaceDeClave && !estado.claveCreada);
+      if (debeCrearClave) mostrarCrearClave();
+      else if (sesion) abrirPanel(sesion.user);
+      else mostrarAcceso();
+    }, 0);
   });
 }
 
@@ -61,11 +81,48 @@ async function entrar(e) {
   mensaje(aviso, 'error', texto);
 }
 
+async function olvide(e) {
+  e.preventDefault();
+  const formulario = e.currentTarget;
+  const aviso = $('[data-estado-olvido]');
+  if (!formulario.checkValidity()) { formulario.reportValidity(); return; }
+  const boton = formulario.querySelector('[type="submit"]');
+  boton.disabled = true;
+  mensaje(aviso, '', 'Enviando…');
+  const resultado = await pedirEnlace(new FormData(formulario).get('correo'));
+  boton.disabled = false;
+  mensaje(aviso, resultado.ok ? 'ok' : 'error', resultado.texto);
+}
+
+function mostrarCrearClave() {
+  $('[data-titulo-clave]').textContent = enlace.tipo === 'invite' ? 'Bienvenido: crea tu contraseña' : 'Crea una contraseña nueva';
+  mostrarVista('crear-clave');
+}
+
+async function crearClave(e) {
+  e.preventDefault();
+  const formulario = e.currentTarget;
+  const aviso = $('[data-estado-clave]');
+  const datos = new FormData(formulario);
+  const boton = formulario.querySelector('[type="submit"]');
+  boton.disabled = true;
+  const resultado = await guardarClave(datos.get('clave'), datos.get('repetir'));
+  boton.disabled = false;
+  mensaje(aviso, resultado.ok ? 'ok' : 'error', resultado.texto);
+  if (!resultado.ok) return;
+  estado.claveCreada = true;
+  formulario.reset();
+  limpiarDireccion();
+  const { data } = await supabase.auth.getUser();
+  if (data?.user) abrirPanel(data.user);
+}
+
 async function abrirPanel(usuario) {
   if (estado.usuario?.id === usuario.id) return;
   const { data, error } = await supabase.from('administradores').select('nombre, rol').eq('usuario_id', usuario.id).maybeSingle();
   if (error || !data) {
     await supabase.auth.signOut();
+    mostrarVista('acceso');
     mensaje($('[data-estado-acceso]'), 'error', 'Tu usuario no tiene permiso para el panel. Pídeselo al administrador.');
     return;
   }
@@ -77,16 +134,14 @@ async function abrirPanel(usuario) {
   const selector = $('[data-selector-tipo]');
   const permitidos = Object.entries(TIPOS).filter(([, t]) => t.roles.includes(data.rol));
   selector.replaceChildren(...permitidos.map(([clave, t]) => new Option(t.nombre, clave)));
-  $('[data-vista="acceso"]').hidden = true;
-  $('[data-vista="panel"]').hidden = false;
+  mostrarVista('panel');
   elegirTipo(permitidos[0]?.[0]);
 }
 
 function mostrarAcceso() {
   estado.usuario = null;
   estado.rol = null;
-  $('[data-vista="panel"]').hidden = true;
-  $('[data-vista="acceso"]').hidden = false;
+  if ($('[data-vista="olvido"]').hidden) mostrarVista('acceso');
 }
 
 // ======================= TIPO ELEGIDO =======================

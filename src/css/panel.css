@@ -73,3 +73,21 @@
 }
 .panel-boton:hover { border-color: var(--dorado); background: #fff8e8; }
 .panel-boton--peligro { border-color: #b42318; background: #fde8e6; color: #b42318; }
+
+/* ---------- Enlace de texto («¿Olvidaste tu contraseña?») ---------- */
+.panel-enlace {
+  justify-self: center; background: none; border: 0; padding: var(--e-2); cursor: pointer;
+  color: #4b5263; font-weight: 600; text-decoration: underline; text-underline-offset: 3px;
+}
+.panel-enlace:hover { color: #a5740f; }
+
+/* ---------- Ojo para ver la contraseña ---------- */
+.clave-con-ojo { position: relative; }
+.clave-con-ojo input { padding-right: 56px; }
+.clave-ojo {
+  position: absolute; top: 50%; right: 6px; translate: 0 -50%;
+  display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 10px;
+  background: transparent; color: #5b6275; cursor: pointer; transition: background-color var(--transicion), color var(--transicion);
+}
+.clave-ojo:hover { background: #f1efe9; color: var(--tinta-oscura); }
+.clave-ojo svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }

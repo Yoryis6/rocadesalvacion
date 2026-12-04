@@ -22,6 +22,33 @@
       <div class="campo"><label for="acceso-clave">Contraseña</label><input id="acceso-clave" name="clave" type="password" autocomplete="current-password" required></div>
       <button class="boton boton--dorado" type="submit">Entrar</button>
       <p class="formulario__estado" role="status" data-estado-acceso></p>
+      <button class="panel-enlace" type="button" data-ir-olvido>¿Olvidaste tu contraseña?</button>
+    </form>
+  </div>
+
+  <!-- ============ OLVIDÉ MI CONTRASEÑA ============ -->
+  <div class="panel-acceso" data-vista="olvido" hidden>
+    <form class="panel-tarjeta formulario" data-formulario-olvido novalidate>
+      <img src="/img/logo-96.webp" width="72" height="72" alt="Logo Iglesia Roca de Salvación">
+      <h1>Recuperar contraseña</h1>
+      <p class="panel-ayuda">Escribe tu correo y te enviaremos un enlace para crear una contraseña nueva.</p>
+      <div class="campo"><label for="olvido-correo">Correo</label><input id="olvido-correo" name="correo" type="email" autocomplete="username" required></div>
+      <button class="boton boton--dorado" type="submit">Enviar enlace</button>
+      <p class="formulario__estado" role="status" data-estado-olvido></p>
+      <button class="panel-enlace" type="button" data-ir-acceso>Volver a entrar</button>
+    </form>
+  </div>
+
+  <!-- ============ CREAR CONTRASEÑA (invitación o recuperación) ============ -->
+  <div class="panel-acceso" data-vista="crear-clave" hidden>
+    <form class="panel-tarjeta formulario" data-formulario-clave novalidate>
+      <img src="/img/logo-96.webp" width="72" height="72" alt="Logo Iglesia Roca de Salvación">
+      <h1 data-titulo-clave>Crea tu contraseña</h1>
+      <p class="panel-ayuda">Usa al menos 8 caracteres. Mezcla letras y números.</p>
+      <div class="campo"><label for="clave-nueva">Contraseña nueva</label><input id="clave-nueva" name="clave" type="password" autocomplete="new-password" minlength="8" required></div>
+      <div class="campo"><label for="clave-repetir">Repite la contraseña</label><input id="clave-repetir" name="repetir" type="password" autocomplete="new-password" minlength="8" required></div>
+      <button class="boton boton--dorado" type="submit">Guardar contraseña</button>
+      <p class="formulario__estado" role="status" data-estado-clave></p>
     </form>
   </div>
 
