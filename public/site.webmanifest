@@ -1,0 +1,13 @@
+{
+  "name": "Iglesia Cristiana Roca de Salvación",
+  "short_name": "Roca de Salvación",
+  "lang": "es-CO",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b1020",
+  "theme_color": "#0b1020",
+  "icons": [
+    { "src": "/img/logo-192.webp", "sizes": "192x192", "type": "image/webp" },
+    { "src": "/img/logo-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "_nota": "PRÉDICAS DE EJEMPLO. La primera es la destacada. enlace: dirección del video en Facebook.",
+  "predicas": [
+    { "titulo": "La roca que no se mueve", "predicador": "Pastor José Sarmiento", "serie": "Firmes en la fe", "fecha": "2026-11-29", "enlace": "https://www.facebook.com/share/1E6vE7GaKm/", "imagen": "" },
+    { "titulo": "Mujeres de oración", "predicador": "Pastora Sandra Martínez", "serie": "Firmes en la fe", "fecha": "2026-11-22", "enlace": "https://www.facebook.com/share/1E6vE7GaKm/", "imagen": "" },
+    { "titulo": "Fe en medio de la tormenta", "predicador": "Pastor José Sarmiento", "serie": "Firmes en la fe", "fecha": "2026-11-15", "enlace": "https://www.facebook.com/share/1E6vE7GaKm/", "imagen": "" },
+    { "titulo": "Una familia edificada", "predicador": "Pastora Sandra Martínez", "serie": "Hogar sobre la roca", "fecha": "2026-11-08", "enlace": "https://www.facebook.com/share/1E6vE7GaKm/", "imagen": "" }
+  ]
+}

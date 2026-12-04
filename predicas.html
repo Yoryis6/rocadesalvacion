@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prédicas cristianas y transmisión en vivo · Iglesia Roca de Salvación</title>
+  <meta name="description" content="Mira nuestras prédicas cristianas en vivo por Facebook y el archivo de mensajes anteriores.">
+  <meta name="theme-color" content="#0b1020">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_CO">
+  <meta property="og:title" content="Prédicas cristianas y transmisión en vivo · Iglesia Roca de Salvación">
+  <meta property="og:description" content="Mira nuestras prédicas cristianas en vivo por Facebook y el archivo de mensajes anteriores.">
+  <meta property="og:image" content="/img/compartir.jpg">
+  <script type="module" src="/src/js/main.js"></script>
+</head>
+<body>
+  <!-- incluir:encabezado -->
+
+  <main id="contenido">
+    <section class="cabecera-pagina">
+      <div class="contenedor">
+        <ol class="migas" aria-label="Ruta">
+          <li><a href="/index.html">Inicio</a></li>
+          <li aria-current="page">Prédicas</li>
+        </ol>
+        <span class="etiqueta">Palabra</span>
+        <h1>Prédicas</h1>
+        <p>Mira el servicio en vivo y los mensajes anteriores cuando quieras.</p>
+      </div>
+    </section>
+
+    <section class="seccion">
+      <div class="contenedor centrado" data-aparecer>
+        <span class="etiqueta">En vivo</span>
+        <h2>Transmitimos por Facebook</h2>
+        <p>Conéctate durante el servicio desde la página oficial de la iglesia.</p>
+        <p><a class="boton boton--vivo" href="https://www.facebook.com/share/1E6vE7GaKm/" target="_blank" rel="noopener"><span class="punto-vivo"></span> Ir a la transmisión</a></p>
+      </div>
+    </section>
+    <section class="seccion seccion--tinta" aria-labelledby="titulo-archivo">
+      <div class="contenedor">
+        <div class="encabezado-seccion" data-aparecer><span class="etiqueta">Archivo</span><h2 id="titulo-archivo">Prédicas anteriores</h2></div>
+        <div class="predicas" data-lista="predicas">
+          <article class="tarjeta predica-destacada" data-predica-destacada>
+            <div class="tarjeta__imagen"><div class="provisional">Última prédica</div><span class="reproducir" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg></span></div>
+            <div class="tarjeta__cuerpo"><h3><a class="tarjeta__enlace" href="https://www.facebook.com/share/1E6vE7GaKm/" target="_blank" rel="noopener" data-campo="titulo">Cargando…</a></h3><p class="meta" data-campo="meta"></p></div>
+          </article>
+          <div class="lista-predicas" data-predicas-recientes data-aparecer-grupo></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- incluir:pie -->
+  <!-- incluir:barra-movil -->
+</body>
+</html>

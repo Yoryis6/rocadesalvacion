@@ -1,0 +1,15 @@
+# Dependencias y compilación (se generan con npm install y npm run build)
+node_modules/
+dist/
+
+# Claves y variables locales: nunca se suben
+.env
+.env.*
+
+# Archivos del sistema y registros
+*.log
+.DS_Store
+Thumbs.db
+
+# Documentos internos de la iglesia (la propuesta para los pastores no se publica)
+*.docx

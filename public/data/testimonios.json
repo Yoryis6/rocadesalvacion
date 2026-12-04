@@ -1,0 +1,8 @@
+{
+  "_nota": "TESTIMONIOS DE EJEMPLO. Publicar solo testimonios reales aprobados y con autorización.",
+  "testimonios": [
+    { "nombre": "Hermana María", "ministerio": "Ministerio de damas", "cita": "Los médicos no daban esperanza, pero la iglesia oró y hoy estoy sana. ¡Dios es fiel!" },
+    { "nombre": "Hermano Carlos", "ministerio": "Ministerio de caballeros", "cita": "Llegué sin trabajo y sin fe. En esta casa encontré a Jesús y una familia que me levantó." },
+    { "nombre": "Andrea", "ministerio": "Jóvenes", "cita": "Dios restauró la relación con mis padres. Lo que parecía imposible, Él lo hizo." }
+  ]
+}

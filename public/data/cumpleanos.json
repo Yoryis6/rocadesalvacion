@@ -1,0 +1,10 @@
+{
+  "_nota": "CUMPLEAÑOS DE EJEMPLO. Solo con consentimiento. Se muestra nombre y día, nunca el año.",
+  "cumpleanos": [
+    { "nombre": "Luz Marina", "dia": 5, "mes": 12 },
+    { "nombre": "Jorge Andrés", "dia": 12, "mes": 12 },
+    { "nombre": "Valentina", "dia": 18, "mes": 12 },
+    { "nombre": "Rafael", "dia": 27, "mes": 12 },
+    { "nombre": "Yesenia", "dia": 9, "mes": 1 }
+  ]
+}

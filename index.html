@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Iglesia Roca de Salvación · Iglesia cristiana en Barranquilla</title>
+  <meta name="description" content="Iglesia cristiana en Carrizal, Barranquilla. Prédicas en vivo, ministerios para toda la familia y un lugar para ti. ¡Ven tal como eres!">
+  <meta name="theme-color" content="#0b1020">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_CO">
+  <meta property="og:title" content="Iglesia Roca de Salvación · Barranquilla">
+  <meta property="og:description" content="Aquí hay un lugar para ti. Prédicas en vivo, ministerios y oración.">
+  <meta property="og:image" content="/img/compartir.jpg">
+  <!-- Datos para Google. REEMPLAZAR dirección, teléfono y dominio cuando se tengan -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Church",
+    "name": "Iglesia Cristiana Roca de Salvación",
+    "address": { "@type": "PostalAddress", "streetAddress": "[Dirección]", "addressLocality": "Barranquilla", "addressRegion": "Atlántico", "addressCountry": "CO" },
+    "sameAs": ["https://www.facebook.com/share/1E6vE7GaKm/"]
+  }
+  </script>
+  <script type="module" src="/src/js/main.js"></script>
+</head>
+<body>
+  <!-- incluir:encabezado -->
+
+  <main id="contenido" data-secciones-completas>
+
+    <!-- ============ 1. PORTADA ============ -->
+    <section class="portada" aria-labelledby="titulo-portada">
+      <div class="portada__fondo">
+        <!-- REEMPLAZAR: cuando haya video de la alabanza (10 a 15 s, sin sonido, menos de 3 MB), quitar el comentario:
+        <video autoplay muted loop playsinline poster="/img/portada.webp">
+          <source src="/video/portada.mp4" type="video/mp4">
+        </video>
+        -->
+      </div>
+      <div class="portada__luces" aria-hidden="true"><span></span><span></span><span></span></div>
+
+      <div class="contenedor portada__contenido">
+        <img class="portada__emblema" src="/img/logo-192.webp" width="120" height="120" alt="">
+        <h1 id="titulo-portada" data-titulo-animado>Aquí hay un lugar para ti</h1>
+        <p class="portada__subtitulo">Somos la Iglesia Roca de Salvación, una familia que vive la fe en Jesús en Barranquilla. Ven tal como eres.</p>
+        <div class="portada__botones">
+          <a class="boton boton--dorado" href="/contacto.html">Visítanos este domingo</a>
+          <a class="boton boton--contorno" href="https://www.facebook.com/share/1E6vE7GaKm/" target="_blank" rel="noopener">
+            <span class="punto-vivo"></span> Ver en vivo
+          </a>
+        </div>
+        <p class="portada__dato" data-proximo-portada>Barrio Carrizal · Barranquilla</p>
+      </div>
+    </section>
+
+    <!-- ============ 2. HORARIOS ============ -->
+    <section class="horarios" id="horarios" aria-label="Horarios de servicios">
+      <div class="contenedor rejilla rejilla--4" data-lista="horarios" data-vacio="Horarios por confirmar.">
+        <!-- Se llena desde public/data/servicios.json -->
+      </div>
+    </section>
+
+    <!-- ============ 3. PRÉDICAS ============ -->
+    <section class="seccion" aria-labelledby="titulo-predicas">
+      <div class="contenedor">
+        <div class="encabezado-seccion encabezado-seccion--fila" data-aparecer>
+          <div>
+            <span class="etiqueta">Palabra</span>
+            <h2 id="titulo-predicas">Prédicas recientes</h2>
+            <p>Escucha la Palabra cuando quieras, desde donde estés.</p>
+          </div>
+          <a class="boton boton--contorno" href="/predicas.html">Ver todas</a>
+        </div>
+
+        <div class="predicas" data-lista="predicas" data-limite="4">
+          <article class="tarjeta predica-destacada" data-predica-destacada data-aparecer>
+            <div class="tarjeta__imagen">
+              <!-- REEMPLAZAR: miniatura de la prédica -->
+              <div class="provisional">Última prédica</div>
+              <span class="reproducir" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg></span>
+            </div>
+            <div class="tarjeta__cuerpo">
+              <h3><a class="tarjeta__enlace" href="https://www.facebook.com/share/1E6vE7GaKm/" target="_blank" rel="noopener" data-campo="titulo">Cargando…</a></h3>
+              <p class="meta" data-campo="meta"></p>
+            </div>
+          </article>
+          <div class="lista-predicas" data-predicas-recientes data-aparecer-grupo></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 4. EVENTOS ============ -->
+    <section class="seccion seccion--tinta" aria-labelledby="titulo-eventos">
+      <div class="contenedor">
+        <div class="encabezado-seccion" data-aparecer>
+          <span class="etiqueta">Agenda</span>
+          <h2 id="titulo-eventos">Próximos eventos</h2>
+        </div>
+        <!-- Si las tarjetas caben, quedan centradas y sin flechas; si no caben, aparecen las flechas a cada lado -->
+        <div class="carrusel-marco" data-carrusel-marco>
+          <button class="carrusel__boton carrusel__boton--anterior" type="button" aria-controls="carrusel-eventos" data-carrusel-control="anterior" aria-label="Ver eventos anteriores">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+          </button>
+          <div class="carrusel" id="carrusel-eventos" data-lista="eventos" data-vacio="Pronto anunciaremos nuevos eventos."></div>
+          <button class="carrusel__boton carrusel__boton--siguiente" type="button" aria-controls="carrusel-eventos" data-carrusel-control="siguiente" aria-label="Ver más eventos">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 5. MINISTERIOS ============ -->
+    <section class="seccion" aria-labelledby="titulo-ministerios">
+      <div class="contenedor">
+        <div class="encabezado-seccion" data-aparecer>
+          <span class="etiqueta">Familia</span>
+          <h2 id="titulo-ministerios">Encuentra tu lugar</h2>
+          <p>Hay un ministerio para cada etapa de la vida.</p>
+        </div>
+        <div class="rejilla rejilla--4" data-aparecer-grupo>
+          <!-- REEMPLAZAR cada .provisional por <img src="/img/ministerios/....webp" alt="..."> -->
+          <article class="tarjeta ministerio">
+            <div class="tarjeta__imagen"><div class="provisional">Foto jóvenes</div></div>
+            <div class="tarjeta__cuerpo"><h3><a class="tarjeta__enlace" href="/ministerios/jovenes.html">Jóvenes</a></h3><p>Una generación apasionada por Jesús.</p><span class="ministerio__flecha">Conocer →</span></div>
+          </article>
+          <article class="tarjeta ministerio">
+            <div class="tarjeta__imagen"><div class="provisional">Foto damas</div></div>
+            <div class="tarjeta__cuerpo"><h3><a class="tarjeta__enlace" href="/ministerios/damas.html">Damas</a></h3><p>Mujeres de fe, oración y propósito.</p><span class="ministerio__flecha">Conocer →</span></div>
+          </article>
+          <article class="tarjeta ministerio">
+            <div class="tarjeta__imagen"><div class="provisional">Foto caballeros</div></div>
+            <div class="tarjeta__cuerpo"><h3><a class="tarjeta__enlace" href="/ministerios/caballeros.html">Caballeros</a></h3><p>Hombres firmes que lideran con amor.</p><span class="ministerio__flecha">Conocer →</span></div>
+          </article>
+          <article class="tarjeta ministerio">
+            <div class="tarjeta__imagen"><div class="provisional">Foto niños</div></div>
+            <div class="tarjeta__cuerpo"><h3><a class="tarjeta__enlace" href="/ministerios/ninos.html">Niños</a></h3><p>Escuela dominical para crecer en la Palabra.</p><span class="ministerio__flecha">Conocer →</span></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 6. TESTIMONIOS ============ -->
+    <section class="seccion seccion--tinta" aria-labelledby="titulo-testimonios">
+      <div class="contenedor">
+        <div class="encabezado-seccion encabezado-seccion--fila" data-aparecer>
+          <div>
+            <span class="etiqueta">Testimonios</span>
+            <h2 id="titulo-testimonios">Dios sigue haciendo milagros</h2>
+            <p>Historias reales de nuestra familia.</p>
+          </div>
+          <a class="boton boton--contorno" href="/comunidad.html">Comparte tu testimonio</a>
+        </div>
+        <div class="rejilla rejilla--3" data-lista="testimonios" data-limite="3" data-aparecer-grupo></div>
+      </div>
+    </section>
+
+    <!-- ============ 7. ¿ERES NUEVO? ============ -->
+    <section class="seccion seccion--clara" aria-labelledby="titulo-nuevo">
+      <div class="contenedor">
+        <div class="encabezado-seccion centrado" data-aparecer>
+          <span class="etiqueta">¿Eres nuevo?</span>
+          <h2 id="titulo-nuevo">Tu primera visita en tres pasos</h2>
+        </div>
+        <ol class="rejilla rejilla--3 pasos" data-aparecer-grupo>
+          <li class="tarjeta paso"><h3>Planea tu visita</h3><p>Elige el servicio que mejor te queda y mira cómo llegar.</p></li>
+          <li class="tarjeta paso"><h3>Te recibimos</h3><p>Nuestro equipo de bienvenida te espera en la entrada.</p></li>
+          <li class="tarjeta paso"><h3>Encuentra tu lugar</h3><p>Únete a un ministerio y crece con nosotros.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ============ 8. ORACIÓN ============ -->
+    <section class="seccion" aria-labelledby="titulo-oracion">
+      <div class="contenedor">
+        <div class="oracion-bloque" data-aparecer>
+          <div>
+            <span class="etiqueta">Oración</span>
+            <h2 id="titulo-oracion">¿Necesitas oración?</h2>
+            <p>No estás solo. Escríbenos y nuestro equipo orará por ti esta semana. Tu petición puede ser privada.</p>
+          </div>
+          <form class="formulario" data-formulario novalidate>
+            <div class="campo"><label for="oracion-nombre">Tu nombre</label><input id="oracion-nombre" name="nombre" type="text" autocomplete="given-name" required></div>
+            <div class="campo"><label for="oracion-peticion">Tu petición</label><textarea id="oracion-peticion" name="peticion" required></textarea></div>
+            <div class="campo campo--casilla"><input id="oracion-privada" name="privada" type="checkbox" checked><label for="oracion-privada">Mantener mi petición privada (solo la ve el equipo de oración)</label></div>
+            <div class="campo campo--casilla"><input id="oracion-datos" name="autorizacion" type="checkbox" required><label for="oracion-datos">Autorizo el tratamiento de mis datos según la <a href="/politica-de-datos.html">política de datos</a>.</label></div>
+            <button class="boton boton--oscuro" type="submit">Enviar mi petición</button>
+            <p class="formulario__estado" role="status"></p>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 9. CUMPLEAÑOS ============ -->
+    <section class="seccion seccion--tinta" aria-labelledby="titulo-cumpleanos">
+      <div class="contenedor">
+        <div class="encabezado-seccion" data-aparecer>
+          <span class="etiqueta">Celebramos</span>
+          <h2 id="titulo-cumpleanos">Cumpleaños del mes</h2>
+        </div>
+        <div class="cumpleanos" data-lista="cumpleanos" data-aparecer-grupo data-vacio="Este mes no hay cumpleaños registrados."></div>
+      </div>
+    </section>
+
+    <!-- ============ 10. VERSÍCULO, MISIÓN Y VISIÓN ============ -->
+    <section class="versiculo" aria-labelledby="titulo-identidad">
+      <div class="versiculo__fondo" aria-hidden="true"></div>
+      <div class="contenedor">
+        <h2 id="titulo-identidad" class="visualmente-oculto">Nuestra identidad</h2>
+        <blockquote data-aparecer>«Él solamente es mi roca y mi salvación; es mi refugio, no resbalaré.»<cite>Salmos 62:6</cite></blockquote>
+        <div class="identidad" data-aparecer-grupo>
+          <!-- PENDIENTE DE AUTORIZACIÓN: reemplazar con los textos oficiales aprobados por los pastores -->
+          <article class="tarjeta"><div class="tarjeta__cuerpo"><span class="etiqueta">Misión</span><p>[Texto de la misión pendiente de autorización de los pastores.]</p></div></article>
+          <article class="tarjeta"><div class="tarjeta__cuerpo"><span class="etiqueta">Visión</span><p>[Texto de la visión pendiente de autorización de los pastores.]</p></div></article>
+          <article class="tarjeta"><div class="tarjeta__cuerpo"><span class="etiqueta">Proyección</span><p>[Texto de la proyección pendiente de autorización de los pastores.]</p></div></article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 11. OFRENDAS ============ -->
+    <section class="seccion seccion--tinta seccion--ofrendas" aria-labelledby="titulo-ofrendas">
+      <div class="contenedor centrado" data-aparecer>
+        <span class="etiqueta">Generosidad</span>
+        <h2 id="titulo-ofrendas">Siembra en la obra de Dios</h2>
+        <p>Muy pronto podrás ofrendar y diezmar en línea de forma segura.</p>
+        <p><a class="boton boton--dorado" href="/ofrendas.html">Conocer más</a></p>
+      </div>
+    </section>
+
+    <!-- ============ 12. UBICACIÓN ============ -->
+    <section class="seccion seccion--clara" aria-labelledby="titulo-ubicacion">
+      <div class="contenedor ubicacion">
+        <div data-aparecer>
+          <span class="etiqueta">Visítanos</span>
+          <h2 id="titulo-ubicacion">Te esperamos en Carrizal</h2>
+          <dl>
+            <div><dt>Dirección</dt><dd>[Dirección], barrio Carrizal, Barranquilla</dd></div>
+            <div><dt>Domingos</dt><dd>[Hora del servicio dominical]</dd></div>
+          </dl>
+          <!-- REEMPLAZAR el enlace con la ubicación exacta en Google Maps -->
+          <a class="boton boton--oscuro" href="https://www.google.com/maps/search/?api=1&amp;query=Carrizal%2C%20Barranquilla" target="_blank" rel="noopener">Cómo llegar</a>
+        </div>
+        <div class="ubicacion__mapa" data-aparecer>
+          <!-- REEMPLAZAR: foto de la fachada del templo -->
+          <div class="provisional">Foto de la fachada</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 13. CIERRE ============ -->
+    <section class="seccion cierre" aria-labelledby="titulo-cierre">
+      <div class="contenedor" data-aparecer>
+        <h2 id="titulo-cierre">Te esperamos este <span class="texto-degradado">domingo</span></h2>
+        <p>Hay una silla con tu nombre. Ven, conoce a la familia y vive un encuentro con Dios.</p>
+        <div class="portada__botones">
+          <a class="boton boton--dorado" href="/contacto.html">Planear mi visita</a>
+          <a class="boton boton--contorno" href="/oracion.html">Pedir oración</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- incluir:pie -->
+  <!-- incluir:barra-movil -->
+</body>
+</html>

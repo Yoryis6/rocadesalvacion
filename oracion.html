@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Petición de oración · Iglesia Roca de Salvación</title>
+  <meta name="description" content="¿Necesitas oración? Envía tu petición, puede ser privada. Nuestro equipo orará por ti esta semana.">
+  <meta name="theme-color" content="#0b1020">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_CO">
+  <meta property="og:title" content="Petición de oración · Iglesia Roca de Salvación">
+  <meta property="og:description" content="¿Necesitas oración? Envía tu petición, puede ser privada. Nuestro equipo orará por ti esta semana.">
+  <meta property="og:image" content="/img/compartir.jpg">
+  <script type="module" src="/src/js/main.js"></script>
+</head>
+<body>
+  <!-- incluir:encabezado -->
+
+  <main id="contenido">
+    <section class="cabecera-pagina">
+      <div class="contenedor">
+        <ol class="migas" aria-label="Ruta">
+          <li><a href="/index.html">Inicio</a></li>
+          <li aria-current="page">Oración</li>
+        </ol>
+        <span class="etiqueta">Oración</span>
+        <h1>¿Necesitas oración?</h1>
+        <p>No estás solo. Nuestro equipo orará por ti esta semana.</p>
+      </div>
+    </section>
+
+    <section class="seccion seccion--clara">
+      <div class="contenedor">
+        <form class="formulario" data-formulario novalidate data-aparecer>
+          <div class="campo"><label for="nombre">Tu nombre</label><input id="nombre" name="nombre" type="text" autocomplete="name" required></div>
+          <div class="campo"><label for="contacto">Teléfono o correo (opcional)</label><input id="contacto" name="contacto" type="text" autocomplete="email"></div>
+          <div class="campo"><label for="peticion">Tu petición</label><textarea id="peticion" name="peticion" required></textarea></div>
+          <div class="campo campo--casilla"><input id="privada" name="privada" type="checkbox" checked><label for="privada">Mantener mi petición privada (solo la ve el equipo de oración)</label></div>
+          <div class="campo campo--casilla"><input id="autorizacion" name="autorizacion" type="checkbox" required><label for="autorizacion">Autorizo el tratamiento de mis datos según la <a href="/politica-de-datos.html">política de datos</a>.</label></div>
+          <button class="boton boton--oscuro" type="submit">Enviar mi petición</button>
+          <p class="formulario__estado" role="status"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- incluir:pie -->
+  <!-- incluir:barra-movil -->
+</body>
+</html>

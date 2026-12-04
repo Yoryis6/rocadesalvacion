@@ -1,0 +1,9 @@
+# Configuración de Gitleaks. Usa las reglas normales.
+# Si aparece un falso positivo revisado, agrégalo abajo (ruta o expresión), con un comentario.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Falsos positivos revisados"
+paths = []
+regexes = []

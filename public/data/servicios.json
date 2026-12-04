@@ -1,0 +1,9 @@
+{
+  "_nota": "HORARIOS DE EJEMPLO. Reemplazar con los reales. dia: 0=domingo, 1=lunes ... 6=sábado. hora en formato 24 h.",
+  "servicios": [
+    { "nombre": "Servicio dominical", "dia": 0, "hora": "09:00", "duracionMinutos": 150 },
+    { "nombre": "Escuela dominical", "dia": 0, "hora": "08:00", "duracionMinutos": 60 },
+    { "nombre": "Servicio de oración", "dia": 3, "hora": "19:00", "duracionMinutos": 120 },
+    { "nombre": "Reunión de jóvenes", "dia": 6, "hora": "17:00", "duracionMinutos": 120 }
+  ]
+}

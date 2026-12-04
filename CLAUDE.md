@@ -1,0 +1,249 @@
+# CLAUDE.md — Sitio web Iglesia Cristiana Roca de Salvación
+
+Reglas de arquitectura, estilo de trabajo y roles para este proyecto. **Léelo completo antes de ejecutar cualquier tarea o escribir código.** Las secciones 3 y 3.1 son obligatorias: existen porque hubo cambios que arreglaban una cosa y rompían otra.
+
+---
+
+## 1. REGLA DE INICIO
+
+El proyecto ya está configurado (sección 2). No vuelvas a preguntar lo que ya está aquí. Los datos marcados **«pendiente»** no bloquean el trabajo: pregúntalos solo cuando la tarea los necesite y, mientras tanto, deja el texto de ejemplo entre corchetes y un comentario `REEMPLAZAR` o `PENDIENTE`.
+
+---
+
+## 2. CONTEXTO DEL PROYECTO
+
+- **Nombre:** Sitio web oficial de la **Iglesia Cristiana Roca de Salvación**.
+- **Ubicación:** Barranquilla, barrio Carrizal. Dirección exacta: **pendiente**.
+- **Pastores:** Pastor **José Sarmiento** y Pastora **Sandra Martínez**. Aprueban la propuesta y todo texto institucional.
+- **Propósito:** informar horarios de servicios, prédicas, escuela dominical y eventos; acoger a visitantes nuevos; recibir peticiones de oración; mostrar ministerios, testimonios de milagros, cumpleaños y servicio social.
+- **Público:** congregación actual, visitantes nuevos de Barranquilla y familias que buscan iglesia. La mayoría entra desde el celular.
+- **Acción principal:** visitar la iglesia («Visítanos este domingo»). Secundarias: ver la transmisión en vivo y pedir oración.
+- **Transmisión en vivo:** solo Facebook (`https://www.facebook.com/share/1E6vE7GaKm/`). No hay canal de YouTube.
+- **Ministerios:** Jóvenes, Damas, Caballeros, Niños y escuela dominical, Servicio social. Se pueden agregar más.
+- **Documentos del proyecto (no modificar sin pedido del usuario):**
+  - `Propuesta sitio web Iglesia Roca de Salvación.docx`: propuesta para los pastores, 12 secciones, plan de 9 semanas.
+  - `logos/`: archivos originales del logo. No se publican; las versiones optimizadas están en `public/img/`.
+  - Plan completo de las 7 fases (mapa, textos, sistema visual, técnica, móvil, buscadores, lanzamiento) en el documento «Plan del sitio web de la iglesia cristiana» de Claude.
+
+### 2.1 Stack (decidido, no cambiar sin decisión explícita del usuario)
+
+- **HTML + CSS + JavaScript puro** con **Vite 8** como servidor de desarrollo y compilador. Sitio de varias páginas.
+- **No usar** React, Next.js, Tailwind, jQuery ni ningún marco de trabajo.
+- Librerías: **GSAP 3** + ScrollTrigger (animaciones), **Lenis** (desplazamiento suave), fuentes con **@fontsource** (Sora, Inter, Playfair Display). Todo instalado con npm, nada desde servidores externos (ver CSP).
+- Datos que cambian cada semana: archivos JSON en `public/data/`. Etapa siguiente: **panel administrativo con Supabase** (aprobado en la propuesta, sección 10) que reemplaza esos JSON sin tocar el diseño.
+- Publicación prevista: **Vercel** (`vercel.json`), carpeta compilada `dist/`. Dominio: **pendiente** (ejemplo: rocadesalvacion.org).
+- Node.js **22.22 o superior**.
+
+### 2.2 Identidad visual
+
+- **Logo:** emblema redondo negro y plata con «RS» (`public/img/logo-96.webp`, `logo-192.webp`, `logo-512.*`).
+- **Paleta** (variables en `src/css/variables.css`; usar siempre las variables, nunca códigos sueltos):
+  - Azul noche `#0b1020` (fondo) · Azul tinta `#141b33` (tarjetas)
+  - Dorado `#f2b33d` (botón principal) · Dorado hover `#ffc95c`
+  - Coral `#ff5a4e` (solo «En vivo») · Celeste `#5ac8fa` · Plata `#c9ced6` (del logo)
+  - Blanco hueso `#f5f3ee` (texto) · Gris niebla `#9aa3b8` (texto suave)
+  - Arena `#f7f5f0` y Tinta oscura `#1a1f2e` (secciones claras)
+- **Tipografías:** Sora (títulos), Inter (texto), Playfair Display cursiva (versículos y citas).
+- **Ambiente:** moderno y juvenil, oscuro, cálido y reverente. Referencia de estructura: casaroca.org (sin copiarlo).
+
+### 2.3 Estructura del código
+
+```text
+*.html y ministerios/*.html   Páginas. Cada .html nuevo en la raíz o en ministerios/ se compila solo (vite.config.js)
+src/parciales/                Encabezado, pie y barra móvil. Se insertan con <!-- incluir:nombre -->
+src/css/variables.css         Colores, fuentes, espacios
+src/css/base.css              Reinicio y utilidades
+src/css/componentes.css       Piezas compartidas: botones, tarjetas, menú, formularios, pie, barra móvil
+src/css/secciones.css         Secciones de páginas (portada, eventos, prédicas, etc.)
+src/js/main.js                Punto de entrada (importa fuentes, CSS y módulos)
+src/js/datos.js               Pinta las listas data-lista="horarios|eventos|predicas|testimonios|cumpleanos"
+src/js/contador.js            Próximo servicio y aviso «En vivo» (lee servicios.json)
+src/js/desplazamiento.js      Lenis + animaciones GSAP (data-aparecer, data-aparecer-grupo, data-numero)
+src/js/carrusel.js            Carrusel de eventos (centrado si cabe, flechas si no)
+src/js/ajuste-secciones.js    Ajuste automático a secciones al desplazar (solo inicio, solo computador)
+src/js/menu.js                Menú fijo, menú móvil y página activa
+src/js/formularios.js         Validación de formularios (AÚN NO ENVÍAN)
+public/data/*.json            Contenido semanal (HOY SON DATOS DE EJEMPLO)
+```
+
+**Generador:** las páginas internas se crearon una vez con un generador. **Ya no se usa**: cada página se edita directamente.
+
+### 2.4 Seguridad (obligatorio)
+
+- **CSP** en `vercel.json` (y su copia `_headers` para Netlify/Cloudflare; mantener las dos iguales): solo archivos del mismo sitio.
+  - Prohibido: `style="..."`, `<script>` con código dentro del HTML, `onclick=""`, fuentes o librerías de CDN.
+  - Para un servicio externo nuevo (Supabase, mapa de Google, video de Facebook): agregarlo a la CSP en **los dos** archivos y avisar al usuario.
+- Contenido dinámico: **siempre `textContent`**, nunca `innerHTML` con datos.
+- Ley 1581 de 2012:
+  - Peticiones de oración privadas por defecto.
+  - Casilla de autorización obligatoria en todo formulario.
+  - Cumpleaños sin año de nacimiento.
+  - Fotos de menores solo con autorización escrita.
+- Supabase (cuando se haga el panel): RLS en toda tabla; solo la clave pública en el código; la `service_role` nunca.
+
+---
+
+## 3. REGLAS PARA NO ROMPER LO QUE YA FUNCIONA (OBLIGATORIAS)
+
+1. **Leer antes de editar.** Abre el archivo actual del PC antes de cambiarlo. El usuario puede haberlo modificado.
+2. **Cambiar solo lo pedido.** No «mejores» otras partes de paso, no renombres clases, no reordenes código que no se pidió.
+3. **No tocar piezas compartidas para arreglar una sección.** Clases como `.tarjeta`, `.rejilla`, `.boton`, `.contenedor`, `.seccion`, `.etiqueta` y los atributos `data-aparecer`, `data-lista` se usan en muchas páginas. Para cambiar una sola sección, crea o usa una regla con la clase propia de esa sección (ejemplo: `.evento`, `.carrusel`). Antes de tocar una pieza compartida, busca dónde se usa:
+   ```powershell
+   Select-String -Path *.html,ministerios\*.html,src\**\* -Pattern "tarjeta"
+   ```
+4. **No volver a poner lo que el usuario pidió quitar** (ver sección 3.2).
+5. **Verificar después de cada cambio**, en este orden:
+   1. `npm run verificar` debe terminar sin errores.
+   2. Mira en el navegador la sección cambiada **y las otras secciones que usan las mismas clases**, en tres anchos: computador 1440 px, tableta 900 px, celular 390 px.
+      Revisa **con las animaciones activas** y en varios momentos (al cargar, a 0,5 s y a 3 s), no solo con «reducir movimiento»: el 3/12/2026 las tarjetas de horarios se veían bien sin animaciones y desalineadas o invisibles con ellas. Prueba también el tamaño real de la pantalla del usuario: 1903 × 911.
+   3. Recorre la lista de la sección 3.1.
+   4. **Comprueba que el archivo en el PC sea la versión nueva** (contenido o tamaño). El 3/12/2026 un cambio se reportó como hecho y en el PC había quedado la versión vieja.
+6. **Registrar cada decisión del usuario** en la sección 3.2, con fecha, en una línea.
+7. **Decirle al usuario qué archivos cambiaron** y cómo verlo (`Ctrl + F5` para recargar sin caché).
+
+### 3.1 Lista de regresión (todo esto debe seguir funcionando)
+
+- [ ] `npm run verificar` sin errores.
+- [ ] Consola del navegador (F12) sin errores rojos en Inicio y en una página interna.
+- [ ] Menú fijo: fondo de vidrio al bajar; la página actual subrayada en dorado.
+- [ ] Menú móvil (≤ 1080 px): abre, cierra con la X, con `Esc` y al tocar un enlace.
+- [ ] Barra inferior del celular (≤ 760 px) con Inicio, En vivo, Oración, Ofrendar; no tapa el contenido final.
+- [ ] Barra superior: «Próximo servicio · faltan …»; en celular el texto se corta con «…», no salta de línea.
+- [ ] Portada alineada a la izquierda y tarjetas de horarios visibles completas en la primera pantalla del computador.
+- [ ] Horarios del inicio: 4 columnas en computador, 2 en celular.
+- [ ] Próximos eventos: ver decisiones del 3/12/2026 en 3.2.
+- [ ] Prédicas: destacada a la izquierda y lista a la derecha; en celular, una debajo de otra.
+- [ ] Testimonios, cumpleaños y tarjetas de ministerios se llenan (no quedan vacíos).
+- [ ] Formularios: no se envían sin la casilla de autorización; muestran el mensaje de estado.
+- [ ] Animaciones de entrada funcionan y nada queda invisible si se desactivan las animaciones del sistema.
+- [ ] Computador: al bajar con la rueda y detenerse cerca del comienzo de una sección, se encuadra sola bajo el menú, sin restos de la sección anterior.
+- [ ] Computador: cada sección del inicio ocupa la pantalla; celular: las secciones miden según su contenido.
+- [ ] Entre secciones no hay cortes rectos ni líneas: los fondos se difuminan.
+- [ ] Sin barras de desplazamiento horizontales en celular (la página no se mueve de lado).
+
+### 3.2 Decisiones del usuario (no revertir)
+
+- 2/12/2026: estilo moderno y juvenil, oscuro, con efectos; referencia casaroca.org sin copiarlo.
+- 2/12/2026: sitio de varias páginas con inicio largo (combinación de ambas opciones).
+- 2/12/2026: tecnología HTML y JavaScript.
+- 3/12/2026: misión, visión, proyección, declaración de fe y reseña histórica solo con autorización de los pastores. Mientras tanto, textos de ejemplo entre corchetes.
+- 3/12/2026: medios de ofrendas pendientes (tema delicado); la página Ofrendas dice «Próximamente».
+- 3/12/2026: habrá panel administrativo para que una persona no programadora actualice eventos, prédicas, horarios, fotos, testimonios y cumpleaños con formularios, y se vea al instante. Videos solo por enlace de Facebook, no se suben archivos.
+- 3/12/2026, **Próximos eventos**:
+  - Sin barra de desplazamiento visible (la «banda amarilla»).
+  - Tarjetas centradas cuando caben; si no caben, una flecha redonda a cada lado que se oculta en el extremo.
+  - Título y etiqueta de la sección **a la izquierda**, como las demás secciones (corrección del usuario, 3/12/2026: se había centrado y no debía).
+- 3/12/2026, **tarjetas de eventos fijas**:
+  - Todas de 280 px de ancho y la misma altura.
+  - Sin animación escalonada al aparecer (la lista no lleva `data-aparecer-grupo`).
+  - Al pasar el cursor no suben ni agrandan la imagen; solo el borde se pone dorado.
+- 3/12/2026: **portada del inicio alineada a la izquierda**, como los demás títulos del sitio (no centrarla; un intento de centrarla fue un malentendido). Las tarjetas de horarios suben para quedar completas en la primera pantalla: la portada mide 80 px menos que la pantalla y su contenido tiene 64 px arriba.
+- 3/12/2026: **tarjetas de horarios del inicio fijas y alineadas**: sin animación escalonada (la lista no lleva `data-aparecer-grupo`). Con la animación quedaban a distinta altura y, en pantallas de 800 px de alto, invisibles hasta bajar.
+- 3/12/2026, **secciones de pantalla completa en el inicio** (como Infinity Systems), solo en computador (≥ 1024 px de ancho y ≥ 640 px de alto):
+  - Cada sección ocupa la pantalla bajo el menú, con su contenido centrado de arriba a abajo (`<main data-secciones-completas>` en `index.html`, reglas al final de `secciones.css`).
+  - Las secciones de poco contenido (pasos, cumpleaños, ofrendas, cierre) se agrandan para no verse vacías.
+  - **En celular y tableta no se aplica:** las secciones cortas quedarían casi vacías y obligarían a desplazar mucho más para ver lo mismo.
+- 3/12/2026, **ajuste automático a secciones** (`ajuste-secciones.js`): al detenerse, si el comienzo de una sección está a menos del 35 % de la pantalla en la dirección del movimiento, o a menos del 20 % en contra, la página se acomoda para encuadrarla bajo el menú. No actúa en celular, con «reducir movimiento», escribiendo en formularios, con el menú abierto ni al final de la página.
+- 3/12/2026, **grupos de tarjetas** (`data-aparecer-grupo`): aparecen todas juntas con un difuminado, sin escalonar ni desplazarse, para que nunca se vean desalineadas (en «Encuentra tu lugar» se veían descuadradas durante la animación).
+- 3/12/2026, **divisiones difuminadas entre secciones, en todas las páginas**: los fondos de `.seccion--tinta` y `.seccion--clara` (`base.css`), el pie y la cabecera de las páginas internas se desvanecen arriba y abajo hacia el fondo de la página, sin líneas ni cortes rectos. El alto del difuminado es la variable `--difuminado` (56 a 120 px). No volver a poner fondos de color sólido ni bordes entre secciones. Los brillos que se recortan con `overflow: hidden` (como el del versículo, `.versiculo::after`) también llevan difuminado arriba y abajo.
+- 3/12/2026: **crédito en el pie de todas las páginas**: «Sitio hecho por Infinity Systems®» con enlace a https://www.infinitysystems.tech (nueva pestaña), a la derecha junto al botón de volver arriba (`src/parciales/pie.html`, estilos `.pie__credito` en `componentes.css`).
+- 3/12/2026: **repositorio en GitHub**: https://github.com/Yoryis6/rocadesalvacion (rama `main`). El usuario lo creó y pidió enlazarlo el mismo día. La propuesta en Word (`*.docx`) no se sube (`.gitignore`). Aún **no se publica** en Vercel: eso espera a que el usuario apruebe el sitio.
+- Flujo con GitHub: antes de cambiar algo en el PC, `git pull`; después de verificar, `git add .`, `git commit -m "qué cambió"` y `git push`. Cada envío a `main` dispara `.github/workflows/mantenimiento.yml`.
+
+---
+
+## 4. REGLAS DE TRABAJO CON EL USUARIO
+
+- **Idioma:** todo en español, sin palabras ni frases en inglés. Las palabras propias de los lenguajes (`function`, `const`, `for`) se dejan como son.
+- **Nombres en el código:** en español (clases CSS, variables, funciones, archivos), como el código existente.
+- **Comandos listos para copiar** en PowerShell, empezando siempre por:
+  ```powershell
+  cd H:\PROYECTOS\rocadesalvacion
+  ```
+  Prefiere ejecutar tú los comandos y leer la salida, en lugar de pedirle capturas de pantalla al usuario.
+- **El usuario está aprendiendo.** Al mostrar código, indica:
+  - la ruta exacta del archivo;
+  - si es nuevo o se modifica;
+  - qué bloque se reemplaza.
+- **Código completo:** prohibido abreviar con «resto del código aquí».
+- **Comandos del proyecto:**
+  ```powershell
+  npm install        # solo la primera vez o cuando cambie package.json
+  npm run dev        # sitio en http://localhost:5173
+  npm run verificar  # compilar y revisar el HTML
+  npm run preview    # versión final en http://localhost:4173
+  ```
+
+---
+
+## 5. PENDIENTES
+
+1. Datos de la iglesia:
+   - dirección exacta;
+   - horarios reales (reemplazar `public/data/servicios.json`);
+   - teléfono o WhatsApp;
+   - logo en buena calidad si hay otra versión.
+2. Textos institucionales autorizados: misión, visión, proyección, declaración de fe, historia.
+3. Fotos autorizadas: alabanza, ministerios, pastores, fachada. Video de portada de 10 a 15 s sin sonido (opcional).
+4. Reemplazar los **datos de ejemplo** de `public/data/` (eventos, prédicas, testimonios, cumpleaños).
+5. Calendario mensual en Agenda y galería por ministerio.
+6. Panel administrativo con Supabase y conectar los formularios de oración y contacto.
+7. Medios de ofrendas (decisión de los pastores).
+8. Repositorio en GitHub: hecho (3/12/2026). Publicar **solo cuando el usuario apruebe el sitio**: dominio, publicación en Vercel, `sitemap.xml`, perfil de empresa en Google.
+9. Revisión del borrador de la política de datos (NIT, correo).
+
+---
+
+## 6. EQUIPO DE AGENTES Y DELEGACIÓN DE ROLES
+
+Cuando se invoque un rol con `@rol` o se usen subagentes, aplica estas responsabilidades. **Todos los roles cumplen la sección 3.**
+
+### 🎯 `@po` — Responsable de producto
+- **Responsabilidad:** traducir ideas en requisitos claros y criterios de aceptación.
+- **Entregables:** flujos de conversión y priorización de tareas.
+
+### 🏗️ `@techlead` — Líder técnico
+- **Responsabilidad:** estructura de carpetas, dependencias, modelos de datos (Supabase) y división en pasos pequeños verificables.
+- **Entregables:** plan de implementación secuencial. Respeta el stack de 2.1.
+
+### 💻 `@dev` — Desarrollador
+- **Responsabilidad:** implementar con HTML, CSS y JavaScript puro, código limpio y manejo de errores.
+- **Entregables:** código que pase `npm run verificar` y la lista 3.1.
+
+### 🎨 `@ux` — Diseñador y redactor
+- **Responsabilidad:** interfaces accesibles y pensadas primero para celular.
+- **Entregables:** textos orientados a la acción principal. Usa las variables de `variables.css`, no colores nuevos sin aprobación.
+
+### 🧪 `@qa` — Pruebas
+- **Responsabilidad:** antes de dar algo por terminado, revisa la sección 3.1 en los tres anchos, la consola, la seguridad de formularios y el rendimiento.
+- **Entregables:** lista priorizada de fallos con su corrección.
+
+### 🚀 `@devops` — Publicación y buscadores
+- **Responsabilidad:** Vercel, dominio, CSP, metadatos, datos estructurados y el flujo `.github/workflows/mantenimiento.yml`.
+- **Entregables:** lista de verificación previa al lanzamiento (Fase 7 del plan). El flujo compila con `npm ci && npm run build` y revisa la carpeta `dist`.
+
+---
+
+## 7. FORMATO DE RESPUESTA MULTIAGENTE (OBLIGATORIO)
+
+**Toda respuesta que cambie, revise o planee algo del sitio** se escribe por agentes, como en el proyecto Infinity Systems (pedido del usuario, 3/12/2026). Cada agente que participó tiene su encabezado y cuenta **qué hizo él**, en pocas líneas y con datos concretos (archivos, medidas, resultados). Solo aparecen los agentes que trabajaron en esa tarea. Orden habitual:
+
+- `### 🎯 [Responsable de producto]`: qué pidió el usuario, cómo se entendió y el criterio de aceptación.
+- `### 🎨 [Diseñador]`: decisión visual y por qué (si aplica).
+- `### 💻 [Desarrollador]`: qué archivos cambió y qué cambió en cada uno.
+- `### 🧪 [Pruebas]`: qué se revisó, en qué anchos, con qué resultado medido; lista 3.1 y comprobación de que el PC tiene la versión nueva.
+- `### 🚀 [Publicación]`: solo si toca configuración, seguridad o publicación.
+
+Al final, fuera de los agentes, una línea con lo que el usuario debe hacer (por ejemplo, `Ctrl + F5`) y la pregunta o siguiente paso si hay uno. Las respuestas a preguntas simples, sin trabajo sobre el sitio, no usan este formato.
+
+---
+
+## 8. FASES
+
+| Fase | Estado | Contenido |
+|---|---|---|
+| 1. Estrategia y diseño | Hecha | Mapa, secciones, paleta y tipografías |
+| 2. Textos | Hecha | Borrador con datos de ejemplo |
+| 3. Implementación | En curso | Plantilla base y 16 páginas hechas; faltan datos reales, calendario y panel |
+| 4. Revisión móvil y pruebas | Pendiente | |
+| 5. Buscadores y lanzamiento | Pendiente | |

@@ -1,0 +1,59 @@
+// Ajuste automático a secciones (como en Infinity Systems).
+// Al dejar de desplazarse cerca del comienzo de una sección, la página se acomoda sola
+// para encuadrarla justo debajo del menú fijo, y así no quedan restos de la sección anterior.
+// Actúa si el comienzo de una sección está a menos del 35 % de la pantalla en la dirección
+// del movimiento, o a menos del 20 % en contra (restos pequeños de la sección anterior). No actúa en celular, con «reducir movimiento», mientras se
+// escribe en un formulario ni con el menú abierto. Solo en páginas con data-secciones-completas.
+
+const ESPERA_MS = 180;      // tiempo sin desplazarse para considerar que el usuario se detuvo
+const DISTANCIA = 0.35;     // en la dirección del movimiento: hasta 35 % de la pantalla
+const CORRECCION = 0.2;     // en contra: solo restos pequeños, hasta 20 % de la pantalla
+const ANCHO_MINIMO = 1024;  // desde aquí aplica (computador)
+
+export function iniciarAjusteSecciones(lenis) {
+  const contenedor = document.querySelector('[data-secciones-completas]');
+  if (!lenis || !contenedor) return;
+
+  const secciones = [document.querySelector('.portada'), ...contenedor.querySelectorAll(':scope > .seccion, :scope > .versiculo')]
+    .filter(Boolean);
+  let temporizador = null;
+  let ajustando = false;
+  let direccion = 1;
+
+  lenis.on('scroll', (instancia) => {
+    if (ajustando) return;
+    if (instancia.direction) direccion = instancia.direction;
+    clearTimeout(temporizador);
+    temporizador = setTimeout(ajustar, ESPERA_MS);
+  });
+
+  function ajustar() {
+    if (window.innerWidth < ANCHO_MINIMO || document.documentElement.classList.contains('menu-abierto')) return;
+    const activo = document.activeElement;
+    if (activo && activo.matches('input, textarea, select')) return;
+
+    const y = window.scrollY;
+    const alto = window.innerHeight;
+    const maximo = document.documentElement.scrollHeight - alto;
+    if (y >= maximo - 4) return; // al final de la página (pie) no se ajusta
+
+    const encabezado = document.querySelector('[data-encabezado]')?.offsetHeight ?? 0;
+    const destinos = secciones.map((s, i) => (i === 0 ? 0 : Math.round(s.getBoundingClientRect().top + y - encabezado)));
+
+    let destino = null;
+    for (const d of destinos) {
+      const diferencia = d - y;
+      if (Math.abs(diferencia) < 2 || d > maximo) continue;
+      const enDireccion = direccion > 0 ? diferencia > 0 : diferencia < 0;
+      const limite = alto * (enDireccion ? DISTANCIA : CORRECCION);
+      if (Math.abs(diferencia) < limite) {
+        if (destino === null || Math.abs(d - y) < Math.abs(destino - y)) destino = d;
+      }
+    }
+    if (destino === null) return;
+
+    ajustando = true;
+    lenis.scrollTo(destino, { duration: 0.7, onComplete: () => { ajustando = false; } });
+    setTimeout(() => { ajustando = false; }, 1200); // por seguridad, si se interrumpe
+  }
+}

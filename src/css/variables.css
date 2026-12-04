@@ -1,0 +1,47 @@
+/* ==========================================================
+   SISTEMA VISUAL · Iglesia Roca de Salvación
+   Cambia aquí colores, fuentes y espacios: todo el sitio se actualiza.
+   ========================================================== */
+:root {
+  /* Colores */
+  --azul-noche: #0b1020;
+  --azul-tinta: #141b33;
+  --azul-borde: rgb(255 255 255 / 0.08);
+  --dorado: #f2b33d;
+  --dorado-hover: #ffc95c;
+  --coral: #ff5a4e;
+  --celeste: #5ac8fa;
+  --plata: #c9ced6;           /* tomado del borde del logo */
+  --blanco-hueso: #f5f3ee;
+  --gris-niebla: #9aa3b8;
+  --arena: #f7f5f0;
+  --tinta-oscura: #1a1f2e;
+  --degradado-gloria: linear-gradient(135deg, var(--dorado), var(--coral));
+
+  /* Tipografías */
+  --fuente-titulos: 'Sora Variable', system-ui, sans-serif;
+  --fuente-texto: 'Inter Variable', system-ui, sans-serif;
+  --fuente-cita: 'Playfair Display', Georgia, serif;
+
+  --t-gigante: clamp(2.5rem, 1.6rem + 4.2vw, 4.5rem);   /* 40 px → 72 px */
+  --t-titulo: clamp(1.875rem, 1.4rem + 2vw, 2.75rem);    /* 30 px → 44 px */
+  --t-subtitulo: clamp(1.25rem, 1.1rem + 0.6vw, 1.5rem);
+  --t-cita: clamp(1.375rem, 1.1rem + 1.1vw, 1.75rem);    /* 22 px → 28 px */
+  --t-texto: clamp(1rem, 0.95rem + 0.2vw, 1.125rem);     /* 16 px → 18 px */
+  --t-chico: 0.875rem;
+
+  /* Espaciado (escala de 8) */
+  --e-1: 0.25rem; --e-2: 0.5rem; --e-3: 1rem; --e-4: 1.5rem; --e-5: 2rem;
+  --e-6: 3rem; --e-7: 4rem; --e-8: 6rem; --e-9: 8rem;
+  --separacion-seccion: clamp(4rem, 2.5rem + 5vw, 6rem); /* 64 px → 96 px */
+
+  /* Forma */
+  --radio-tarjeta: 20px;
+  --radio-boton: 999px;
+  --ancho-contenedor: 1200px;
+  --alto-encabezado: 72px;
+  --sombra-dorada: 0 10px 30px -10px rgb(242 179 61 / 0.55);
+  --sombra-tarjeta: 0 20px 40px -20px rgb(0 0 0 / 0.6);
+  --transicion: 250ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  --difuminado: clamp(56px, 7vw, 120px);              /* alto del difuminado entre secciones */
+}

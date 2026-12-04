@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# REEMPLAZAR TU_DOMINIO cuando se compre el dominio
+Sitemap: https://TU_DOMINIO/sitemap.xml

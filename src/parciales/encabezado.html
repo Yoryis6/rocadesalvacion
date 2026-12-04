@@ -1,0 +1,59 @@
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+
+<!-- Barra superior: próximo servicio y estado "En vivo" (se llena desde public/data/servicios.json) -->
+<div class="barra-superior">
+  <div class="contenedor barra-superior__interior">
+    <p class="barra-superior__proximo">
+      <span class="punto-vivo" data-en-vivo hidden></span>
+      <span data-proximo-texto>Próximo servicio</span>
+      <strong data-contador>—</strong>
+    </p>
+    <ul class="redes redes--mini" aria-label="Redes sociales">
+      <li><a href="https://www.facebook.com/share/1E6vE7GaKm/" target="_blank" rel="noopener" aria-label="Facebook de la iglesia">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 22v-8h2.7l.4-3.2h-3.1V8.8c0-.9.3-1.5 1.6-1.5h1.7V4.4c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.5-4 4.1v2.4H7.7V14h2.7v8z"/></svg>
+      </a></li>
+    </ul>
+  </div>
+</div>
+
+<!-- Menú principal fijo -->
+<header class="encabezado" data-encabezado>
+  <nav class="contenedor encabezado__interior" aria-label="Menú principal">
+    <a class="marca" href="/index.html" aria-label="Iglesia Roca de Salvación, ir al inicio">
+      <img src="/img/logo-96.webp" width="48" height="48" alt="">
+      <span class="marca__texto">Roca de <em>Salvación</em></span>
+    </a>
+
+    <ul class="menu" id="menu-principal" data-menu>
+      <li><a href="/index.html">Inicio</a></li>
+      <li class="menu__grupo">
+        <a href="/nosotros.html">Nosotros</a>
+      </li>
+      <li><a href="/predicas.html">Prédicas</a></li>
+      <li><a href="/agenda.html">Agenda</a></li>
+      <li class="menu__grupo">
+        <a href="/ministerios.html">Ministerios</a>
+        <ul class="submenu">
+          <li><a href="/ministerios/jovenes.html">Jóvenes</a></li>
+          <li><a href="/ministerios/damas.html">Damas</a></li>
+          <li><a href="/ministerios/caballeros.html">Caballeros</a></li>
+          <li><a href="/ministerios/ninos.html">Niños y escuela dominical</a></li>
+          <li><a href="/ministerios/servicio-social.html">Servicio social</a></li>
+        </ul>
+      </li>
+      <li><a href="/comunidad.html">Comunidad</a></li>
+      <li><a href="/contacto.html">Contacto</a></li>
+      <li class="menu__acciones">
+        <a class="boton boton--contorno boton--chico" href="/oracion.html">Pide oración</a>
+        <a class="boton boton--dorado boton--chico" href="/ofrendas.html">Ofrendar</a>
+      </li>
+    </ul>
+
+    <button class="hamburguesa" type="button" aria-controls="menu-principal" aria-expanded="false" data-boton-menu>
+      <span class="visualmente-oculto">Abrir menú</span>
+      <span class="hamburguesa__linea"></span>
+      <span class="hamburguesa__linea"></span>
+      <span class="hamburguesa__linea"></span>
+    </button>
+  </nav>
+</header>

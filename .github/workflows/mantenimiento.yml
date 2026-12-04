@@ -1,0 +1,245 @@
+name: Mantenimiento automatico
+
+# Plantilla genérica de mantenimiento para sitios web estáticos (HTML, CSS y JavaScript).
+# Configurar en el repositorio: variable SITIO_URL y, si hay base de datos Supabase,
+# los secretos SUPABASE_DB_URL y RESPALDO_CLAVE. Sin ellos, esas revisiones se saltan solas.
+# Si el sitio se compila en otra carpeta (dist, build), cambia CARPETA_SITIO.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "0 11 * * 1"   # lunes 6:00 a. m. hora Colombia
+  workflow_dispatch:
+    inputs:
+      escaneo_activo:
+        description: "Prueba de intrusion activa (ataque simulado)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: mantenimiento-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARPETA_SITIO: "dist"   # Vite compila el sitio en dist/
+
+jobs:
+  # ================= CALIDAD DEL CÓDIGO (en cada cambio) =================
+  html:
+    name: HTML y enlaces
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - name: Instalar y compilar el sitio
+        run: npm ci && npm run build
+      - name: Validar HTML
+        run: npx --yes html-validate "${{ env.CARPETA_SITIO }}/**/*.html"
+      - name: Buscar enlaces rotos
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          args: >-
+            --no-progress
+            --max-retries 2
+            --accept "200..=299,403,429"
+            --root-dir "${{ github.workspace }}/${{ env.CARPETA_SITIO }}"
+            "${{ env.CARPETA_SITIO }}/**/*.html"
+
+  # ================= SOMBRERO BLANCO: revisión interna =================
+  codigo:
+    name: Análisis de seguridad del código
+    runs-on: ubuntu-latest
+    container: semgrep/semgrep
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Analizar (OWASP Top 10, JavaScript, secretos)
+        run: semgrep scan --config p/default --config p/owasp-top-ten --config p/javascript --config p/secrets --error
+
+  secretos:
+    name: Claves filtradas en el historial
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2.3.9
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_CONFIG: .gitleaks.toml
+
+  librerias:
+    name: Librerías con vulnerabilidades conocidas
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - name: Instalar y compilar el sitio
+        run: npm ci && npm run build
+      - name: Librerías JavaScript incluidas en el sitio
+        run: npx --yes retire --path "${{ env.CARPETA_SITIO }}" --severity low
+      - name: Dependencias npm
+        if: hashFiles('package-lock.json') != ''
+        run: npm audit --audit-level=low
+
+  # ================= SOMBRERO GRIS: el sitio en vivo (lunes o a mano) =================
+  rendimiento:
+    name: Velocidad, accesibilidad, buenas prácticas y SEO
+    if: (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && vars.SITIO_URL != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: treosh/lighthouse-ci-action@3e7e23fb74242897f95c0ba9cabad3d0227b9b18 # 12.6.2
+        with:
+          urls: ${{ vars.SITIO_URL }}
+          configPath: ./lighthouserc.json
+          runs: 3
+          uploadArtifacts: true
+          temporaryPublicStorage: true
+
+  cabeceras:
+    name: Cabeceras de seguridad, HTTPS y security.txt
+    if: (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && vars.SITIO_URL != ''
+    runs-on: ubuntu-latest
+    steps:
+      - name: Revisar
+        run: |
+          URL="${{ vars.SITIO_URL }}"
+          H=$(curl -sSIL "$URL" | tr -d '\r')
+          falta=0
+          for h in strict-transport-security x-content-type-options referrer-policy permissions-policy cross-origin-opener-policy; do
+            echo "$H" | grep -qi "^$h:" || { echo "::error::Falta la cabecera $h"; falta=1; }
+          done
+          echo "$H" | grep -qiE "^(x-frame-options:|content-security-policy:.*frame-ancestors)" || { echo "::error::Falta protección contra incrustación en marcos"; falta=1; }
+          if echo "$H" | grep -qi "^content-security-policy:"; then
+            echo "Política de contenido (CSP) activa"
+          elif echo "$H" | grep -qi "^content-security-policy-report-only:"; then
+            echo "::warning::La política de contenido está en modo solo informe"
+          else
+            echo "::error::Falta Content-Security-Policy"; falta=1
+          fi
+          echo "$H" | grep -qiE "^(server|x-powered-by):.*[0-9]" && echo "::warning::El servidor revela su versión" || true
+          code=$(curl -s -o /dev/null -w "%{http_code}" "${URL%/}/.well-known/security.txt")
+          [ "$code" = "200" ] || { echo "::error::Falta /.well-known/security.txt"; falta=1; }
+          loc=$(curl -sI "http://${URL#https://}" | tr -d '\r' | grep -i '^location:' || true)
+          echo "$loc" | grep -qi "https://" || { echo "::error::HTTP no redirige a HTTPS"; falta=1; }
+          exit $falta
+
+  tls:
+    name: Cifrado TLS (informe)
+    if: (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && vars.SITIO_URL != ''
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - name: Auditar
+        run: |
+          HOST=$(echo "${{ vars.SITIO_URL }}" | sed -E 's#https?://##; s#/.*##')
+          git clone --depth 1 --branch v3.2.3 https://github.com/testssl/testssl.sh.git /tmp/testssl
+          /tmp/testssl/testssl.sh --quiet --color 0 --severity LOW --htmlfile tls.html "$HOST"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: informe-tls
+          path: tls.html
+
+  intrusion_pasiva:
+    name: Prueba de intrusión pasiva (OWASP ZAP)
+    if: (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && vars.SITIO_URL != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: zaproxy/action-baseline@de8ad967d3548d44ef623df22cf95c3b0baf8b25 # v0.15.0
+        with:
+          target: ${{ vars.SITIO_URL }}
+          allow_issue_writing: false
+          fail_action: true
+          artifact_name: zap-pasivo
+          rules_file_name: .zap/reglas.tsv
+          cmd_options: "-a -I"
+
+  # ================= SOMBRERO NEGRO: base de datos y ataque simulado =================
+  supabase:
+    name: Seguridad por filas (RLS) en Supabase
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    env:
+      DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+    steps:
+      - name: Verificar RLS, permisos de visitantes y políticas abiertas
+        if: env.DB_URL != ''
+        run: |
+          falta=0
+          SIN_RLS=$(psql "$DB_URL" -X -t -A -c "select string_agg(tablename, ', ') from pg_tables where schemaname='public' and not rowsecurity;")
+          [ -z "$SIN_RLS" ] || { echo "::error::Tablas SIN RLS (cualquiera puede leerlas): $SIN_RLS"; falta=1; }
+          ANON=$(psql "$DB_URL" -X -t -A -c "select string_agg(distinct table_name||':'||privilege_type, ', ') from information_schema.role_table_grants where table_schema='public' and grantee='anon' and privilege_type in ('TRUNCATE','DELETE','UPDATE');")
+          [ -z "$ANON" ] || { echo "::error::Visitantes sin sesión con permisos peligrosos: $ANON"; falta=1; }
+          ABIERTAS=$(psql "$DB_URL" -X -t -A -c "select string_agg(tablename||'.'||policyname, ', ') from pg_policies where schemaname='public' and (qual='true' or with_check='true') and 'anon' = any(roles);")
+          [ -z "$ABIERTAS" ] || echo "::warning::Políticas abiertas a visitantes, confirmar que sea intencional: $ABIERTAS"
+          exit $falta
+
+  intrusion_activa:
+    name: Prueba de intrusión activa (OWASP ZAP, manual)
+    if: github.event_name == 'workflow_dispatch' && inputs.escaneo_activo && vars.SITIO_URL != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: zaproxy/action-full-scan@3c58388149901b9a03b7718852c5ba889646c27c # v0.13.0
+        with:
+          target: ${{ vars.SITIO_URL }}
+          allow_issue_writing: false
+          fail_action: true
+          artifact_name: zap-activo
+          rules_file_name: .zap/reglas.tsv
+          cmd_options: "-a -I"
+
+  # ================= RESPALDO =================
+  respaldo:
+    name: Respaldo cifrado de Supabase
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    env:
+      DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      CLAVE: ${{ secrets.RESPALDO_CLAVE }}
+    steps:
+      - name: Exportar y cifrar
+        if: env.DB_URL != '' && env.CLAVE != ''
+        run: |
+          npx --yes supabase@latest db dump --db-url "$DB_URL" -f esquema.sql
+          npx --yes supabase@latest db dump --db-url "$DB_URL" --data-only -f datos.sql
+          tar -czf respaldo.tar.gz esquema.sql datos.sql
+          gpg --batch --yes --pinentry-mode loopback --passphrase "$CLAVE" -c respaldo.tar.gz
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: env.DB_URL != '' && env.CLAVE != ''
+        with:
+          name: respaldo-${{ github.run_number }}
+          path: respaldo.tar.gz.gpg
+          retention-days: 30
+
+  # ================= AUDITORÍA FINAL =================
+  auditoria:
+    name: Resumen de auditoría
+    needs: [html, codigo, secretos, librerias, rendimiento, cabeceras, tls, intrusion_pasiva, supabase, intrusion_activa, respaldo]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Resumen
+        run: |
+          echo "## Auditoría $(date +%F)" >> "$GITHUB_STEP_SUMMARY"
+          echo '${{ toJSON(needs) }}' | jq -r 'to_entries[] | "- \(.key): \(.value.result)"' >> "$GITHUB_STEP_SUMMARY"
+      - name: Crear incidencia si algo falló
+        if: contains(toJSON(needs.*.result), 'failure') && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue create --repo "${{ github.repository }}" \
+            --title "Auditoría con fallos $(date +%F)" \
+            --body "Revisar: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"

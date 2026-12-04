@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Horarios de servicios y eventos · Iglesia Roca de Salvación</title>
+  <meta name="description" content="Horarios de servicios, escuela dominical y próximos eventos de la Iglesia Roca de Salvación en Barranquilla.">
+  <meta name="theme-color" content="#0b1020">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_CO">
+  <meta property="og:title" content="Horarios de servicios y eventos · Iglesia Roca de Salvación">
+  <meta property="og:description" content="Horarios de servicios, escuela dominical y próximos eventos de la Iglesia Roca de Salvación en Barranquilla.">
+  <meta property="og:image" content="/img/compartir.jpg">
+  <script type="module" src="/src/js/main.js"></script>
+</head>
+<body>
+  <!-- incluir:encabezado -->
+
+  <main id="contenido">
+    <section class="cabecera-pagina">
+      <div class="contenedor">
+        <ol class="migas" aria-label="Ruta">
+          <li><a href="/index.html">Inicio</a></li>
+          <li aria-current="page">Agenda</li>
+        </ol>
+        <span class="etiqueta">Agenda</span>
+        <h1>Horarios y eventos</h1>
+        <p>Todo lo que viene en nuestra casa.</p>
+      </div>
+    </section>
+
+    <section class="seccion" aria-labelledby="titulo-horarios">
+      <div class="contenedor">
+        <div class="encabezado-seccion" data-aparecer><span class="etiqueta">Cada semana</span><h2 id="titulo-horarios">Horarios de servicios</h2></div>
+        <div class="rejilla rejilla--4" data-lista="horarios" data-aparecer-grupo data-vacio="Horarios por confirmar."></div>
+      </div>
+    </section>
+    <section class="seccion seccion--tinta" aria-labelledby="titulo-proximos">
+      <div class="contenedor">
+        <div class="encabezado-seccion" data-aparecer><span class="etiqueta">Próximamente</span><h2 id="titulo-proximos">Eventos</h2></div>
+        <div class="rejilla rejilla--3" data-lista="eventos" data-aparecer-grupo data-vacio="Pronto anunciaremos nuevos eventos."></div>
+      </div>
+    </section>
+
+    <section class="seccion seccion--clara">
+      <div class="contenedor">
+        <div class="en-construccion" data-aparecer>
+          <h2>Calendario mensual</h2>
+          <p>Aquí irá el calendario completo de servicios, prédicas y escuela dominical.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- incluir:pie -->
+  <!-- incluir:barra-movil -->
+</body>
+</html>

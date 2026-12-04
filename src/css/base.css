@@ -1,0 +1,76 @@
+/* ==========================================================
+   BASE: reinicio, tipografía y utilidades
+   ========================================================== */
+*, *::before, *::after { box-sizing: border-box; }
+* { margin: 0; }
+
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--alto-encabezado) + 1rem); }
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-stopped { overflow: hidden; }
+
+body {
+  min-height: 100vh;
+  background: var(--azul-noche);
+  color: var(--blanco-hueso);
+  font-family: var(--fuente-texto);
+  font-size: var(--t-texto);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+img, svg, video { display: block; max-width: 100%; height: auto; }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+button, input, select, textarea { font: inherit; color: inherit; }
+ul[class], ol[class] { list-style: none; padding: 0; }
+
+h1, h2, h3, h4 { font-family: var(--fuente-titulos); line-height: 1.15; letter-spacing: -0.02em; text-wrap: balance; }
+h1 { font-size: var(--t-gigante); font-weight: 800; }
+h2 { font-size: var(--t-titulo); font-weight: 700; }
+h3 { font-size: var(--t-subtitulo); font-weight: 700; }
+p { text-wrap: pretty; max-width: 65ch; }
+
+::selection { background: var(--dorado); color: var(--azul-noche); }
+:focus-visible { outline: 3px solid var(--dorado); outline-offset: 3px; border-radius: 4px; }
+
+/* Utilidades */
+.contenedor { width: min(100% - 2 * var(--e-4), var(--ancho-contenedor)); margin-inline: auto; }
+.seccion { padding-block: var(--separacion-seccion); position: relative; }
+/* Divisiones difuminadas entre secciones (pedido del usuario, 3/12/2026): el color de fondo
+   se desvanece arriba y abajo hacia el fondo de la página, sin líneas ni cortes rectos. */
+.seccion--clara {
+  color: var(--tinta-oscura);
+  background: linear-gradient(to bottom, transparent, var(--arena) var(--difuminado), var(--arena) calc(100% - var(--difuminado)), transparent);
+}
+.seccion--tinta {
+  background: linear-gradient(to bottom, transparent, var(--azul-tinta) var(--difuminado), var(--azul-tinta) calc(100% - var(--difuminado)), transparent);
+}
+.centrado { text-align: center; }
+.centrado p { margin-inline: auto; }
+
+.visualmente-oculto {
+  position: absolute !important; width: 1px; height: 1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap;
+}
+.saltar {
+  position: absolute; left: var(--e-3); top: -100px; z-index: 100;
+  background: var(--dorado); color: var(--azul-noche); padding: var(--e-2) var(--e-3);
+  border-radius: 8px; font-weight: 600;
+}
+.saltar:focus { top: var(--e-3); }
+
+.texto-degradado {
+  background: var(--degradado-gloria);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+
+/* Grano sutil para dar calidez a los fondos oscuros */
+body::before {
+  content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 1000; opacity: 0.035;
+  background-image: url('/img/grano.svg');
+}
+
+/* Respeta a quien desactivó las animaciones */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
