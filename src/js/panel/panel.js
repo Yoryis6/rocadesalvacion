@@ -12,6 +12,7 @@ import '../../css/panel.css';
 import { supabase } from '../supabase.js';
 import { TIPOS } from './tipos.js';
 import { subirImagen, borrarImagen } from './imagenes.js';
+import { mostrarEditorTextos } from './textos-panel.js';
 import { agregarOjos, enlace, vieneDeEnlaceDeClave, limpiarDireccion, mensajeErrorEnlace, pedirEnlace, guardarClave } from './cuenta.js';
 
 const $ = (selector) => document.querySelector(selector);
@@ -149,6 +150,10 @@ async function elegirTipo(clave) {
   if (!clave) return;
   estado.tipo = clave;
   const tipo = TIPOS[clave];
+  // «Textos y fotos de las páginas» tiene su propia pantalla
+  $('[data-columnas]').hidden = Boolean(tipo.especial);
+  $('[data-zona-textos]').hidden = !tipo.especial;
+  if (tipo.especial) { await mostrarEditorTextos($('[data-zona-textos]')); return; }
   $('[data-zona-formulario]').hidden = Boolean(tipo.soloLectura);
   $('[data-titulo-lista]').textContent = tipo.soloLectura ? tipo.nombre : `${tipo.nombre} guardados`;
   prepararFormulario(null);

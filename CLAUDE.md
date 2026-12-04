@@ -65,11 +65,13 @@ src/js/menu.js                Menú fijo, menú móvil y página activa
 src/js/formularios.js         Formularios públicos (oración y contacto): validan y guardan en Supabase
 src/js/supabase.js            Conexión con Supabase (lee .env: VITE_SUPABASE_URL y VITE_SUPABASE_CLAVE_PUBLICA)
 src/js/fuente-datos.js        Fuente única de datos: Supabase y, si falla o no hay .env, public/data/*.json
+src/js/textos.js              Aplica los textos, enlaces y fotos fijas cambiados en el panel (data-texto, data-enlace, data-imagen)
 public/data/*.json            Respaldo con datos de ejemplo
 admin/index.html              Panel administrativo (/admin, no aparece en buscadores)
 src/js/panel/panel.js         Lógica del panel: sesión, «¿Qué deseas actualizar?», formulario y lista
 src/js/panel/tipos.js         Qué se puede actualizar y los campos de cada formulario
 src/js/panel/imagenes.js      Reduce las fotos (1600 px, WebP) y las sube a la carpeta «imagenes»
+src/js/panel/textos-panel.js  Pantalla «Textos y fotos de las páginas»: lee las páginas, arma el formulario y guarda en la tabla «textos»
 src/js/panel/cuenta.js        Ojo para ver la contraseña, «Olvidé mi contraseña» y crear contraseña desde un enlace
 src/css/panel.css             Estilos propios del panel
 supabase/migraciones/*.sql    Base de datos: tablas, seguridad por filas y permisos (aplicar en orden)
@@ -84,6 +86,11 @@ supabase/LEEME.md             Cómo aplicar las migraciones y crear administrado
   - Prohibido: `style="..."`, `<script>` con código dentro del HTML, `onclick=""`, fuentes o librerías de CDN.
   - Para un servicio externo nuevo (Supabase, mapa de Google, video de Facebook): agregarlo a la CSP en **los dos** archivos y avisar al usuario.
 - Contenido dinámico: **siempre `textContent`**, nunca `innerHTML` con datos.
+- **Todo texto, enlace o foto fija nueva** que se agregue a una página lleva su clave para que se pueda cambiar desde el panel:
+  - `data-texto="pagina.seccion.campo"` (textos), `data-enlace="general.facebook"` (direcciones), `data-imagen="ministerios.jovenes.foto"` (en el recuadro `.provisional`).
+  - Claves en minúsculas, sin tildes, separadas por puntos; las repetidas en varias páginas (dirección, Facebook, ministerios) usan la misma clave.
+  - El panel las encuentra solo (no hay lista aparte). Si el texto mezcla partes (como el título del cierre), cada parte va en su propio `<span>`.
+  - No llevan clave: menú, migas, etiquetas de formularios, casillas de autorización ni textos que pinta el JavaScript.
 - Ley 1581 de 2012:
   - Peticiones de oración privadas por defecto.
   - Casilla de autorización obligatoria en todo formulario.
@@ -131,6 +138,7 @@ supabase/LEEME.md             Cómo aplicar las migraciones y crear administrado
 - [ ] Entre secciones no hay cortes rectos ni líneas: los fondos se difuminan.
 - [ ] Sin `.env` (o con la base de datos caída) el sitio sigue mostrando eventos, prédicas, horarios, testimonios y cumpleaños.
 - [ ] Panel `/admin`: entrar, ver el selector, agregar, editar, ocultar y borrar; el rol `oracion` solo ve peticiones.
+- [ ] Panel «Textos y fotos de las páginas»: cambiar un texto lo muestra en el sitio al recargar; «Restaurar original» lo devuelve; sin la tabla o sin conexión el sitio muestra los textos originales.
 - [ ] Sin barras de desplazamiento horizontales en celular (la página no se mueve de lado).
 
 ### 3.2 Decisiones del usuario (no revertir)
@@ -173,6 +181,8 @@ supabase/LEEME.md             Cómo aplicar las migraciones y crear administrado
   - 4/12/2026: primer administrador del panel creado y funcionando. Los usuarios del panel se crean con «Add user» → «Create new user» y «Auto Confirm User», nunca con «Send invitation» (ver `supabase/LEEME.md`). El archivo `.env` lo crea el usuario en su PC (las herramientas remotas no pueden escribirlo).
 - 4/12/2026, **cuenta del panel**: todos los campos de contraseña tienen un **ojo** para mostrarla u ocultarla (pedido del usuario; se agrega solo a cualquier `input[type=password]` con `agregarOjos()`). Pantallas de «¿Olvidaste tu contraseña?» y «Crea tu contraseña» para enlaces de invitación y recuperación. El mensaje de recuperación es el mismo exista o no el correo. Requiere configurar en Supabase «URL Configuration» y, para correos a personas fuera del equipo, un SMTP propio (ver `supabase/LEEME.md`).
 - 4/12/2026, **solo el administrador tiene cuenta** (decisión del usuario, para no complicar el desarrollo): únicamente quien actualiza el sitio inicia sesión en `/admin`. Los miembros de la iglesia **no tienen cuenta**: ven el sitio y, como máximo, participan en lo interactivo con formularios sin registro (oración, contacto, testimonio y, si se crea, inscripción a un evento). No construir registro, perfiles ni inicio de sesión para miembros. Como solo el administrador recibe correos de recuperación y es miembro del equipo de Supabase, no hace falta un servicio de correo propio.
+- 4/12/2026, **todo el contenido se actualiza desde el panel** (pedido del usuario: lo hará la persona que asignen los pastores o ellos mismos): además de eventos, prédicas, horarios, testimonios, cumpleaños y fotos, la opción «Textos y fotos de las páginas» cambia los 172 textos, enlaces y fotos fijas de las 16 páginas (tabla `textos`, migración 003). Si una clave no está guardada se ve el texto original del HTML.
+- 4/12/2026, **estadísticas de visitas**: se dejan para la publicación. Irán en el panel como sección «Visitas» **solo de consulta**, con Vercel Web Analytics leído por una función protegida en Vercel (la clave de Vercel nunca va en la página).
 - 4/12/2026: en `console.error`, `console.log` y similares, el primer argumento siempre es un texto fijo; los datos van como argumentos aparte (regla de seguridad del análisis de código).
 
 ---
@@ -212,10 +222,11 @@ supabase/LEEME.md             Cómo aplicar las migraciones y crear administrado
 3. Fotos autorizadas: alabanza, ministerios, pastores, fachada. Video de portada de 10 a 15 s sin sonido (opcional).
 4. Reemplazar los **datos de ejemplo** de `public/data/` (eventos, prédicas, testimonios, cumpleaños).
 5. Calendario mensual en Agenda y galería por ministerio.
-6. Panel administrativo: código hecho (4/12/2026). Falta: aplicar las migraciones en el proyecto de la iglesia, crear el primer administrador, poner la clave pública en `.env` y en Vercel. Después, «Comparte tu testimonio» y la galería por ministerio en el sitio.
+6. Panel administrativo: funcionando (4/12/2026) con migraciones 001 a 003. Falta: poner la clave pública en Vercel al publicar; «Comparte tu testimonio», galería por ministerio y agregar ministerios nuevos desde el panel (hoy los cinco ministerios tienen página fija).
 7. Medios de ofrendas (decisión de los pastores).
 8. Repositorio en GitHub: hecho (3/12/2026). Publicar **solo cuando el usuario apruebe el sitio**: dominio, publicación en Vercel, `sitemap.xml`, perfil de empresa en Google.
 9. Revisión del borrador de la política de datos (NIT, correo).
+10. Al publicar en Vercel: sección «Visitas» del panel, solo de consulta (Vercel Web Analytics con una función protegida que comprueba la sesión del administrador).
 
 ---
 

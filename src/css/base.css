@@ -74,3 +74,6 @@ body::before {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
+
+/* Textos cambiados desde el panel: respetan los saltos de línea que escribe el editor */
+[data-texto-cambiado] { white-space: pre-line; }

@@ -91,3 +91,22 @@
 }
 .clave-ojo:hover { background: #f1efe9; color: var(--tinta-oscura); }
 .clave-ojo svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------- Textos y fotos de las páginas ---------- */
+.panel-textos__ayuda { color: var(--gris-niebla); max-width: 70ch; margin: 0 0 var(--e-4); }
+.panel-textos { display: grid; gap: var(--e-4); }
+.panel-textos__seccion { display: grid; gap: var(--e-3); border: 0; margin: 0; min-width: 0; }
+.panel-textos__seccion legend { float: left; width: 100%; font-family: var(--fuente-titulos); font-weight: 700; font-size: 1.2rem; margin-bottom: var(--e-2); }
+.panel-texto { padding-left: var(--e-3); border-left: 3px solid transparent; }
+.panel-texto--cambiado { border-left-color: var(--dorado); }
+.panel-texto textarea { min-height: 0; }
+.panel-texto__pie { display: flex; gap: var(--e-2); align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.panel-texto__pie .panel-ayuda { overflow-wrap: anywhere; }
+.panel-textos__acciones {
+  position: sticky; bottom: 0; z-index: 5; align-items: center;
+  padding: var(--e-3); border-radius: var(--radio-tarjeta);
+  background: rgb(11 16 32 / 0.92); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+}
+.panel-textos__acciones .formulario__estado { color: var(--blanco-hueso); margin: 0; }
+.panel-textos__acciones .formulario__estado.ok { color: var(--dorado); }
+.panel-textos__acciones .formulario__estado.error { color: var(--coral); }

@@ -26,22 +26,22 @@
           <li><a href="/index.html">Inicio</a></li>
           <li aria-current="page">Contacto</li>
         </ol>
-        <span class="etiqueta">Visítanos</span>
-        <h1>Te esperamos en Carrizal</h1>
-        <p>Dirección, horarios y qué esperar en tu primera visita.</p>
+        <span class="etiqueta" data-texto="contacto.cabecera.etiqueta">Visítanos</span>
+        <h1 data-texto="contacto.cabecera.titulo">Te esperamos en Carrizal</h1>
+        <p data-texto="contacto.cabecera.texto">Dirección, horarios y qué esperar en tu primera visita.</p>
       </div>
     </section>
 
     <section class="seccion seccion--clara">
       <div class="contenedor ubicacion">
         <div data-aparecer>
-          <h2>¿Cómo llegar?</h2>
+          <h2 data-texto="contacto.llegar.titulo">¿Cómo llegar?</h2>
           <dl>
-            <div><dt>Dirección</dt><dd>[Dirección], barrio Carrizal, Barranquilla</dd></div>
-            <div><dt>Teléfono o WhatsApp</dt><dd>[Número de contacto]</dd></div>
+            <div><dt>Dirección</dt><dd><span data-texto="general.direccion">[Dirección], barrio Carrizal</span>, Barranquilla</dd></div>
+            <div><dt>Teléfono o WhatsApp</dt><dd data-texto="general.telefono">[Número de contacto]</dd></div>
             <div><dt>Horarios</dt><dd><a href="/agenda.html">Ver horarios de servicios</a></dd></div>
           </dl>
-          <a class="boton boton--oscuro" href="https://www.google.com/maps/search/?api=1&amp;query=Carrizal%2C%20Barranquilla" target="_blank" rel="noopener">Abrir en el mapa</a>
+          <a class="boton boton--oscuro" href="https://www.google.com/maps/search/?api=1&amp;query=Carrizal%2C%20Barranquilla" target="_blank" rel="noopener" data-enlace="general.mapa" data-texto="contacto.llegar.boton">Abrir en el mapa</a>
         </div>
         <form class="formulario" data-formulario="contacto" novalidate data-aparecer>
           <div class="campo"><label for="c-nombre">Nombre</label><input id="c-nombre" name="nombre" type="text" autocomplete="name" required></div>

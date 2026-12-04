@@ -117,6 +117,13 @@ export const TIPOS = {
     miniatura: 'imagen',
   },
 
+  // Pantalla especial (textos-panel.js): todos los textos, enlaces y fotos fijas de las páginas
+  textos: {
+    nombre: 'Textos y fotos de las páginas',
+    roles: CONTENIDO,
+    especial: true,
+  },
+
   peticiones_oracion: {
     nombre: 'Peticiones de oración',
     roles: ['administrador', 'oracion'],

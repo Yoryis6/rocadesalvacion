@@ -44,12 +44,12 @@
 
       <div class="contenedor portada__contenido">
         <img class="portada__emblema" src="/img/logo-192.webp" width="120" height="120" alt="">
-        <h1 id="titulo-portada" data-titulo-animado>Aquí hay un lugar para ti</h1>
-        <p class="portada__subtitulo">Somos la Iglesia Roca de Salvación, una familia que vive la fe en Jesús en Barranquilla. Ven tal como eres.</p>
+        <h1 id="titulo-portada" data-titulo-animado data-texto="inicio.portada.titulo">Aquí hay un lugar para ti</h1>
+        <p class="portada__subtitulo" data-texto="inicio.portada.subtitulo">Somos la Iglesia Roca de Salvación, una familia que vive la fe en Jesús en Barranquilla. Ven tal como eres.</p>
         <div class="portada__botones">
-          <a class="boton boton--dorado" href="/contacto.html">Visítanos este domingo</a>
-          <a class="boton boton--contorno" href="https://www.facebook.com/share/1E6vE7GaKm/" target="_blank" rel="noopener">
-            <span class="punto-vivo"></span> Ver en vivo
+          <a class="boton boton--dorado" href="/contacto.html" data-texto="inicio.portada.boton">Visítanos este domingo</a>
+          <a class="boton boton--contorno" href="https://www.facebook.com/share/1E6vE7GaKm/" target="_blank" rel="noopener" data-enlace="general.facebook">
+            <span class="punto-vivo"></span> <span data-texto="inicio.portada.boton-vivo">Ver en vivo</span>
           </a>
         </div>
         <p class="portada__dato" data-proximo-portada>Barrio Carrizal · Barranquilla</p>
@@ -68,11 +68,11 @@
       <div class="contenedor">
         <div class="encabezado-seccion encabezado-seccion--fila" data-aparecer>
           <div>
-            <span class="etiqueta">Palabra</span>
-            <h2 id="titulo-predicas">Prédicas recientes</h2>
-            <p>Escucha la Palabra cuando quieras, desde donde estés.</p>
+            <span class="etiqueta" data-texto="inicio.predicas.etiqueta">Palabra</span>
+            <h2 id="titulo-predicas" data-texto="inicio.predicas.titulo">Prédicas recientes</h2>
+            <p data-texto="inicio.predicas.texto">Escucha la Palabra cuando quieras, desde donde estés.</p>
           </div>
-          <a class="boton boton--contorno" href="/predicas.html">Ver todas</a>
+          <a class="boton boton--contorno" href="/predicas.html" data-texto="inicio.predicas.boton">Ver todas</a>
         </div>
 
         <div class="predicas" data-lista="predicas" data-limite="4">
@@ -96,8 +96,8 @@
     <section class="seccion seccion--tinta" aria-labelledby="titulo-eventos">
       <div class="contenedor">
         <div class="encabezado-seccion" data-aparecer>
-          <span class="etiqueta">Agenda</span>
-          <h2 id="titulo-eventos">Próximos eventos</h2>
+          <span class="etiqueta" data-texto="inicio.eventos.etiqueta">Agenda</span>
+          <h2 id="titulo-eventos" data-texto="inicio.eventos.titulo">Próximos eventos</h2>
         </div>
         <!-- Si las tarjetas caben, quedan centradas y sin flechas; si no caben, aparecen las flechas a cada lado -->
         <div class="carrusel-marco" data-carrusel-marco>
@@ -116,27 +116,27 @@
     <section class="seccion" aria-labelledby="titulo-ministerios">
       <div class="contenedor">
         <div class="encabezado-seccion" data-aparecer>
-          <span class="etiqueta">Familia</span>
-          <h2 id="titulo-ministerios">Encuentra tu lugar</h2>
-          <p>Hay un ministerio para cada etapa de la vida.</p>
+          <span class="etiqueta" data-texto="inicio.ministerios.etiqueta">Familia</span>
+          <h2 id="titulo-ministerios" data-texto="inicio.ministerios.titulo">Encuentra tu lugar</h2>
+          <p data-texto="inicio.ministerios.texto">Hay un ministerio para cada etapa de la vida.</p>
         </div>
         <div class="rejilla rejilla--4" data-aparecer-grupo>
           <!-- REEMPLAZAR cada .provisional por <img src="/img/ministerios/....webp" alt="..."> -->
           <article class="tarjeta ministerio">
-            <div class="tarjeta__imagen"><div class="provisional">Foto jóvenes</div></div>
-            <div class="tarjeta__cuerpo"><h3><a class="tarjeta__enlace" href="/ministerios/jovenes.html">Jóvenes</a></h3><p>Una generación apasionada por Jesús.</p><span class="ministerio__flecha">Conocer →</span></div>
+            <div class="tarjeta__imagen"><div class="provisional" data-imagen="ministerios.jovenes.foto">Foto jóvenes</div></div>
+            <div class="tarjeta__cuerpo"><h3><a class="tarjeta__enlace" href="/ministerios/jovenes.html" data-texto="ministerios.jovenes.nombre">Jóvenes</a></h3><p data-texto="ministerios.jovenes.lema">Una generación apasionada por Jesús.</p><span class="ministerio__flecha">Conocer →</span></div>
           </article>
           <article class="tarjeta ministerio">
-            <div class="tarjeta__imagen"><div class="provisional">Foto damas</div></div>
-            <div class="tarjeta__cuerpo"><h3><a class="tarjeta__enlace" href="/ministerios/damas.html">Damas</a></h3><p>Mujeres de fe, oración y propósito.</p><span class="ministerio__flecha">Conocer →</span></div>
+            <div class="tarjeta__imagen"><div class="provisional" data-imagen="ministerios.damas.foto">Foto damas</div></div>
+            <div class="tarjeta__cuerpo"><h3><a class="tarjeta__enlace" href="/ministerios/damas.html" data-texto="ministerios.damas.nombre">Damas</a></h3><p data-texto="ministerios.damas.lema">Mujeres de fe, oración y propósito.</p><span class="ministerio__flecha">Conocer →</span></div>
           </article>
           <article class="tarjeta ministerio">
-            <div class="tarjeta__imagen"><div class="provisional">Foto caballeros</div></div>
-            <div class="tarjeta__cuerpo"><h3><a class="tarjeta__enlace" href="/ministerios/caballeros.html">Caballeros</a></h3><p>Hombres firmes que lideran con amor.</p><span class="ministerio__flecha">Conocer →</span></div>
+            <div class="tarjeta__imagen"><div class="provisional" data-imagen="ministerios.caballeros.foto">Foto caballeros</div></div>
+            <div class="tarjeta__cuerpo"><h3><a class="tarjeta__enlace" href="/ministerios/caballeros.html" data-texto="ministerios.caballeros.nombre">Caballeros</a></h3><p data-texto="ministerios.caballeros.lema">Hombres firmes que lideran con amor.</p><span class="ministerio__flecha">Conocer →</span></div>
           </article>
           <article class="tarjeta ministerio">
-            <div class="tarjeta__imagen"><div class="provisional">Foto niños</div></div>
-            <div class="tarjeta__cuerpo"><h3><a class="tarjeta__enlace" href="/ministerios/ninos.html">Niños</a></h3><p>Escuela dominical para crecer en la Palabra.</p><span class="ministerio__flecha">Conocer →</span></div>
+            <div class="tarjeta__imagen"><div class="provisional" data-imagen="ministerios.ninos.foto">Foto niños</div></div>
+            <div class="tarjeta__cuerpo"><h3><a class="tarjeta__enlace" href="/ministerios/ninos.html" data-texto="ministerios.ninos.nombre">Niños</a></h3><p data-texto="ministerios.ninos.lema">Escuela dominical para crecer en la Palabra.</p><span class="ministerio__flecha">Conocer →</span></div>
           </article>
         </div>
       </div>
@@ -147,11 +147,11 @@
       <div class="contenedor">
         <div class="encabezado-seccion encabezado-seccion--fila" data-aparecer>
           <div>
-            <span class="etiqueta">Testimonios</span>
-            <h2 id="titulo-testimonios">Dios sigue haciendo milagros</h2>
-            <p>Historias reales de nuestra familia.</p>
+            <span class="etiqueta" data-texto="inicio.testimonios.etiqueta">Testimonios</span>
+            <h2 id="titulo-testimonios" data-texto="inicio.testimonios.titulo">Dios sigue haciendo milagros</h2>
+            <p data-texto="inicio.testimonios.texto">Historias reales de nuestra familia.</p>
           </div>
-          <a class="boton boton--contorno" href="/comunidad.html">Comparte tu testimonio</a>
+          <a class="boton boton--contorno" href="/comunidad.html" data-texto="inicio.testimonios.boton">Comparte tu testimonio</a>
         </div>
         <div class="rejilla rejilla--3" data-lista="testimonios" data-limite="3" data-aparecer-grupo></div>
       </div>
@@ -161,13 +161,13 @@
     <section class="seccion seccion--clara" aria-labelledby="titulo-nuevo">
       <div class="contenedor">
         <div class="encabezado-seccion centrado" data-aparecer>
-          <span class="etiqueta">¿Eres nuevo?</span>
-          <h2 id="titulo-nuevo">Tu primera visita en tres pasos</h2>
+          <span class="etiqueta" data-texto="inicio.nuevo.etiqueta">¿Eres nuevo?</span>
+          <h2 id="titulo-nuevo" data-texto="inicio.nuevo.titulo">Tu primera visita en tres pasos</h2>
         </div>
         <ol class="rejilla rejilla--3 pasos" data-aparecer-grupo>
-          <li class="tarjeta paso"><h3>Planea tu visita</h3><p>Elige el servicio que mejor te queda y mira cómo llegar.</p></li>
-          <li class="tarjeta paso"><h3>Te recibimos</h3><p>Nuestro equipo de bienvenida te espera en la entrada.</p></li>
-          <li class="tarjeta paso"><h3>Encuentra tu lugar</h3><p>Únete a un ministerio y crece con nosotros.</p></li>
+          <li class="tarjeta paso"><h3 data-texto="inicio.nuevo.paso-1-titulo">Planea tu visita</h3><p data-texto="inicio.nuevo.paso-1-texto">Elige el servicio que mejor te queda y mira cómo llegar.</p></li>
+          <li class="tarjeta paso"><h3 data-texto="inicio.nuevo.paso-2-titulo">Te recibimos</h3><p data-texto="inicio.nuevo.paso-2-texto">Nuestro equipo de bienvenida te espera en la entrada.</p></li>
+          <li class="tarjeta paso"><h3 data-texto="inicio.nuevo.paso-3-titulo">Encuentra tu lugar</h3><p data-texto="inicio.nuevo.paso-3-texto">Únete a un ministerio y crece con nosotros.</p></li>
         </ol>
       </div>
     </section>
@@ -177,9 +177,9 @@
       <div class="contenedor">
         <div class="oracion-bloque" data-aparecer>
           <div>
-            <span class="etiqueta">Oración</span>
-            <h2 id="titulo-oracion">¿Necesitas oración?</h2>
-            <p>No estás solo. Escríbenos y nuestro equipo orará por ti esta semana. Tu petición puede ser privada.</p>
+            <span class="etiqueta" data-texto="inicio.oracion.etiqueta">Oración</span>
+            <h2 id="titulo-oracion" data-texto="inicio.oracion.titulo">¿Necesitas oración?</h2>
+            <p data-texto="inicio.oracion.texto">No estás solo. Escríbenos y nuestro equipo orará por ti esta semana. Tu petición puede ser privada.</p>
           </div>
           <form class="formulario" data-formulario="oracion" novalidate>
             <div class="campo"><label for="oracion-nombre">Tu nombre</label><input id="oracion-nombre" name="nombre" type="text" autocomplete="given-name" required></div>
@@ -197,8 +197,8 @@
     <section class="seccion seccion--tinta" aria-labelledby="titulo-cumpleanos">
       <div class="contenedor">
         <div class="encabezado-seccion" data-aparecer>
-          <span class="etiqueta">Celebramos</span>
-          <h2 id="titulo-cumpleanos">Cumpleaños del mes</h2>
+          <span class="etiqueta" data-texto="inicio.cumpleanos.etiqueta">Celebramos</span>
+          <h2 id="titulo-cumpleanos" data-texto="inicio.cumpleanos.titulo">Cumpleaños del mes</h2>
         </div>
         <div class="cumpleanos" data-lista="cumpleanos" data-aparecer-grupo data-vacio="Este mes no hay cumpleaños registrados."></div>
       </div>
@@ -209,12 +209,12 @@
       <div class="versiculo__fondo" aria-hidden="true"></div>
       <div class="contenedor">
         <h2 id="titulo-identidad" class="visualmente-oculto">Nuestra identidad</h2>
-        <blockquote data-aparecer>«Él solamente es mi roca y mi salvación; es mi refugio, no resbalaré.»<cite>Salmos 62:6</cite></blockquote>
+        <blockquote data-aparecer><span data-texto="inicio.identidad.versiculo">«Él solamente es mi roca y mi salvación; es mi refugio, no resbalaré.»</span><cite data-texto="inicio.identidad.cita">Salmos 62:6</cite></blockquote>
         <div class="identidad" data-aparecer-grupo>
           <!-- PENDIENTE DE AUTORIZACIÓN: reemplazar con los textos oficiales aprobados por los pastores -->
-          <article class="tarjeta"><div class="tarjeta__cuerpo"><span class="etiqueta">Misión</span><p>[Texto de la misión pendiente de autorización de los pastores.]</p></div></article>
-          <article class="tarjeta"><div class="tarjeta__cuerpo"><span class="etiqueta">Visión</span><p>[Texto de la visión pendiente de autorización de los pastores.]</p></div></article>
-          <article class="tarjeta"><div class="tarjeta__cuerpo"><span class="etiqueta">Proyección</span><p>[Texto de la proyección pendiente de autorización de los pastores.]</p></div></article>
+          <article class="tarjeta"><div class="tarjeta__cuerpo"><span class="etiqueta">Misión</span><p data-texto="iglesia.mision">[Texto de la misión pendiente de autorización de los pastores.]</p></div></article>
+          <article class="tarjeta"><div class="tarjeta__cuerpo"><span class="etiqueta">Visión</span><p data-texto="iglesia.vision">[Texto de la visión pendiente de autorización de los pastores.]</p></div></article>
+          <article class="tarjeta"><div class="tarjeta__cuerpo"><span class="etiqueta">Proyección</span><p data-texto="iglesia.proyeccion">[Texto de la proyección pendiente de autorización de los pastores.]</p></div></article>
         </div>
       </div>
     </section>
@@ -222,10 +222,10 @@
     <!-- ============ 11. OFRENDAS ============ -->
     <section class="seccion seccion--tinta seccion--ofrendas" aria-labelledby="titulo-ofrendas">
       <div class="contenedor centrado" data-aparecer>
-        <span class="etiqueta">Generosidad</span>
-        <h2 id="titulo-ofrendas">Siembra en la obra de Dios</h2>
-        <p>Muy pronto podrás ofrendar y diezmar en línea de forma segura.</p>
-        <p><a class="boton boton--dorado" href="/ofrendas.html">Conocer más</a></p>
+        <span class="etiqueta" data-texto="inicio.ofrendas.etiqueta">Generosidad</span>
+        <h2 id="titulo-ofrendas" data-texto="inicio.ofrendas.titulo">Siembra en la obra de Dios</h2>
+        <p data-texto="inicio.ofrendas.texto">Muy pronto podrás ofrendar y diezmar en línea de forma segura.</p>
+        <p><a class="boton boton--dorado" href="/ofrendas.html" data-texto="inicio.ofrendas.boton">Conocer más</a></p>
       </div>
     </section>
 
@@ -233,18 +233,18 @@
     <section class="seccion seccion--clara" aria-labelledby="titulo-ubicacion">
       <div class="contenedor ubicacion">
         <div data-aparecer>
-          <span class="etiqueta">Visítanos</span>
-          <h2 id="titulo-ubicacion">Te esperamos en Carrizal</h2>
+          <span class="etiqueta" data-texto="inicio.ubicacion.etiqueta">Visítanos</span>
+          <h2 id="titulo-ubicacion" data-texto="inicio.ubicacion.titulo">Te esperamos en Carrizal</h2>
           <dl>
-            <div><dt>Dirección</dt><dd>[Dirección], barrio Carrizal, Barranquilla</dd></div>
-            <div><dt>Domingos</dt><dd>[Hora del servicio dominical]</dd></div>
+            <div><dt>Dirección</dt><dd><span data-texto="general.direccion">[Dirección], barrio Carrizal</span>, Barranquilla</dd></div>
+            <div><dt>Domingos</dt><dd data-texto="inicio.ubicacion.horario">[Hora del servicio dominical]</dd></div>
           </dl>
           <!-- REEMPLAZAR el enlace con la ubicación exacta en Google Maps -->
-          <a class="boton boton--oscuro" href="https://www.google.com/maps/search/?api=1&amp;query=Carrizal%2C%20Barranquilla" target="_blank" rel="noopener">Cómo llegar</a>
+          <a class="boton boton--oscuro" href="https://www.google.com/maps/search/?api=1&amp;query=Carrizal%2C%20Barranquilla" target="_blank" rel="noopener" data-enlace="general.mapa" data-texto="inicio.ubicacion.boton">Cómo llegar</a>
         </div>
         <div class="ubicacion__mapa" data-aparecer>
           <!-- REEMPLAZAR: foto de la fachada del templo -->
-          <div class="provisional">Foto de la fachada</div>
+          <div class="provisional" data-imagen="general.fachada">Foto de la fachada</div>
         </div>
       </div>
     </section>
@@ -252,11 +252,11 @@
     <!-- ============ 13. CIERRE ============ -->
     <section class="seccion cierre" aria-labelledby="titulo-cierre">
       <div class="contenedor" data-aparecer>
-        <h2 id="titulo-cierre">Te esperamos este <span class="texto-degradado">domingo</span></h2>
-        <p>Hay una silla con tu nombre. Ven, conoce a la familia y vive un encuentro con Dios.</p>
+        <h2 id="titulo-cierre"><span data-texto="inicio.cierre.titulo">Te esperamos este</span> <span class="texto-degradado" data-texto="inicio.cierre.titulo-resaltado">domingo</span></h2>
+        <p data-texto="inicio.cierre.texto">Hay una silla con tu nombre. Ven, conoce a la familia y vive un encuentro con Dios.</p>
         <div class="portada__botones">
-          <a class="boton boton--dorado" href="/contacto.html">Planear mi visita</a>
-          <a class="boton boton--contorno" href="/oracion.html">Pedir oración</a>
+          <a class="boton boton--dorado" href="/contacto.html" data-texto="inicio.cierre.boton">Planear mi visita</a>
+          <a class="boton boton--contorno" href="/oracion.html" data-texto="inicio.cierre.boton-2">Pedir oración</a>
         </div>
       </div>
     </section>

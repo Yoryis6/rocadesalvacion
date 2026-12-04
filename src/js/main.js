@@ -15,6 +15,7 @@ import { cargarContenido } from './datos.js';
 import { iniciarFormularios } from './formularios.js';
 import { iniciarCarruseles } from './carrusel.js';
 import { iniciarAjusteSecciones } from './ajuste-secciones.js';
+import { cargarTextos } from './textos.js';
 
 document.documentElement.classList.add('js');
 
@@ -23,9 +24,9 @@ iniciarContador();
 iniciarFormularios();
 iniciarCarruseles();
 
-// Primero se carga el contenido dinámico y después se preparan las animaciones,
-// así las tarjetas nuevas también aparecen con efecto.
-cargarContenido().finally(() => {
+// Primero se carga el contenido dinámico (listas y textos del panel) y después se preparan
+// las animaciones, así las tarjetas nuevas y el título de la portada salen con su texto final.
+Promise.allSettled([cargarContenido(), cargarTextos()]).finally(() => {
   const lenis = iniciarDesplazamiento();
   iniciarAjusteSecciones(lenis);
 });
