@@ -1,4 +1,5 @@
-// Visor de la galería de cada ministerio: al tocar una foto se abre en grande.
+// Visor de fotos: galería de cada ministerio e imágenes de los eventos ([data-ampliar] dentro de [data-visor-grupo]).
+// Al tocar una foto se abre en grande.
 // Se cierra con la X, con Esc o tocando fuera de la foto. Flechas del teclado o deslizar para pasar de foto.
 let visor;
 let fotos = [];
@@ -56,7 +57,7 @@ function mostrar(indice) {
   actual = (indice + fotos.length) % fotos.length;
   const origen = fotos[actual];
   const img = visor.querySelector('.visor__imagen');
-  img.src = origen.querySelector('img').src;
+  img.src = origen.querySelector('img:not([aria-hidden])').src;
   img.alt = origen.dataset.descripcion || 'Foto de la galería';
   visor.querySelector('.visor__texto').textContent = origen.dataset.descripcion || '';
   visor.querySelector('.visor__contador').textContent = fotos.length > 1 ? `${actual + 1} de ${fotos.length}` : '';
@@ -65,10 +66,11 @@ function mostrar(indice) {
 
 export function iniciarGaleria() {
   document.addEventListener('click', (e) => {
-    const foto = e.target.closest('.galeria__foto');
+    const foto = e.target.closest('.galeria__foto, [data-ampliar]');
     if (!foto) return;
     if (!visor) crearVisor();
-    fotos = [...foto.closest('.galeria').querySelectorAll('.galeria__foto')];
+    const grupo = foto.closest('.galeria, [data-visor-grupo]') ?? foto.parentElement;
+    fotos = [...grupo.querySelectorAll('.galeria__foto, [data-ampliar]')];
     mostrar(fotos.indexOf(foto));
     visor.showModal();
   });

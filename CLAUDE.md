@@ -131,7 +131,7 @@ supabase/LEEME.md             Cómo aplicar las migraciones y crear administrado
 - [ ] Barra superior: «Próximo servicio · faltan …»; en celular el texto se corta con «…», no salta de línea.
 - [ ] Portada alineada a la izquierda y tarjetas de horarios visibles completas en la primera pantalla del computador.
 - [ ] Horarios del inicio: 4 columnas en computador, 2 en celular.
-- [ ] Próximos eventos: ver decisiones del 3/12/2026 en 3.2.
+- [ ] Próximos eventos: ver decisiones del 3/12/2026 y del 5/12/2026 en 3.2 (tarjetas verticales 4:5, completas en la pantalla de 1903 × 911 y de 1366 × 768; la imagen se abre en grande).
 - [ ] Prédicas: destacada a la izquierda y lista a la derecha; en celular, una debajo de otra.
 - [ ] Testimonios, cumpleaños y tarjetas de ministerios se llenan (no quedan vacíos). La galería de cada ministerio muestra sus fotos o el aviso «Pronto compartiremos…»; el visor abre, pasa de foto y cierra con la X y con `Esc`.
 - [ ] Testimonios (Inicio y Comunidad): una tarjeta visible, rota sola cada 6 s, puntos y flechas funcionan; tocarla la abre en grande y al cerrarla sigue rotando; las reacciones suman y se quitan; sin desplazamiento lateral en celular.
@@ -158,7 +158,7 @@ supabase/LEEME.md             Cómo aplicar las migraciones y crear administrado
   - Tarjetas centradas cuando caben; si no caben, una flecha redonda a cada lado que se oculta en el extremo.
   - Título y etiqueta de la sección **a la izquierda**, como las demás secciones (corrección del usuario, 3/12/2026: se había centrado y no debía).
 - 3/12/2026, **tarjetas de eventos fijas**:
-  - Todas de 280 px de ancho y la misma altura.
+  - Todas del mismo ancho y la misma altura. **5/12/2026 (pedido del usuario): tarjetas verticales más grandes** con la imagen del evento en **4:5**, la misma que publican en Facebook o Instagram, completa y sin recortar (si no es 4:5, la misma imagen difuminada rellena los lados). Debajo: fecha, título, hora y lugar; en Agenda también la descripción (3 líneas). **Tocar la imagen la abre en grande** (visor de `galeria.js`). Ancho 320 px (en celular, hasta el 82 % de la pantalla); en computadores de pantalla baja se achican hasta 240 px para que la tarjeta entera quepa bajo el menú (1366 × 768).
   - Sin animación escalonada al aparecer (la lista no lleva `data-aparecer-grupo`).
   - Al pasar el cursor no suben ni agrandan la imagen; solo el borde se pone dorado.
 - 3/12/2026: **portada del inicio alineada a la izquierda**, como los demás títulos del sitio (no centrarla; un intento de centrarla fue un malentendido). Las tarjetas de horarios suben para quedar completas en la primera pantalla: la portada mide 80 px menos que la pantalla y su contenido tiene 64 px arriba.

@@ -89,14 +89,38 @@ function tarjetaHorario(s) {
   return t;
 }
 
+// Tarjeta vertical (decisión del usuario, 5/12/2026): la imagen del evento en formato 4:5, la misma que se
+// publica en Facebook o Instagram, completa y sin recortar; debajo la fecha, el título, la hora y el lugar.
+// Al tocar la imagen se abre en grande (visor de galeria.js).
 function tarjetaEvento(e) {
   const t = el('article', 'tarjeta evento');
   const f = fechaLocal(e.fecha);
+  let imagen;
+  if (e.imagen) {
+    imagen = el('button', 'tarjeta__imagen evento__imagen');
+    imagen.type = 'button';
+    imagen.dataset.ampliar = '';
+    imagen.dataset.descripcion = e.titulo;
+    imagen.setAttribute('aria-label', `Ver en grande la imagen de ${e.titulo}`);
+    const foto = el('img');
+    foto.src = e.imagen; foto.alt = e.titulo; foto.loading = 'lazy'; foto.decoding = 'async';
+    const fondo = el('img', 'evento__fondo'); // la misma imagen difuminada rellena los lados si no es 4:5
+    fondo.src = e.imagen; fondo.alt = ''; fondo.setAttribute('aria-hidden', 'true'); fondo.loading = 'lazy';
+    imagen.append(foto, fondo);
+  } else {
+    imagen = imagenOProvisional('', e.titulo, 'Imagen del evento');
+    imagen.classList.add('evento__imagen');
+  }
   const fecha = el('div', 'evento__fecha');
   fecha.append(el('strong', '', String(f.getDate())), el('span', '', MESES[f.getMonth()]));
+  const titulo = el('div', 'evento__titulo');
+  titulo.append(el('h3', '', e.titulo), el('p', 'meta', [e.hora && formatoHora(e.hora), e.lugar].filter(Boolean).join(' · ')));
+  const cabecera = el('div', 'evento__cabecera');
+  cabecera.append(fecha, titulo);
   const cuerpo = el('div', 'tarjeta__cuerpo');
-  cuerpo.append(el('h3', '', e.titulo), el('p', '', e.descripcion), el('p', 'meta', [e.hora && formatoHora(e.hora), e.lugar].filter(Boolean).join(' · ')));
-  t.append(fecha, imagenOProvisional(e.imagen, e.titulo, 'Imagen del evento'), cuerpo);
+  cuerpo.append(cabecera);
+  if (e.descripcion) cuerpo.append(el('p', 'evento__descripcion', e.descripcion));
+  t.append(imagen, cuerpo);
   return t;
 }
 

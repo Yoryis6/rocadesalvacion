@@ -61,7 +61,7 @@
 /* ---------- Eventos (tarjetas centradas; flechas solo si no caben) ---------- */
 .carrusel-marco { position: relative; }
 .carrusel {
-  display: grid; grid-auto-flow: column; grid-auto-columns: 280px;   /* todas las tarjetas con el mismo ancho fijo */
+  display: grid; grid-auto-flow: column; grid-auto-columns: min(320px, 82vw);   /* todas las tarjetas con el mismo ancho fijo */
   align-items: stretch;      /* y la misma altura */ gap: var(--e-4);
   overflow-x: auto; scroll-snap-type: x mandatory; padding: var(--e-2) var(--e-1) var(--e-4);
   scroll-padding-inline: var(--e-1);
@@ -87,20 +87,37 @@
 .carrusel-marco.cabe .carrusel__boton { display: none; }
 @media (max-width: 1300px) { .carrusel__boton--anterior { left: 4px; } .carrusel__boton--siguiente { right: 4px; } }
 
-/* Tarjetas de eventos fijas: sin movimiento ni acercamiento al pasar el cursor */
+/* Tarjetas de eventos fijas: sin movimiento ni acercamiento al pasar el cursor (solo el borde dorado) */
 .evento, .evento:hover { transform: none; }
 .evento:hover .tarjeta__imagen img { transform: none; }
 .evento { display: flex; flex-direction: column; }
-.evento .tarjeta__cuerpo { flex: 1; display: flex; flex-direction: column; }
-.evento .meta { margin-top: auto; padding-top: var(--e-2); }
+.evento .tarjeta__cuerpo { flex: 1; display: flex; flex-direction: column; gap: var(--e-3); }
+/* Imagen vertical 4:5 (como las publicaciones de Facebook e Instagram), completa y sin recortar */
+.evento .evento__imagen { position: relative; aspect-ratio: 4 / 5; display: block; width: 100%; padding: 0; border: 0; }
+button.evento__imagen { cursor: zoom-in; }
+.evento .evento__imagen img { position: relative; z-index: 1; object-fit: contain; }
+.evento .evento__imagen .evento__fondo { position: absolute; inset: 0; z-index: 0; object-fit: cover; filter: blur(18px) brightness(0.55); transform: scale(1.15); }
+.evento:hover .evento__imagen .evento__fondo { transform: scale(1.15); }
+button.evento__imagen:focus-visible { outline: 3px solid var(--dorado); outline-offset: -3px; }
+.evento__cabecera { display: flex; gap: var(--e-3); align-items: flex-start; }
+.evento__titulo h3 { margin-bottom: var(--e-1); }
+.evento__titulo .meta { margin: 0; }
+/* Computador con secciones de pantalla completa: las tarjetas se achican en pantallas bajas (1366 × 768)
+   para que la tarjeta entera quepa bajo el menú. Mismo ancho para todas (máx. 320 px, mín. 240 px). */
+@media (min-width: 1024px) and (min-height: 640px) {
+  [data-secciones-completas] .carrusel { grid-auto-columns: clamp(240px, calc((100dvh - 470px) * 0.8), 320px); }
+  [data-secciones-completas] .carrusel .evento .tarjeta__cuerpo { padding: var(--e-3); }
+}
+/* En el inicio la imagen ya cuenta el evento: sin descripción, para que la sección quepa en la pantalla. En Agenda sí se ve. */
+.carrusel .evento__descripcion { display: none; }
+.evento__descripcion { color: var(--gris-niebla); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
 
 .evento__fecha {
-  position: absolute; top: var(--e-3); left: var(--e-3); z-index: 1;
-  display: grid; place-items: center; width: 64px; padding: var(--e-2) 0; border-radius: 14px;
+  flex: none; display: grid; place-items: center; width: 56px; padding: var(--e-2) 0; border-radius: 12px;
   background: var(--blanco-hueso); color: var(--azul-noche); font-family: var(--fuente-titulos); line-height: 1;
 }
-.evento__fecha strong { font-size: 1.6rem; }
-.evento__fecha span { font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; }
+.evento__fecha strong { font-size: 1.45rem; }
+.evento__fecha span { font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; }
 
 /* ---------- Ministerios ---------- */
 .ministerio .tarjeta__imagen { aspect-ratio: 3 / 4; }
