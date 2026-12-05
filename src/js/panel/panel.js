@@ -350,7 +350,7 @@ function botonBorrar(registro) {
   const b = boton('Borrar', async () => {
     if (!b.dataset.confirmar) {
       b.dataset.confirmar = 'si';
-      b.textContent = '¿Seguro? Toca de nuevo';
+      b.textContent = '¿Estás seguro?';
       b.classList.add('panel-boton--peligro');
       setTimeout(() => { delete b.dataset.confirmar; b.textContent = 'Borrar'; b.classList.remove('panel-boton--peligro'); }, 4000);
       return;
