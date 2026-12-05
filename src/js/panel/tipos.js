@@ -19,13 +19,21 @@ const fechaLarga = (iso) => {
 };
 const hora = (h) => (h ? h.slice(0, 5) : '');
 
-// Testimonios: se muestran 8 días desde que se aprueban (si quedan menos de 3, siguen los 3 más recientes)
+// Testimonios: fila de espera (uno nuevo cada 2 días, migración 006) y 8 días publicado.
+// Si quedan menos de 3 vigentes, en el sitio siguen los 3 más recientes.
+const DIA = 24 * 60 * 60 * 1000;
+const fechaCorta = (f) => f.toLocaleDateString('es-CO', { weekday: 'short', day: 'numeric', month: 'short' });
+function enEspera(f) {
+  return f.aprobado && f.publicar_desde && new Date(f.publicar_desde) > new Date();
+}
 function vigenciaTestimonio(f) {
-  if (!f.aprobado || !f.aprobado_en) return '';
-  const vence = new Date(new Date(f.aprobado_en).getTime() + 8 * 24 * 60 * 60 * 1000);
-  const fecha = vence.toLocaleDateString('es-CO', { day: 'numeric', month: 'short' });
-  const estado = vence > new Date() ? `Vigente hasta el ${fecha}` : `Venció el ${fecha} (se ve solo si hay menos de 3 vigentes)`;
-  return `${estado} · 🙌 ${f.gloria ?? 0} · 🕊️ ${f.aleluya ?? 0} · ✝️ ${f.cristo_vive ?? 0}`;
+  if (!f.aprobado || !f.publicar_desde) return '';
+  const sale = new Date(f.publicar_desde);
+  const vence = new Date(sale.getTime() + 8 * DIA);
+  const reacciones = `🙌 ${f.gloria ?? 0} · 🕊️ ${f.aleluya ?? 0} · ✝️ ${f.cristo_vive ?? 0}`;
+  if (enEspera(f)) return `⏳ En espera · sale el ${fechaCorta(sale)}`;
+  if (vence > new Date()) return `Publicado · vigente hasta el ${fechaCorta(vence)} · ${reacciones}`;
+  return `Vencido el ${fechaCorta(vence)} (se ve solo si hay menos de 3 vigentes) · ${reacciones}`;
 }
 
 export const TIPOS = {
@@ -97,6 +105,8 @@ export const TIPOS = {
       `${f.cita.slice(0, 90)}${f.cita.length > 90 ? '…' : ''}`,
       vigenciaTestimonio(f),
     ],
+    // Botón extra en la lista: adelantar un testimonio que está en la fila de espera
+    accionExtra: { texto: 'Publicar ahora', mostrar: enEspera, cambios: () => ({ publicar_desde: new Date().toISOString() }) },
   },
 
   cumpleanos: {

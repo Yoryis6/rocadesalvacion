@@ -64,13 +64,13 @@ function soloProximos(lista) {
   const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
   return lista.filter((e) => fechaLocal(e.fecha) >= hoy).sort((a, b) => a.fecha.localeCompare(b.fecha));
 }
-// Testimonios (decisión del usuario, 5/12/2026): cada uno se muestra 8 días desde que se aprueba.
+// Testimonios (decisión del usuario, 5/12/2026): cada uno se muestra 8 días desde que SALE de la fila de espera.
 // Si quedan menos de 3 vigentes, se muestran los 3 más recientes hasta que lleguen nuevos.
 const DIAS_VIGENCIA = 8;
 const MINIMO_TESTIMONIOS = 3;
 function vigentes(lista) {
   const limite = Date.now() - DIAS_VIGENCIA * 24 * 60 * 60 * 1000;
-  const activos = lista.filter((t) => !t.aprobado_en || new Date(t.aprobado_en).getTime() >= limite);
+  const activos = lista.filter((t) => !t.publicar_desde || new Date(t.publicar_desde).getTime() >= limite);
   return activos.length >= MINIMO_TESTIMONIOS ? activos : lista.slice(0, MINIMO_TESTIMONIOS);
 }
 // Galería: solo las fotos del ministerio de la página (data-ministerio="jovenes")
@@ -132,7 +132,7 @@ function tarjetaTestimonio(x) {
   if (x.ministerio) etiquetas.append(el('span', '', x.ministerio));
   const autor = el('div', 'testimonio__autor');
   const datos = el('div');
-  datos.append(el('strong', '', x.nombre), el('p', 'meta', hace(x.aprobado_en)));
+  datos.append(el('strong', '', x.nombre), el('p', 'meta', hace(x.publicar_desde)));
   autor.append(el('span', 'inicial', x.nombre.charAt(0)), datos);
   t.append(etiquetas, el('blockquote', '', x.cita), autor);
   if (x.id) t.append(barraReacciones(x));

@@ -23,9 +23,11 @@ const consultas = {
     ajustar: (p) => ({ ...p, imagen: p.imagen ?? '' }),
   },
   testimonios: {
-    // Del más reciente al más viejo según la fecha de aprobación (la vigencia de 8 días se aplica en datos.js)
-    pedir: () => supabase.from('testimonios').select('id, nombre, ministerio, cita, aprobado_en, gloria, aleluya, cristo_vive')
-      .eq('aprobado', true).order('aprobado_en', { ascending: false, nullsFirst: false }).limit(30),
+    // Solo los que ya llegaron a su fecha de salida (fila de espera, migración 006), del más reciente al más viejo.
+    // La vigencia de 8 días y el mínimo de 3 se aplican en datos.js.
+    pedir: () => supabase.from('testimonios').select('id, nombre, ministerio, cita, publicar_desde, gloria, aleluya, cristo_vive')
+      .eq('aprobado', true).lte('publicar_desde', new Date().toISOString())
+      .order('publicar_desde', { ascending: false }).limit(30),
     ajustar: (t) => t,
   },
   cumpleanos: {

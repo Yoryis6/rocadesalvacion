@@ -203,6 +203,9 @@ function filaLista(registro, tipo) {
     const [marcar, desmarcar] = tipo.marca.textos;
     acciones.append(boton(marcado ? desmarcar : marcar, () => cambiar(registro, { [tipo.marca.columna]: !marcado })));
   }
+  if (tipo.accionExtra?.mostrar(registro)) {
+    acciones.append(boton(tipo.accionExtra.texto, () => cambiar(registro, tipo.accionExtra.cambios(registro))));
+  }
   if (!tipo.borrarRoles || tipo.borrarRoles.includes(estado.rol)) acciones.append(botonBorrar(registro));
   fila.append(texto, acciones);
   return fila;
