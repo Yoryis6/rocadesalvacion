@@ -83,7 +83,10 @@ export const TIPOS = {
       { nombre: 'cita', etiqueta: 'Testimonio', tipo: 'area', requerido: true, minimoTexto: 10, maximo: 600 },
       { nombre: 'aprobado', etiqueta: 'Aprobado: mostrar en el sitio', tipo: 'casilla', inicial: true },
     ],
-    resumen: (f) => [f.nombre, `${f.cita.slice(0, 90)}${f.cita.length > 90 ? '…' : ''}`],
+    resumen: (f) => [
+      `${f.nombre}${f.autorizacion ? ' · enviado desde el sitio' : ''}${f.aprobado ? '' : ' · PENDIENTE DE APROBAR'}`,
+      `${f.cita.slice(0, 90)}${f.cita.length > 90 ? '…' : ''}`,
+    ],
   },
 
   cumpleanos: {

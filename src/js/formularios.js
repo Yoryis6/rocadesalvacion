@@ -14,6 +14,11 @@ const destinos = {
     datos: (f) => ({ nombre: f.get('nombre'), correo: f.get('correo'), mensaje: f.get('mensaje'), autorizacion: f.get('autorizacion') === 'on' }),
     gracias: 'Gracias por escribirnos. Te responderemos pronto.',
   },
+  testimonio: {
+    tabla: 'testimonios',
+    datos: (f) => ({ nombre: f.get('nombre').trim(), ministerio: f.get('ministerio') || null, cita: f.get('cita').trim(), autorizacion: f.get('autorizacion') === 'on' }),
+    gracias: '¡Gloria a Dios! Recibimos tu testimonio. Lo publicaremos después de revisarlo.',
+  },
 };
 
 export function iniciarFormularios() {

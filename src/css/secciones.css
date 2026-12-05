@@ -139,6 +139,19 @@
 .oracion-bloque .formulario { background: var(--arena); color: var(--tinta-oscura); padding: var(--e-5); border-radius: var(--radio-tarjeta); }
 @media (max-width: 900px) { .oracion-bloque { grid-template-columns: 1fr; } }
 
+/* ---------- Comparte tu testimonio (Comunidad) ---------- */
+.comparte {
+  display: grid; grid-template-columns: 1fr 1fr; gap: var(--e-6); align-items: center;
+  padding: clamp(var(--e-5), 5vw, var(--e-7)); border-radius: 28px;
+  background: radial-gradient(80% 120% at 100% 0%, rgb(90 200 250 / 0.18), transparent 60%), var(--azul-tinta);
+  border: 1px solid var(--azul-borde);
+}
+.comparte > div > p { color: #cfd3dc; margin-top: var(--e-3); }
+.comparte .comparte__nota { color: var(--gris-niebla); font-size: 0.95rem; }
+.comparte .formulario { background: var(--arena); color: var(--tinta-oscura); padding: var(--e-5); border-radius: var(--radio-tarjeta); }
+.comparte .campo__ayuda { display: block; margin-top: var(--e-1); color: #5b6275; font-size: 0.85rem; }
+@media (max-width: 900px) { .comparte { grid-template-columns: 1fr; } }
+
 /* ---------- Cumpleaños ---------- */
 .cumpleanos { display: flex; flex-wrap: wrap; gap: var(--e-3); }
 .cumpleanero { display: flex; align-items: center; gap: var(--e-3); padding: var(--e-2) var(--e-4) var(--e-2) var(--e-2); border-radius: var(--radio-boton); }

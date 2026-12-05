@@ -45,11 +45,32 @@
       </div>
     </section>
 
-    <section class="seccion seccion--clara">
+    <section class="seccion" id="comparte" aria-labelledby="titulo-comparte">
       <div class="contenedor">
-        <div class="en-construccion" data-aparecer>
-          <h2 data-texto="comunidad.comparte.titulo">Comparte tu testimonio</h2>
-          <p data-texto="comunidad.comparte.texto">Pronto tendrás aquí un formulario para enviar tu testimonio. Se publicará después de ser revisado y aprobado.</p>
+        <div class="comparte" data-aparecer>
+          <div>
+            <span class="etiqueta" data-texto="comunidad.comparte.etiqueta">Tu historia</span>
+            <h2 id="titulo-comparte" data-texto="comunidad.comparte.titulo">Comparte tu testimonio</h2>
+            <p data-texto="comunidad.comparte.texto">Cuéntanos lo que Dios ha hecho en tu vida. Lo leemos con cariño y lo publicamos después de revisarlo, para que anime a otros.</p>
+            <p class="comparte__nota" data-texto="comunidad.comparte.nota">No necesitas cuenta. Solo se publica tu nombre como lo escribas y tu testimonio.</p>
+          </div>
+          <form class="formulario" data-formulario="testimonio" novalidate>
+            <div class="campo"><label for="testimonio-nombre">Tu nombre (como quieres que aparezca)</label><input id="testimonio-nombre" name="nombre" type="text" autocomplete="name" minlength="2" maxlength="80" required></div>
+            <div class="campo"><label for="testimonio-ministerio">Ministerio (opcional)</label>
+              <select id="testimonio-ministerio" name="ministerio">
+                <option value="">Ninguno</option>
+                <option>Jóvenes</option>
+                <option>Damas</option>
+                <option>Caballeros</option>
+                <option>Niños y escuela dominical</option>
+                <option>Servicio social</option>
+              </select>
+            </div>
+            <div class="campo"><label for="testimonio-cita">Tu testimonio</label><textarea id="testimonio-cita" name="cita" minlength="10" maxlength="600" required></textarea><small class="campo__ayuda">Máximo 600 caracteres.</small></div>
+            <div class="campo campo--casilla"><input id="testimonio-autorizacion" name="autorizacion" type="checkbox" required><label for="testimonio-autorizacion">Autorizo que mi nombre y mi testimonio se publiquen en el sitio después de ser revisados, y el tratamiento de mis datos según la <a href="/politica-de-datos.html">política de datos</a>.</label></div>
+            <button class="boton boton--oscuro" type="submit">Enviar mi testimonio</button>
+            <p class="formulario__estado" role="status"></p>
+          </form>
         </div>
       </div>
     </section>

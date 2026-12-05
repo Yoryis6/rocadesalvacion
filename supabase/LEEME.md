@@ -7,6 +7,7 @@ Proyecto de la iglesia: `https://xefwfgbrnambwvjowtcu.supabase.co` (cuenta de Su
 1. `migraciones/001_panel_administrativo.sql`: tablas, seguridad por filas, permisos y carpeta de fotos.
 2. `migraciones/002_datos_de_ejemplo.sql`: datos de ejemplo (opcional; se pueden borrar desde el panel).
 3. `migraciones/003_textos_del_sitio.sql`: tabla `textos` para cambiar desde el panel los textos, enlaces y fotos fijas de todas las páginas. Se puede ejecutar más de una vez.
+4. `migraciones/004_comparte_tu_testimonio.sql`: formulario «Comparte tu testimonio» (el público envía sin aprobar y con autorización) y permiso para que el panel agregue testimonios ya aprobados.
 
 Se aplican en el proyecto: menú «SQL Editor» → pegar el contenido → «Run».
 
