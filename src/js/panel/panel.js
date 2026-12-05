@@ -13,6 +13,7 @@ import { supabase } from '../supabase.js';
 import { TIPOS } from './tipos.js';
 import { subirImagen, borrarImagen } from './imagenes.js';
 import { mostrarEditorTextos } from './textos-panel.js';
+import { iniciarAvisos, actualizarAvisos, detenerAvisos } from './avisos.js';
 import { agregarOjos, enlace, vieneDeEnlaceDeClave, limpiarDireccion, mensajeErrorEnlace, pedirEnlace, guardarClave } from './cuenta.js';
 
 const $ = (selector) => document.querySelector(selector);
@@ -137,9 +138,15 @@ async function abrirPanel(usuario) {
   selector.replaceChildren(...permitidos.map(([clave, t]) => new Option(t.nombre, clave)));
   mostrarVista('panel');
   elegirTipo(permitidos[0]?.[0]);
+  // Avisos de lo pendiente (testimonios, peticiones, mensajes): al tocar uno, se abre esa lista
+  iniciarAvisos(permitidos.map(([clave]) => clave), Object.fromEntries(permitidos.map(([clave, t]) => [clave, t.nombre])), (clave) => {
+    selector.value = clave;
+    elegirTipo(clave);
+  });
 }
 
 function mostrarAcceso() {
+  detenerAvisos();
   estado.usuario = null;
   estado.rol = null;
   if ($('[data-vista="olvido"]').hidden) mostrarVista('acceso');
@@ -172,6 +179,7 @@ async function cargarLista() {
     return;
   }
   estado.registros = data;
+  actualizarAvisos(); // después de aprobar, marcar o borrar, los números se ponen al día
   if (!data.length) { lista.replaceChildren(elemento('li', 'panel-vacio', 'Todavía no hay nada aquí.')); return; }
   lista.replaceChildren(...data.map((registro) => filaLista(registro, tipo)));
 }

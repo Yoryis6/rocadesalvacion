@@ -74,6 +74,7 @@ src/js/panel/panel.js         Lógica del panel: sesión, «¿Qué deseas actual
 src/js/panel/tipos.js         Qué se puede actualizar y los campos de cada formulario
 src/js/panel/imagenes.js      Reduce las fotos (1600 px, WebP) y las sube a la carpeta «imagenes»
 src/js/panel/textos-panel.js  Pantalla «Textos y fotos de las páginas»: lee las páginas, arma el formulario y guarda en la tabla «textos»
+src/js/panel/avisos.js        Avisos de lo pendiente: letrero arriba, números en el selector y en la pestaña (cada minuto)
 src/js/panel/cuenta.js        Ojo para ver la contraseña, «Olvidé mi contraseña» y crear contraseña desde un enlace
 src/css/panel.css             Estilos propios del panel
 supabase/migraciones/*.sql    Base de datos: tablas, seguridad por filas y permisos (aplicar en orden)
@@ -140,7 +141,7 @@ supabase/LEEME.md             Cómo aplicar las migraciones y crear administrado
 - [ ] Computador: cada sección del inicio ocupa la pantalla; celular: las secciones miden según su contenido.
 - [ ] Entre secciones no hay cortes rectos ni líneas: los fondos se difuminan.
 - [ ] Sin `.env` (o con la base de datos caída) el sitio sigue mostrando eventos, prédicas, horarios, testimonios y cumpleaños.
-- [ ] Panel `/admin`: entrar, ver el selector, agregar, editar, ocultar y borrar; el rol `oracion` solo ve peticiones.
+- [ ] Panel `/admin`: entrar, ver el selector, agregar, editar, ocultar y borrar; el rol `oracion` solo ve peticiones. El letrero de pendientes muestra los números correctos y baja al aprobar o marcar.
 - [ ] Panel «Textos y fotos de las páginas»: cambiar un texto lo muestra en el sitio al recargar; «Restaurar original» lo devuelve; sin la tabla o sin conexión el sitio muestra los textos originales.
 - [ ] Sin barras de desplazamiento horizontales en celular (la página no se mueve de lado).
 
@@ -195,6 +196,8 @@ supabase/LEEME.md             Cómo aplicar las migraciones y crear administrado
   - **Fila de espera con publicación automática** (decisión del usuario, 5/12/2026, idea del líder técnico): al aprobar, el testimonio no sale de inmediato; la base de datos le pone fecha de salida (`publicar_desde`) = la del último en la fila **+ 2 días** (si la fila está vacía, sale ya). El público solo ve los que llegaron a su fecha (RLS). Sin tareas programadas. En el panel: «En espera · sale el…», «Publicado · vigente hasta…», «Vencido» y botón **«Publicar ahora»**. Migración 006.
   - Cada testimonio se ve **8 días desde que sale publicado** (`publicar_desde`). Al vencer deja de aparecer; si quedan **menos de 3 vigentes**, se muestran los **3 más recientes** hasta que lleguen nuevos.
   - **Reacciones sin cuenta:** «Gloria a Dios», «Aleluya» y «Cristo Vive», con su número. Cada navegador recuerda las suyas y puede quitarlas. Migración 005 (función `reaccionar_testimonio`).
+- 5/12/2026, **avisos en el panel** (pedido del usuario; sin costo): al entrar, un letrero «🔔 Pendiente: 2 testimonios por aprobar · 1 petición de oración sin atender · 3 mensajes sin leer» con botones que abren esa lista; el número junto a cada opción del selector y en la pestaña del navegador. Se actualiza al entrar, después de cada cambio y cada minuto. Cada rol solo ve sus avisos. El aviso por correo (Resend, gratis) queda para cuando haya dominio o correo definido.
+- 5/12/2026: el botón Borrar del panel pide confirmación con **«¿Estás seguro?»** (pedido del usuario); se toca otra vez para borrar.
 - 4/12/2026, **estadísticas de visitas**: se dejan para la publicación. Irán en el panel como sección «Visitas» **solo de consulta**, con Vercel Web Analytics leído por una función protegida en Vercel (la clave de Vercel nunca va en la página).
 - 4/12/2026: en `console.error`, `console.log` y similares, el primer argumento siempre es un texto fijo; los datos van como argumentos aparte (regla de seguridad del análisis de código).
 
@@ -239,7 +242,8 @@ supabase/LEEME.md             Cómo aplicar las migraciones y crear administrado
 7. Medios de ofrendas (decisión de los pastores).
 8. Repositorio en GitHub: hecho (3/12/2026). Publicar **solo cuando el usuario apruebe el sitio**: dominio, publicación en Vercel, `sitemap.xml`, perfil de empresa en Google.
 9. Revisión del borrador de la política de datos (NIT, correo).
-10. Al publicar en Vercel: sección «Visitas» del panel, solo de consulta (Vercel Web Analytics con una función protegida que comprueba la sesión del administrador).
+10. Aviso por correo de testimonios nuevos (función de Supabase + Resend gratis): cuando el usuario defina el correo que los recibe; para enviar a los pastores hace falta verificar el dominio.
+11. Al publicar en Vercel: sección «Visitas» del panel, solo de consulta (Vercel Web Analytics con una función protegida que comprueba la sesión del administrador).
 
 ---
 

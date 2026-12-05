@@ -110,3 +110,20 @@
 .panel-textos__acciones .formulario__estado { color: var(--blanco-hueso); margin: 0; }
 .panel-textos__acciones .formulario__estado.ok { color: var(--dorado); }
 .panel-textos__acciones .formulario__estado.error { color: var(--coral); }
+
+/* ---------- Avisos de lo pendiente (avisos.js) ---------- */
+.panel-avisos {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-2); margin-bottom: var(--e-4);
+  padding: var(--e-3) var(--e-4); border-radius: var(--radio-tarjeta);
+  background: rgb(242 179 61 / 0.12); border: 1px solid rgb(242 179 61 / 0.45);
+}
+.panel-avisos__titulo { font-weight: 700; color: var(--dorado); margin-right: var(--e-1); }
+.panel-avisos--al-dia { background: rgb(255 255 255 / 0.04); border-color: var(--azul-borde); }
+.panel-avisos--al-dia .panel-avisos__titulo { color: var(--gris-niebla); font-weight: 600; }
+.panel-aviso {
+  padding: 0.45rem 0.9rem; border-radius: 999px; border: 0; cursor: pointer;
+  background: var(--dorado); color: var(--azul-noche); font: 700 0.9rem var(--fuente-texto);
+  transition: background var(--transicion);
+}
+.panel-aviso:hover { background: var(--dorado-hover); }
+.panel-aviso:focus-visible { outline: 3px solid var(--blanco-hueso); outline-offset: 2px; }
