@@ -99,15 +99,14 @@
           <span class="etiqueta" data-texto="inicio.eventos.etiqueta">Agenda</span>
           <h2 id="titulo-eventos" data-texto="inicio.eventos.titulo">Próximos eventos</h2>
         </div>
-        <!-- Si las tarjetas caben, quedan centradas y sin flechas; si no caben, aparecen las flechas a cada lado -->
-        <div class="carrusel-marco" data-carrusel-marco>
-          <button class="carrusel__boton carrusel__boton--anterior" type="button" aria-controls="carrusel-eventos" data-carrusel-control="anterior" aria-label="Ver eventos anteriores">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
-          </button>
-          <div class="carrusel" id="carrusel-eventos" data-lista="eventos" data-visor-grupo data-vacio="Pronto anunciaremos nuevos eventos."></div>
-          <button class="carrusel__boton carrusel__boton--siguiente" type="button" aria-controls="carrusel-eventos" data-carrusel-control="siguiente" aria-label="Ver más eventos">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
-          </button>
+        <!-- 2 tarjetas a la vez (1 en celular) que rotan solas con giro 3D, como los testimonios: src/js/carrusel.js -->
+        <div class="eventos-carrusel" data-carrusel-eventos data-aparecer>
+          <div class="eventos-carrusel__pista" id="carrusel-eventos" data-lista="eventos" data-visor-grupo data-vacio="Pronto anunciaremos nuevos eventos." aria-live="polite"></div>
+          <div class="eventos-carrusel__controles" data-eventos-controles hidden>
+            <button class="eventos-carrusel__flecha" type="button" aria-controls="carrusel-eventos" data-evento-control="anterior" aria-label="Eventos anteriores">&larr;</button>
+            <div class="eventos-carrusel__puntos" data-eventos-puntos></div>
+            <button class="eventos-carrusel__flecha" type="button" aria-controls="carrusel-eventos" data-evento-control="siguiente" aria-label="Más eventos">&rarr;</button>
+          </div>
         </div>
       </div>
     </section>

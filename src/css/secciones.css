@@ -58,34 +58,51 @@
 .meta { font-size: var(--t-chico); color: var(--gris-niebla); }
 @media (max-width: 900px) { .predicas { grid-template-columns: 1fr; } }
 
-/* ---------- Eventos (tarjetas centradas; flechas solo si no caben) ---------- */
-.carrusel-marco { position: relative; }
-.carrusel {
-  display: grid; grid-auto-flow: column; grid-auto-columns: min(320px, 82vw);   /* todas las tarjetas con el mismo ancho fijo */
-  align-items: stretch;      /* y la misma altura */ gap: var(--e-4);
-  overflow-x: auto; scroll-snap-type: x mandatory; padding: var(--e-2) var(--e-1) var(--e-4);
-  scroll-padding-inline: var(--e-1);
-  scrollbar-width: none;            /* sin barra de desplazamiento */
+/* ---------- Eventos del inicio: 2 tarjetas a la vez (1 en celular) que rotan con giro 3D (carrusel.js) ---------- */
+.eventos-carrusel { --ancho-evento: min(320px, 82vw); --separacion: var(--e-4); --giro: translateX(calc(200% + 2 * var(--separacion))) rotateY(-35deg) scale(0.85); --sale: translateX(-70%) rotateY(35deg) scale(0.85); }
+.eventos-carrusel__pista {
+  display: grid; grid-template-columns: 100%; perspective: 1600px; touch-action: pan-y;
+  width: calc(2 * var(--ancho-evento) + var(--separacion)); margin-inline: auto;
 }
-.carrusel::-webkit-scrollbar { display: none; }
-.carrusel > * { scroll-snap-align: start; }
-.carrusel-marco.cabe .carrusel { justify-content: center; }  /* todas caben: centradas */
-
-.carrusel__boton {
-  position: absolute; top: 50%; z-index: 3; translate: 0 -50%;
-  display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%;
-  border: 1px solid var(--azul-borde); background: rgb(11 16 32 / 0.85);
-  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: var(--sombra-tarjeta);
-  cursor: pointer; transition: background-color var(--transicion), opacity var(--transicion), transform var(--transicion);
+.eventos-carrusel[data-por-vista="1"] .eventos-carrusel__pista { width: var(--ancho-evento); }
+.eventos-carrusel__pista > * { grid-area: 1 / 1; }
+.eventos-carrusel__pista > .evento { width: var(--ancho-evento); justify-self: start; transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.7s ease, visibility 0.7s, border-color var(--transicion); }
+/* Posiciones: 0 = izquierda, 1 = derecha; las demás esperan ocultas (a la derecha si avanza, a la izquierda si retrocede) */
+.eventos-carrusel .evento.evento--pos-0 { transform: none; }
+.eventos-carrusel .evento.evento--pos-1 { transform: translateX(calc(100% + var(--separacion))); }
+.eventos-carrusel .evento:not(.evento--pos-0):not(.evento--pos-1) { opacity: 0; visibility: hidden; transform: var(--giro); }
+.eventos-carrusel .evento.evento--sale { transform: var(--sale); }
+.eventos-carrusel__pista[data-direccion="atras"] .evento:not(.evento--pos-0):not(.evento--pos-1) { transform: var(--sale); }
+.eventos-carrusel__pista[data-direccion="atras"] .evento.evento--sale { transform: var(--giro); }
+.eventos-carrusel[data-por-vista="1"] { --giro: translateX(60%) rotateY(-35deg) scale(0.85); --sale: translateX(-60%) rotateY(35deg) scale(0.85); }
+.eventos-carrusel__controles { display: flex; align-items: center; justify-content: center; gap: var(--e-4); margin-top: var(--e-4); }
+.eventos-carrusel__controles[hidden] { display: none; }
+.eventos-carrusel__flecha {
+  display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; cursor: pointer;
+  border: 1.5px solid var(--plata); background: transparent; color: var(--blanco-hueso); font-size: 1.2rem;
+  transition: border-color var(--transicion), color var(--transicion);
 }
-.carrusel__boton svg { width: 22px; height: 22px; fill: none; stroke: var(--blanco-hueso); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-.carrusel__boton:hover { background: var(--dorado); }
-.carrusel__boton:hover svg { stroke: var(--azul-noche); }
-.carrusel__boton--anterior { left: -26px; }
-.carrusel__boton--siguiente { right: -26px; }
-.carrusel__boton:disabled { opacity: 0; pointer-events: none; }
-.carrusel-marco.cabe .carrusel__boton { display: none; }
-@media (max-width: 1300px) { .carrusel__boton--anterior { left: 4px; } .carrusel__boton--siguiente { right: 4px; } }
+.eventos-carrusel__flecha:hover { border-color: var(--dorado); color: var(--dorado); }
+.eventos-carrusel__puntos { display: flex; gap: var(--e-2); }
+.eventos-carrusel__punto {
+  width: 10px; height: 10px; padding: 0; border: 0; border-radius: 999px; cursor: pointer;
+  background: rgb(255 255 255 / 0.25); transition: width var(--transicion), background var(--transicion);
+}
+.eventos-carrusel__punto[aria-current="true"] { width: 28px; background: var(--dorado); }
+/* Las tarjetas que esperan o salen girando quedan fuera de la vista: se recortan en el borde de la pantalla */
+.seccion:has(.eventos-carrusel) { overflow-x: clip; }
+/* Computador de pantalla baja (1366 × 768): flechas a los lados de las tarjetas y sin puntos, para que todo quepa bajo el menú */
+@media (min-width: 1024px) and (max-height: 860px) {
+  .eventos-carrusel { position: relative; }
+  .eventos-carrusel__controles {
+    position: absolute; top: 50%; left: 50%; margin: 0; translate: -50% -50%; pointer-events: none;
+    width: calc(2 * var(--ancho-evento) + var(--separacion) + 2 * 44px + 2 * var(--e-4)); justify-content: space-between;
+  }
+  .eventos-carrusel__flecha { pointer-events: auto; background: rgb(11 16 32 / 0.85); }
+  .eventos-carrusel__puntos { display: none; }
+  /* Sin controles debajo, las tarjetas pueden ser un poco más grandes */
+  [data-secciones-completas] .eventos-carrusel { --ancho-evento: clamp(240px, calc((100dvh - 470px) * 0.8), 320px); }
+}
 
 /* Tarjetas de eventos fijas: sin movimiento ni acercamiento al pasar el cursor (solo el borde dorado) */
 .evento, .evento:hover { transform: none; }
@@ -103,13 +120,15 @@ button.evento__imagen:focus-visible { outline: 3px solid var(--dorado); outline-
 .evento__titulo h3 { margin-bottom: var(--e-1); }
 .evento__titulo .meta { margin: 0; }
 /* Computador con secciones de pantalla completa: las tarjetas se achican en pantallas bajas (1366 × 768)
-   para que la tarjeta entera quepa bajo el menú. Mismo ancho para todas (máx. 320 px, mín. 240 px). */
+   para que la tarjeta entera quepa bajo el menú. Mismo ancho para todas (máx. 320 px). */
 @media (min-width: 1024px) and (min-height: 640px) {
-  [data-secciones-completas] .carrusel { grid-auto-columns: clamp(240px, calc((100dvh - 470px) * 0.8), 320px); }
-  [data-secciones-completas] .carrusel .evento .tarjeta__cuerpo { padding: var(--e-3); }
+  [data-secciones-completas] .eventos-carrusel .evento .tarjeta__cuerpo { padding: var(--e-3); }
+}
+@media (min-width: 1024px) and (min-height: 861px) {
+  [data-secciones-completas] .eventos-carrusel { --ancho-evento: clamp(220px, calc((100dvh - 540px) * 0.8), 320px); }
 }
 /* En el inicio la imagen ya cuenta el evento: sin descripción, para que la sección quepa en la pantalla. En Agenda sí se ve. */
-.carrusel .evento__descripcion { display: none; }
+.eventos-carrusel .evento__descripcion { display: none; }
 .evento__descripcion { color: var(--gris-niebla); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
 
 .evento__fecha {

@@ -1,27 +1,103 @@
-// Carruseles: si todas las tarjetas caben, quedan centradas y sin flechas.
-// Si no caben, aparecen flechas a cada lado; cada flecha se oculta al llegar al extremo.
-// En teléfono también se pueden deslizar con el dedo.
-export function iniciarCarruseles() {
-  document.querySelectorAll('[data-carrusel-marco]').forEach((marco) => {
-    const carrusel = marco.querySelector('.carrusel');
-    const anterior = marco.querySelector('[data-carrusel-control="anterior"]');
-    const siguiente = marco.querySelector('[data-carrusel-control="siguiente"]');
-    if (!carrusel) return;
+// Carrusel de «Próximos eventos» del inicio (decisión del usuario, 5/12/2026):
+// se ven 2 tarjetas a la vez (1 en celular) y rotan solas cada 6 segundos con giro 3D, como los testimonios:
+// la de la izquierda sale girando hacia la izquierda, la de la derecha pasa a su lugar y entra una nueva
+// girando desde la derecha. Puntos y flechas abajo; deslizar en el celular. Se detiene con el cursor encima,
+// mientras el visor de la imagen está abierto, y no rota solo con «reducir movimiento».
+// Al tocar la imagen de un evento se abre en grande (visor de galeria.js).
+// Si hay tantas tarjetas como caben (o menos), se ven quietas y sin controles.
+const INTERVALO = 6000;
+const GIRO = 700; // igual que la transición en secciones.css
+const sinMovimiento = window.matchMedia('(prefers-reduced-motion: reduce)');
+const celular = window.matchMedia('(max-width: 760px)');
 
-    const paso = () => (carrusel.firstElementChild?.getBoundingClientRect().width ?? 300) + 24;
-    anterior?.addEventListener('click', () => carrusel.scrollBy({ left: -paso(), behavior: 'smooth' }));
-    siguiente?.addEventListener('click', () => carrusel.scrollBy({ left: paso(), behavior: 'smooth' }));
+function prepararCarrusel(marco) {
+  const pista = marco.querySelector('.eventos-carrusel__pista');
+  const controles = marco.querySelector('[data-eventos-controles]');
+  const puntos = marco.querySelector('[data-eventos-puntos]');
+  let tarjetas = [];
+  let actual = 0;
+  let porVista = 2;
+  let reloj = null;
+  let pausado = false;
 
-    const revisar = () => {
-      const sobra = carrusel.scrollWidth - carrusel.clientWidth;
-      marco.classList.toggle('cabe', sobra <= 8);
-      if (anterior) anterior.disabled = carrusel.scrollLeft <= 8;
-      if (siguiente) siguiente.disabled = carrusel.scrollLeft >= sobra - 8;
-    };
-    carrusel.addEventListener('scroll', revisar, { passive: true });
-    new ResizeObserver(revisar).observe(carrusel);
-    // Las tarjetas llegan después (desde eventos.json): se revisa cuando cambian
-    new MutationObserver(revisar).observe(carrusel, { childList: true });
-    revisar();
+  const indice = (i) => ((i % tarjetas.length) + tarjetas.length) % tarjetas.length;
+
+  function mostrar(nuevo, direccion = 'adelante') {
+    if (!tarjetas.length) return;
+    const anteriores = new Set(Array.from({ length: porVista }, (_, k) => indice(actual + k)));
+    actual = indice(nuevo);
+    const visibles = Array.from({ length: porVista }, (_, k) => indice(actual + k));
+    pista.dataset.direccion = direccion;
+    tarjetas.forEach((t, i) => {
+      const posicion = visibles.indexOf(i);
+      t.classList.toggle('evento--pos-0', posicion === 0);
+      t.classList.toggle('evento--pos-1', posicion === 1);
+      const sale = posicion === -1 && anteriores.has(i);
+      t.classList.toggle('evento--sale', sale);
+      if (sale) setTimeout(() => t.classList.remove('evento--sale'), GIRO);
+      t.inert = posicion === -1; // las tarjetas ocultas no reciben el foco del teclado
+      t.setAttribute('aria-hidden', String(posicion === -1));
+    });
+    puntos.querySelectorAll('button').forEach((p, i) => {
+      if (i === actual) p.setAttribute('aria-current', 'true'); else p.removeAttribute('aria-current');
+    });
+  }
+  const siguiente = () => mostrar(actual + 1, 'adelante');
+  const previa = () => mostrar(actual - 1, 'atras');
+  const rota = () => tarjetas.length > porVista;
+
+  function arrancar() {
+    clearInterval(reloj);
+    if (!rota() || sinMovimiento.matches) return;
+    reloj = setInterval(() => {
+      const visorAbierto = document.querySelector('dialog[open]');
+      if (!pausado && !document.hidden && !visorAbierto) siguiente();
+    }, INTERVALO);
+  }
+
+  function armar() {
+    tarjetas = [...pista.querySelectorAll('.evento')];
+    porVista = Math.max(1, Math.min(celular.matches ? 1 : 2, tarjetas.length));
+    marco.dataset.porVista = String(porVista);
+    controles.hidden = !rota();
+    puntos.replaceChildren(...(rota() ? tarjetas : []).map((_, i) => {
+      const p = document.createElement('button');
+      p.type = 'button';
+      p.className = 'eventos-carrusel__punto';
+      p.setAttribute('aria-label', `Ver desde el evento ${i + 1} de ${tarjetas.length}`);
+      p.addEventListener('click', () => { mostrar(i, i < actual ? 'atras' : 'adelante'); arrancar(); });
+      return p;
+    }));
+    actual = 0;
+    mostrar(0);
+    arrancar();
+  }
+
+  marco.querySelector('[data-evento-control="anterior"]').addEventListener('click', () => { previa(); arrancar(); });
+  marco.querySelector('[data-evento-control="siguiente"]').addEventListener('click', () => { siguiente(); arrancar(); });
+
+  // Pausa mientras la persona mira o usa el teclado dentro del carrusel
+  marco.addEventListener('pointerenter', () => { pausado = true; });
+  marco.addEventListener('pointerleave', () => { pausado = false; });
+  marco.addEventListener('focusin', (e) => { if (e.target.matches(':focus-visible')) pausado = true; });
+  marco.addEventListener('focusout', () => { pausado = false; });
+
+  // Deslizar con el dedo
+  let inicioX = null;
+  pista.addEventListener('pointerdown', (e) => { inicioX = e.clientX; });
+  pista.addEventListener('pointerup', (e) => {
+    if (inicioX === null || !rota()) return;
+    const distancia = e.clientX - inicioX;
+    inicioX = null;
+    if (Math.abs(distancia) > 50) { if (distancia < 0) siguiente(); else previa(); arrancar(); }
   });
+
+  // Las tarjetas llegan después (desde la base de datos) y cambian 1 ↔ 2 por vista al girar el celular
+  new MutationObserver(armar).observe(pista, { childList: true });
+  celular.addEventListener('change', armar);
+  armar();
+}
+
+export function iniciarCarruseles() {
+  document.querySelectorAll('[data-carrusel-eventos]').forEach(prepararCarrusel);
 }

@@ -61,7 +61,7 @@ src/js/contador.js            Próximo servicio y aviso «En vivo» (lee servici
 src/js/desplazamiento.js      Lenis + animaciones GSAP (data-aparecer, data-aparecer-grupo, data-numero)
 src/js/testimonios.js         Carrusel de testimonios (rota cada 6 s, puntos, flechas, deslizar) y reacciones sin cuenta
 src/js/galeria.js             Visor de fotos de la galería de cada ministerio (X, Esc, flechas, deslizar)
-src/js/carrusel.js            Carrusel de eventos (centrado si cabe, flechas si no)
+src/js/carrusel.js            Carrusel de «Próximos eventos» del inicio: 2 tarjetas a la vez (1 en celular) que rotan con giro 3D
 src/js/ajuste-secciones.js    Ajuste automático a secciones al desplazar (solo inicio, solo computador)
 src/js/menu.js                Menú fijo, menú móvil y página activa
 src/js/formularios.js         Formularios públicos (oración, contacto y testimonio): validan y guardan en Supabase
@@ -131,7 +131,7 @@ supabase/LEEME.md             Cómo aplicar las migraciones y crear administrado
 - [ ] Barra superior: «Próximo servicio · faltan …»; en celular el texto se corta con «…», no salta de línea.
 - [ ] Portada alineada a la izquierda y tarjetas de horarios visibles completas en la primera pantalla del computador.
 - [ ] Horarios del inicio: 4 columnas en computador, 2 en celular.
-- [ ] Próximos eventos: ver decisiones del 3/12/2026 y del 5/12/2026 en 3.2 (tarjetas verticales 4:5, completas en la pantalla de 1903 × 911 y de 1366 × 768; la imagen se abre en grande).
+- [ ] Próximos eventos: ver decisiones del 3/12/2026 y del 5/12/2026 en 3.2 (2 tarjetas verticales 4:5 que rotan con giro 3D, completas con sus controles en la pantalla de 1903 × 911 y de 1366 × 768; la imagen se abre en grande; sin desplazamiento lateral en celular).
 - [ ] Prédicas: destacada a la izquierda y lista a la derecha; en celular, una debajo de otra.
 - [ ] Testimonios, cumpleaños y tarjetas de ministerios se llenan (no quedan vacíos). La galería de cada ministerio muestra sus fotos o el aviso «Pronto compartiremos…»; el visor abre, pasa de foto y cierra con la X y con `Esc`.
 - [ ] Testimonios (Inicio y Comunidad): una tarjeta visible, rota sola cada 6 s, puntos y flechas funcionan; tocarla la abre en grande y al cerrarla sigue rotando; las reacciones suman y se quitan; sin desplazamiento lateral en celular.
@@ -155,7 +155,7 @@ supabase/LEEME.md             Cómo aplicar las migraciones y crear administrado
 - 3/12/2026: habrá panel administrativo para que una persona no programadora actualice eventos, prédicas, horarios, fotos, testimonios y cumpleaños con formularios, y se vea al instante. Videos solo por enlace de Facebook, no se suben archivos.
 - 3/12/2026, **Próximos eventos**:
   - Sin barra de desplazamiento visible (la «banda amarilla»).
-  - Tarjetas centradas cuando caben; si no caben, una flecha redonda a cada lado que se oculta en el extremo.
+  - ~~Tarjetas centradas cuando caben; si no caben, una flecha a cada lado~~ → **reemplazado el 5/12/2026 (pedido del usuario):** en el inicio se ven **solo 2 tarjetas a la vez** (1 en celular) que **rotan solas cada 6 s con giro 3D, como los testimonios** (la de la izquierda sale girando, la de la derecha pasa a su lugar y entra una nueva desde la derecha), con flechas y puntos abajo y deslizar en celular. Se detiene con el cursor encima o con el visor abierto. Si hay 2 o menos, quedan quietas sin controles. En computadores de pantalla baja (≤ 860 px de alto) las flechas van a los lados y no hay puntos, para que todo quepa bajo el menú. En Agenda los eventos siguen en rejilla.
   - Título y etiqueta de la sección **a la izquierda**, como las demás secciones (corrección del usuario, 3/12/2026: se había centrado y no debía).
 - 3/12/2026, **tarjetas de eventos fijas**:
   - Todas del mismo ancho y la misma altura. **5/12/2026 (pedido del usuario): tarjetas verticales más grandes** con la imagen del evento en **4:5**, la misma que publican en Facebook o Instagram, completa y sin recortar (si no es 4:5, la misma imagen difuminada rellena los lados). Debajo: fecha, título, hora y lugar; en Agenda también la descripción (3 líneas). **Tocar la imagen la abre en grande** (visor de `galeria.js`). Ancho 320 px (en celular, hasta el 82 % de la pantalla); en computadores de pantalla baja se achican hasta 240 px para que la tarjeta entera quepa bajo el menú (1366 × 768).
