@@ -16,12 +16,14 @@ import { iniciarFormularios } from './formularios.js';
 import { iniciarCarruseles } from './carrusel.js';
 import { iniciarAjusteSecciones } from './ajuste-secciones.js';
 import { cargarTextos } from './textos.js';
+import { iniciarGaleria } from './galeria.js';
 
 document.documentElement.classList.add('js');
 
 iniciarMenu();
 iniciarContador();
 iniciarFormularios();
+iniciarGaleria();
 iniciarCarruseles();
 
 // Primero se carga el contenido dinámico (listas y textos del panel) y después se preparan

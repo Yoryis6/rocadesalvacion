@@ -30,6 +30,10 @@ const consultas = {
     pedir: () => supabase.from('cumpleanos').select('nombre, dia, mes').eq('publicado', true).order('mes').order('dia'),
     ajustar: (c) => c,
   },
+  fotos: {
+    pedir: () => supabase.from('fotos').select('ministerio, imagen, descripcion').eq('publicado', true).order('creado', { ascending: false }).limit(200),
+    ajustar: (f) => ({ ...f, descripcion: f.descripcion ?? '' }),
+  },
 };
 
 const memoria = {};

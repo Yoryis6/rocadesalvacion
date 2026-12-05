@@ -12,6 +12,7 @@ const pintores = {
   predicas: { archivo: 'predicas', clave: 'predicas', pintar: itemPredica },
   testimonios: { archivo: 'testimonios', clave: 'testimonios', pintar: tarjetaTestimonio },
   cumpleanos: { archivo: 'cumpleanos', clave: 'cumpleanos', pintar: tarjetaCumpleanos, filtrar: delMes },
+  fotos: { archivo: 'fotos', clave: 'fotos', pintar: fotoGaleria, filtrar: delMinisterio },
 };
 
 export async function cargarContenido() {
@@ -21,7 +22,7 @@ export async function cargarContenido() {
     if (!tipo) return;
     try {
       let lista = await obtener(tipo.archivo);
-      if (tipo.filtrar) lista = tipo.filtrar(lista);
+      if (tipo.filtrar) lista = tipo.filtrar(lista, contenedor);
       const limite = Number(contenedor.dataset.limite) || lista.length;
       lista = lista.slice(0, limite);
       if (contenedor.dataset.lista === 'predicas') return pintarPredicas(contenedor, lista);
@@ -62,6 +63,10 @@ function fechaLocal(iso) { const [a, m, d] = iso.split('-').map(Number); return 
 function soloProximos(lista) {
   const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
   return lista.filter((e) => fechaLocal(e.fecha) >= hoy).sort((a, b) => a.fecha.localeCompare(b.fecha));
+}
+// Galería: solo las fotos del ministerio de la página (data-ministerio="jovenes")
+function delMinisterio(lista, contenedor) {
+  return lista.filter((f) => f.ministerio === contenedor.dataset.ministerio && /^https:\/\//.test(f.imagen));
 }
 function delMes(lista) {
   const mes = new Date().getMonth() + 1;
@@ -126,4 +131,16 @@ function tarjetaCumpleanos(c) {
   datos.append(el('strong', '', c.nombre), el('span', '', `${c.dia} de ${new Date(2000, c.mes - 1).toLocaleDateString('es-CO', { month: 'long' })}`));
   t.append(el('span', 'inicial', c.nombre.charAt(0)), datos);
   return t;
+}
+
+// Foto de la galería: un botón que abre el visor (galeria.js)
+function fotoGaleria(f) {
+  const boton = el('button', 'galeria__foto');
+  boton.type = 'button';
+  boton.dataset.descripcion = f.descripcion;
+  boton.setAttribute('aria-label', f.descripcion ? `Ver foto: ${f.descripcion}` : 'Ver foto en grande');
+  const img = el('img');
+  img.src = f.imagen; img.alt = f.descripcion; img.loading = 'lazy'; img.decoding = 'async';
+  boton.append(img);
+  return boton;
 }

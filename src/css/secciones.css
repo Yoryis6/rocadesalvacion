@@ -256,3 +256,42 @@
   [data-secciones-completas] .cumpleanero .inicial { width: 64px; height: 64px; font-size: 1.4rem; }
   [data-secciones-completas] .cumpleanero strong { font-size: 1.2rem; }
 }
+
+/* ---------- Galería de cada ministerio ---------- */
+.galeria { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--e-3); }
+.galeria .meta { color: #4b5263; }
+.galeria__foto {
+  display: block; padding: 0; border: 0; cursor: zoom-in; overflow: hidden;
+  aspect-ratio: 4 / 3; border-radius: var(--radio-tarjeta); background: #e7e3da;
+}
+.galeria__foto img { width: 100%; height: 100%; object-fit: cover; transition: transform var(--transicion); }
+.galeria__foto:hover img { transform: scale(1.04); }
+.galeria__foto:focus-visible { outline: 3px solid var(--dorado); outline-offset: 3px; }
+@media (max-width: 760px) { .galeria { grid-template-columns: repeat(2, 1fr); gap: var(--e-2); } }
+
+/* Visor de fotos (galeria.js) */
+.visor {
+  width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: var(--e-5) var(--e-6);
+  border: 0; background: rgb(11 16 32 / 0.94); color: var(--blanco-hueso);
+}
+.visor::backdrop { background: rgb(11 16 32 / 0.6); }
+.visor[open] { display: grid; place-items: center; }
+.visor__figura { margin: 0; display: grid; gap: var(--e-3); justify-items: center; max-width: 100%; }
+.visor__imagen { max-width: min(1200px, 100%); max-height: calc(100dvh - 9rem); object-fit: contain; border-radius: 12px; }
+.visor__texto { color: var(--plata); text-align: center; max-width: 60ch; }
+.visor__contador { position: absolute; top: var(--e-4); left: var(--e-5); color: var(--gris-niebla); font-size: 0.9rem; }
+.visor__cerrar, .visor__flecha {
+  position: absolute; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%;
+  border: 1px solid var(--azul-borde); background: var(--azul-tinta); color: var(--blanco-hueso);
+  font-size: 1.8rem; line-height: 1; cursor: pointer;
+}
+.visor__cerrar:hover, .visor__flecha:hover { border-color: var(--dorado); color: var(--dorado); }
+.visor__cerrar { top: var(--e-3); right: var(--e-4); }
+.visor__flecha { top: 50%; transform: translateY(-50%); }
+.visor__flecha--anterior { left: var(--e-3); }
+.visor__flecha--siguiente { right: var(--e-3); }
+.visor__flecha[hidden] { display: none; }
+@media (max-width: 760px) {
+  .visor { padding: var(--e-6) var(--e-2); }
+  .visor__flecha { top: auto; bottom: var(--e-4); transform: none; }
+}
