@@ -19,17 +19,26 @@ function guardarMemoria(mapa) {
   try { sessionStorage.setItem(MEMORIA, JSON.stringify(mapa)); } catch { /* navegación privada: no pasa nada */ }
 }
 
+// Texto y enlace originales del HTML, para devolverlos si en el panel se toca «Restaurar original»
+const originales = new WeakMap();
+
 function aplicar(mapa) {
   if (!mapa) return;
   document.querySelectorAll('[data-texto]').forEach((nodo) => {
+    if (!originales.has(nodo)) originales.set(nodo, nodo.textContent);
     const dato = mapa[nodo.dataset.texto];
-    if (dato?.tipo !== 'texto') return;
-    nodo.textContent = dato.valor;
-    nodo.dataset.textoCambiado = '';
+    if (dato?.tipo === 'texto') {
+      nodo.textContent = dato.valor;
+      nodo.dataset.textoCambiado = '';
+    } else if ('textoCambiado' in nodo.dataset) {
+      nodo.textContent = originales.get(nodo);
+      delete nodo.dataset.textoCambiado;
+    }
   });
   document.querySelectorAll('[data-enlace]').forEach((nodo) => {
+    if (!originales.has(nodo)) originales.set(nodo, nodo.getAttribute('href'));
     const dato = mapa[nodo.dataset.enlace];
-    if (dato?.tipo === 'enlace' && direccionSegura(dato.valor)) nodo.href = dato.valor;
+    nodo.href = dato?.tipo === 'enlace' && direccionSegura(dato.valor) ? dato.valor : originales.get(nodo);
   });
   document.querySelectorAll('[data-imagen]').forEach((nodo) => {
     const dato = mapa[nodo.dataset.imagen];

@@ -6,6 +6,7 @@
 // Guardar = escribir la clave en la tabla «textos». Restaurar original = borrar la fila.
 import { supabase } from '../supabase.js';
 import { subirImagen, borrarImagen } from './imagenes.js';
+import { avisarCambio } from '../cambios.js';
 
 // Orden de lectura: las páginas de cada ministerio van primero para que su texto sea el «original»
 const PAGINAS = [
@@ -282,10 +283,11 @@ async function guardarGrupo(formulario) {
       if (error) throw error;
     }
     await Promise.all(fotosViejas.map(borrarImagen));
+    avisarCambio('textos'); // las páginas abiertas del sitio se actualizan solas
     await leerGuardados();
     pintarGrupo(formulario, estado.grupo);
     const avisoNuevo = formulario.querySelector('.panel-textos__acciones .formulario__estado');
-    mensaje(avisoNuevo, 'ok', `Listo: ${filas.length + quitar.length} cambio(s) guardado(s). Ya se ven en el sitio (recarga la página).`);
+    mensaje(avisoNuevo, 'ok', `Listo: ${filas.length + quitar.length} cambio(s) guardado(s). Ya se ven en el sitio.`);
   } catch (error) {
     console.error('No se pudieron guardar los textos:', error?.code, error?.message);
     const sinPermiso = error?.code === '42501' || /row-level security/i.test(error?.message ?? '');

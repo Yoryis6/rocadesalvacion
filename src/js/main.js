@@ -11,11 +11,12 @@ import '../css/secciones.css';
 import { iniciarMenu } from './menu.js';
 import { iniciarDesplazamiento } from './desplazamiento.js';
 import { iniciarContador } from './contador.js';
-import { cargarContenido } from './datos.js';
+import { cargarContenido, recargar } from './datos.js';
 import { iniciarFormularios } from './formularios.js';
 import { iniciarCarruseles } from './carrusel.js';
 import { iniciarAjusteSecciones } from './ajuste-secciones.js';
 import { cargarTextos } from './textos.js';
+import { escucharCambios } from './cambios.js';
 import { iniciarGaleria } from './galeria.js';
 import { iniciarTestimonios } from './testimonios.js';
 
@@ -24,6 +25,8 @@ document.documentElement.classList.add('js');
 iniciarMenu();
 iniciarContador();
 iniciarFormularios();
+// Lo que se cambia en el panel aparece al instante en las páginas abiertas, sin recargar
+escucharCambios((tabla) => (tabla === 'textos' ? cargarTextos() : recargar(tabla)));
 iniciarGaleria();
 iniciarTestimonios();
 iniciarCarruseles();

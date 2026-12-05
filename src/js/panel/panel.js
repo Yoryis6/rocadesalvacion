@@ -14,6 +14,7 @@ import { TIPOS } from './tipos.js';
 import { subirImagen, borrarImagen } from './imagenes.js';
 import { mostrarEditorTextos } from './textos-panel.js';
 import { iniciarAvisos, actualizarAvisos, detenerAvisos } from './avisos.js';
+import { avisarCambio } from '../cambios.js';
 import { agregarOjos, enlace, vieneDeEnlaceDeClave, limpiarDireccion, mensajeErrorEnlace, pedirEnlace, guardarClave } from './cuenta.js';
 
 const $ = (selector) => document.querySelector(selector);
@@ -338,6 +339,7 @@ async function guardar(e) {
     const editado = Boolean(estado.editando);
     prepararFormulario(null);
     mensaje(aviso, 'ok', editado ? 'Cambios guardados. Ya se ven en el sitio.' : '¡Publicado! Ya se ve en el sitio.');
+    avisarCambio(estado.tipo); // las páginas abiertas del sitio se actualizan solas
     await cargarLista();
   } catch (error) {
     console.error('No se pudo guardar:', estado.tipo, error);
@@ -350,6 +352,7 @@ async function guardar(e) {
 async function cambiar(registro, cambios) {
   const { error } = await supabase.from(estado.tipo).update(cambios).eq('id', registro.id);
   if (error) { console.error('No se pudo cambiar:', estado.tipo, error); alertaLista(explicarError(error)); return; }
+  avisarCambio(estado.tipo);
   await cargarLista();
 }
 
@@ -369,6 +372,7 @@ function botonBorrar(registro) {
     const imagenes = (tipo.campos ?? []).filter((c) => c.tipo === 'imagen').map((c) => registro[c.nombre]).filter(Boolean);
     await Promise.all(imagenes.map(borrarImagen));
     if (estado.editando?.id === registro.id) prepararFormulario(null);
+    avisarCambio(estado.tipo);
     await cargarLista();
   });
   return b;

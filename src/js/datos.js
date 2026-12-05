@@ -2,7 +2,7 @@
 // Los datos vienen del panel administrativo (Supabase) o, como respaldo, de /public/data/*.json.
 // Seguridad: todo se escribe con textContent, nunca con innerHTML.
 import { DIAS, formatoHora } from './contador.js';
-import { obtener } from './fuente-datos.js';
+import { obtener, olvidar } from './fuente-datos.js';
 
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 
@@ -16,24 +16,32 @@ const pintores = {
 };
 
 export async function cargarContenido() {
-  const contenedores = document.querySelectorAll('[data-lista]');
-  await Promise.all([...contenedores].map(async (contenedor) => {
-    const tipo = pintores[contenedor.dataset.lista];
-    if (!tipo) return;
-    try {
-      let lista = await obtener(tipo.archivo);
-      if (tipo.filtrar) lista = tipo.filtrar(lista, contenedor);
-      const limite = Number(contenedor.dataset.limite) || lista.length;
-      lista = lista.slice(0, limite);
-      if (contenedor.dataset.lista === 'predicas') return pintarPredicas(contenedor, lista);
-      if (!lista.length) return vacio(contenedor);
-      contenedor.replaceChildren(...lista.map(tipo.pintar));
-    } catch (error) {
-      // Texto fijo como primer argumento: un texto armado con datos puede alterar el formato del mensaje
-      console.error('No se pudieron cargar los datos:', tipo.archivo, error);
-      vacio(contenedor);
-    }
-  }));
+  await Promise.all([...document.querySelectorAll('[data-lista]')].map(pintarLista));
+}
+
+// Cuando el panel avisa que cambió una tabla (cambios.js), se vuelven a pintar solo sus listas
+export async function recargar(archivo) {
+  olvidar(archivo);
+  const contenedores = [...document.querySelectorAll('[data-lista]')].filter((c) => pintores[c.dataset.lista]?.archivo === archivo);
+  await Promise.all(contenedores.map(pintarLista));
+}
+
+async function pintarLista(contenedor) {
+  const tipo = pintores[contenedor.dataset.lista];
+  if (!tipo) return;
+  try {
+    let lista = await obtener(tipo.archivo);
+    if (tipo.filtrar) lista = tipo.filtrar(lista, contenedor);
+    const limite = Number(contenedor.dataset.limite) || lista.length;
+    lista = lista.slice(0, limite);
+    if (contenedor.dataset.lista === 'predicas') return pintarPredicas(contenedor, lista);
+    if (!lista.length) return vacio(contenedor);
+    contenedor.replaceChildren(...lista.map(tipo.pintar));
+  } catch (error) {
+    // Texto fijo como primer argumento: un texto armado con datos puede alterar el formato del mensaje
+    console.error('No se pudieron cargar los datos:', tipo.archivo, error);
+    vacio(contenedor);
+  }
 }
 
 // ---------- utilidades para construir elementos ----------

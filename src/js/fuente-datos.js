@@ -42,6 +42,11 @@ const consultas = {
 
 const memoria = {};
 
+// Olvida lo cargado de un tipo para volver a pedirlo (cuando el panel avisa que cambió)
+export function olvidar(tipo) {
+  delete memoria[tipo];
+}
+
 export function obtener(tipo) {
   memoria[tipo] ??= cargar(tipo);
   return memoria[tipo];

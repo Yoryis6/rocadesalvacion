@@ -67,6 +67,7 @@ src/js/menu.js                Menú fijo, menú móvil y página activa
 src/js/formularios.js         Formularios públicos (oración, contacto y testimonio): validan y guardan en Supabase
 src/js/supabase.js            Conexión con Supabase (lee .env: VITE_SUPABASE_URL y VITE_SUPABASE_CLAVE_PUBLICA)
 src/js/fuente-datos.js        Fuente única de datos: Supabase y, si falla o no hay .env, public/data/*.json
+src/js/cambios.js             Cambios al instante: el panel avisa (Supabase en tiempo real) y las páginas abiertas recargan solo esa parte
 src/js/textos.js              Aplica los textos, enlaces y fotos fijas cambiados en el panel (data-texto, data-enlace, data-imagen)
 public/data/*.json            Respaldo con datos de ejemplo
 admin/index.html              Panel administrativo (/admin, no aparece en buscadores)
@@ -142,7 +143,8 @@ supabase/LEEME.md             Cómo aplicar las migraciones y crear administrado
 - [ ] Entre secciones no hay cortes rectos ni líneas: los fondos se difuminan.
 - [ ] Sin `.env` (o con la base de datos caída) el sitio sigue mostrando eventos, prédicas, horarios, testimonios y cumpleaños.
 - [ ] Panel `/admin`: entrar, ver el selector, agregar, editar, ocultar y borrar; el rol `oracion` solo ve peticiones. El letrero de pendientes muestra los números correctos y baja al aprobar o marcar.
-- [ ] Panel «Textos y fotos de las páginas»: cambiar un texto lo muestra en el sitio al recargar; «Restaurar original» lo devuelve; sin la tabla o sin conexión el sitio muestra los textos originales.
+- [ ] Con el sitio abierto en otra pestaña, crear o editar un evento en el panel lo muestra en el sitio en 1 o 2 segundos, sin recargar (lo mismo con prédicas, horarios, testimonios, cumpleaños, fotos y textos).
+- [ ] Panel «Textos y fotos de las páginas»: cambiar un texto lo muestra en el sitio al instante; «Restaurar original» lo devuelve; sin la tabla o sin conexión el sitio muestra los textos originales.
 - [ ] Sin barras de desplazamiento horizontales en celular (la página no se mueve de lado).
 
 ### 3.2 Decisiones del usuario (no revertir)
@@ -197,6 +199,7 @@ supabase/LEEME.md             Cómo aplicar las migraciones y crear administrado
   - Cada testimonio se ve **8 días desde que sale publicado** (`publicar_desde`). Al vencer deja de aparecer; si quedan **menos de 3 vigentes**, se muestran los **3 más recientes** hasta que lleguen nuevos.
   - **Reacciones sin cuenta:** «Gloria a Dios», «Aleluya» y «Cristo Vive», con su número. Cada navegador recuerda las suyas y puede quitarlas. Migración 005 (función `reaccionar_testimonio`).
 - 5/12/2026, **avisos en el panel** (pedido del usuario; sin costo): al entrar, un letrero «🔔 Pendiente: 2 testimonios por aprobar · 1 petición de oración sin atender · 3 mensajes sin leer» con botones que abren esa lista; el número junto a cada opción del selector y en la pestaña del navegador. Se actualiza al entrar, después de cada cambio y cada minuto. Cada rol solo ve sus avisos. El aviso por correo (Resend, gratis) queda para cuando haya dominio o correo definido.
+- 5/12/2026, **cambios al instante en el sitio** (pedido del usuario): al guardar, editar, ocultar o borrar en el panel (eventos, prédicas, horarios, testimonios, cumpleaños, fotos y textos), las páginas abiertas del sitio se actualizan solas en 1 o 2 segundos, sin recargar. Aviso por difusión en tiempo real de Supabase (gratis); el aviso solo dice qué tabla cambió y cada página vuelve a pedir lo publicado (RLS). CSP con `wss://xefwfgbrnambwvjowtcu.supabase.co` en `vercel.json` y `_headers`. «Restaurar original» de un texto también se ve al instante (las fotos fijas quitadas se ven al recargar).
 - 5/12/2026: el botón Borrar del panel pide confirmación con **«¿Estás seguro?»** (pedido del usuario); se toca otra vez para borrar.
 - 4/12/2026, **estadísticas de visitas**: se dejan para la publicación. Irán en el panel como sección «Visitas» **solo de consulta**, con Vercel Web Analytics leído por una función protegida en Vercel (la clave de Vercel nunca va en la página).
 - 4/12/2026: en `console.error`, `console.log` y similares, el primer argumento siempre es un texto fijo; los datos van como argumentos aparte (regla de seguridad del análisis de código).
