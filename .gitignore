@@ -7,6 +7,9 @@ dist/
 .env.*
 !.env.example
 
+# Archivo personal con las cuentas y contraseñas del proyecto: nunca se sube ni lo lee Claude
+CUENTAS*.md
+
 # Archivos del sistema y registros
 *.log
 .DS_Store
