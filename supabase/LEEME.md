@@ -8,6 +8,7 @@ Proyecto de la iglesia: `https://xefwfgbrnambwvjowtcu.supabase.co` (cuenta de Su
 2. `migraciones/002_datos_de_ejemplo.sql`: datos de ejemplo (opcional; se pueden borrar desde el panel).
 3. `migraciones/003_textos_del_sitio.sql`: tabla `textos` para cambiar desde el panel los textos, enlaces y fotos fijas de todas las páginas. Se puede ejecutar más de una vez.
 4. `migraciones/004_comparte_tu_testimonio.sql`: formulario «Comparte tu testimonio» (el público envía sin aprobar y con autorización) y permiso para que el panel agregue testimonios ya aprobados.
+5. `migraciones/005_testimonios_vigencia_y_reacciones.sql`: fecha de aprobación (vigencia de 8 días en el sitio) y reacciones «Gloria a Dios», «Aleluya» y «Cristo Vive».
 
 Se aplican en el proyecto: menú «SQL Editor» → pegar el contenido → «Run».
 

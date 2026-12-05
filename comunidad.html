@@ -33,9 +33,21 @@
     </section>
 
     <section class="seccion" aria-labelledby="titulo-milagros">
-      <div class="contenedor">
-        <div class="encabezado-seccion" data-aparecer><span class="etiqueta" data-texto="comunidad.testimonios.etiqueta">Testimonios</span><h2 id="titulo-milagros" data-texto="comunidad.testimonios.titulo">Dios sigue haciendo milagros</h2></div>
-        <div class="rejilla rejilla--3" data-lista="testimonios" data-aparecer-grupo></div>
+      <div class="contenedor testimonios-bloque">
+        <div class="testimonios-bloque__texto" data-aparecer>
+          <span class="etiqueta" data-texto="comunidad.testimonios.etiqueta">Testimonios</span>
+          <h2 id="titulo-milagros" data-texto="comunidad.testimonios.titulo">Dios sigue haciendo milagros</h2>
+          <p data-texto="comunidad.testimonios.texto">Historias reales de nuestra familia. Celébralas con una reacción.</p>
+          <a class="boton boton--contorno" href="#comparte" data-texto="comunidad.testimonios.boton">Comparte el tuyo</a>
+        </div>
+        <div class="testimonios-carrusel" data-carrusel-testimonios data-aparecer>
+          <div class="testimonios-carrusel__pista" data-lista="testimonios" data-vacio="Pronto compartiremos aquí nuevos testimonios." aria-live="polite"></div>
+          <div class="testimonios-carrusel__controles" data-testimonios-controles hidden>
+            <button class="testimonios-carrusel__flecha" type="button" data-testimonio-control="anterior" aria-label="Testimonio anterior">&larr;</button>
+            <div class="testimonios-carrusel__puntos" data-testimonios-puntos></div>
+            <button class="testimonios-carrusel__flecha" type="button" data-testimonio-control="siguiente" aria-label="Testimonio siguiente">&rarr;</button>
+          </div>
+        </div>
       </div>
     </section>
     <section class="seccion seccion--tinta" aria-labelledby="titulo-cumple">

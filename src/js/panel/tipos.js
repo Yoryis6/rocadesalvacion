@@ -19,6 +19,15 @@ const fechaLarga = (iso) => {
 };
 const hora = (h) => (h ? h.slice(0, 5) : '');
 
+// Testimonios: se muestran 8 días desde que se aprueban (si quedan menos de 3, siguen los 3 más recientes)
+function vigenciaTestimonio(f) {
+  if (!f.aprobado || !f.aprobado_en) return '';
+  const vence = new Date(new Date(f.aprobado_en).getTime() + 8 * 24 * 60 * 60 * 1000);
+  const fecha = vence.toLocaleDateString('es-CO', { day: 'numeric', month: 'short' });
+  const estado = vence > new Date() ? `Vigente hasta el ${fecha}` : `Venció el ${fecha} (se ve solo si hay menos de 3 vigentes)`;
+  return `${estado} · 🙌 ${f.gloria ?? 0} · 🕊️ ${f.aleluya ?? 0} · ✝️ ${f.cristo_vive ?? 0}`;
+}
+
 export const TIPOS = {
   eventos: {
     nombre: 'Eventos',
@@ -86,6 +95,7 @@ export const TIPOS = {
     resumen: (f) => [
       `${f.nombre}${f.autorizacion ? ' · enviado desde el sitio' : ''}${f.aprobado ? '' : ' · PENDIENTE DE APROBAR'}`,
       `${f.cita.slice(0, 90)}${f.cita.length > 90 ? '…' : ''}`,
+      vigenciaTestimonio(f),
     ],
   },
 

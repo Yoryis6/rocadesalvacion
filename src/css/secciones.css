@@ -115,6 +115,86 @@
 .testimonio blockquote { font-family: var(--fuente-cita); font-style: italic; font-size: 1.3rem; line-height: 1.45; }
 .testimonio blockquote::before { content: '“'; display: block; font-size: 4rem; line-height: 0.6; color: var(--dorado); margin-bottom: var(--e-2); }
 .testimonio__autor { display: flex; align-items: center; gap: var(--e-3); margin-top: auto; }
+
+/* Testimonios en carrusel (Inicio y Comunidad): texto a la izquierda, una tarjeta a la vez a la derecha */
+/* Las tarjetas que giran salen un poco por los lados: se recortan en el borde de la pantalla (sin desplazamiento lateral) */
+.seccion:has(> .testimonios-bloque) { overflow-x: clip; }
+.testimonios-bloque { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: var(--e-7); align-items: center; }
+.testimonios-bloque__texto p { margin-top: var(--e-3); color: var(--gris-niebla); font-size: 1.1rem; }
+.testimonios-bloque__texto .boton { margin-top: var(--e-5); }
+.testimonios-carrusel__pista { display: grid; position: relative; perspective: 1400px; touch-action: pan-y; }
+.testimonios-carrusel__pista > * { grid-area: 1 / 1; }
+/* Tarjeta clara con sombra suave (como las de casaroca.org) */
+.testimonios-carrusel .testimonio {
+  background: var(--arena); color: var(--tinta-oscura); border: 0; border-radius: 16px; cursor: zoom-in;
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+  box-shadow: 0 1px 5px rgb(0 0 0 / 0.15), 0 24px 48px -24px rgb(0 0 0 / 0.6);
+  transform-origin: 50% 50%; backface-visibility: hidden;
+  transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1), visibility 0.7s, box-shadow 0.3s ease;
+}
+/* Giro 3D: la que sale gira hacia la izquierda y la nueva llega girando desde la derecha */
+.testimonios-carrusel .testimonio:not(.testimonio--activo) { opacity: 0; visibility: hidden; transform: translateX(42%) rotateY(-32deg) scale(0.88); }
+.testimonios-carrusel .testimonio.testimonio--sale { transform: translateX(-42%) rotateY(32deg) scale(0.88); }
+.testimonios-carrusel__pista[data-direccion="atras"] .testimonio:not(.testimonio--activo) { transform: translateX(-42%) rotateY(32deg) scale(0.88); }
+.testimonios-carrusel__pista[data-direccion="atras"] .testimonio.testimonio--sale { transform: translateX(42%) rotateY(-32deg) scale(0.88); }
+.testimonios-carrusel .testimonio--activo:hover { transform: translateY(-6px); box-shadow: 0 1px 5px rgb(0 0 0 / 0.15), 0 32px 56px -24px rgb(0 0 0 / 0.7); }
+.testimonios-carrusel .testimonio:focus-visible { outline: 3px solid var(--dorado); outline-offset: 4px; }
+.testimonios-carrusel .testimonio blockquote {
+  font-size: 1.2rem; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; line-clamp: 5; overflow: hidden;
+}
+.testimonio__leer { margin-top: calc(-1 * var(--e-2)); font-size: 0.85rem; font-weight: 700; color: #8a5d00; }
+.testimonio--ampliado .testimonio__leer { display: none; }
+.testimonios-carrusel .testimonio .meta, .testimonio--ampliado .meta { color: #5b6275; }
+.testimonio__etiquetas { display: flex; flex-wrap: wrap; gap: var(--e-1); }
+.testimonio__etiquetas span { padding: 0.2rem 0.6rem; border-radius: 6px; background: rgb(26 31 46 / 0.07); color: var(--tinta-oscura); font-size: 0.78rem; font-weight: 700; }
+.testimonios-carrusel__controles { display: flex; align-items: center; justify-content: center; gap: var(--e-4); margin-top: var(--e-5); }
+.testimonios-carrusel__controles[hidden] { display: none; }
+.testimonios-carrusel__flecha {
+  display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
+  border: 1.5px solid var(--plata); background: transparent; color: var(--blanco-hueso); font-size: 1.2rem; cursor: pointer;
+  transition: border-color var(--transicion), color var(--transicion);
+}
+.testimonios-carrusel__flecha:hover { border-color: var(--dorado); color: var(--dorado); }
+.testimonios-carrusel__puntos { display: flex; gap: var(--e-2); }
+.testimonios-carrusel__punto {
+  width: 10px; height: 10px; padding: 0; border: 0; border-radius: 999px; cursor: pointer;
+  background: rgb(255 255 255 / 0.25); transition: width var(--transicion), background var(--transicion);
+}
+.testimonios-carrusel__punto[aria-current="true"] { width: 28px; background: var(--dorado); }
+/* Reacciones: «Gloria a Dios», «Aleluya», «Cristo Vive» (sobre la tarjeta clara) */
+.reacciones { display: flex; flex-wrap: wrap; gap: var(--e-2); padding-top: var(--e-4); border-top: 1px solid #e2ddd2; }
+.reaccion {
+  display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.45rem 0.8rem; border-radius: 999px; cursor: pointer;
+  border: 1px solid #e2ddd2; background: #fff; color: var(--tinta-oscura);
+  font: 600 0.85rem var(--fuente-texto); transition: border-color var(--transicion), background var(--transicion), color var(--transicion);
+}
+.reaccion:hover { border-color: var(--dorado); }
+.reaccion[aria-pressed="true"] { border-color: var(--dorado); background: rgb(242 179 61 / 0.18); color: #8a5d00; }
+.reaccion__numero { color: #5b6275; font-variant-numeric: tabular-nums; }
+.reaccion[aria-pressed="true"] .reaccion__numero { color: #8a5d00; }
+.reaccion:disabled { cursor: progress; }
+/* Tarjeta en grande para leer el testimonio completo */
+.testimonio-ventana {
+  width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: var(--e-5);
+  border: 0; background: transparent; place-items: center;
+}
+.testimonio-ventana[open] { display: grid; }
+.testimonio-ventana::backdrop { background: rgb(11 16 32 / 0.82); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.testimonio--ampliado {
+  width: min(760px, 100%); max-height: calc(100dvh - 8rem); overflow: auto; cursor: zoom-out;
+  background: var(--arena); color: var(--tinta-oscura); border: 0; border-radius: 18px;
+  -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 40px 80px -30px rgb(0 0 0 / 0.8);
+  animation: testimonio-crece 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.testimonio--ampliado:hover { transform: none; }
+.testimonio--ampliado blockquote { font-size: clamp(1.15rem, 2.4vw, 1.45rem); }
+@keyframes testimonio-crece { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: none; } }
+.testimonio-ventana__cerrar {
+  position: absolute; top: var(--e-3); right: var(--e-4); display: grid; place-items: center; width: 48px; height: 48px;
+  border-radius: 50%; border: 1px solid var(--azul-borde); background: var(--azul-tinta); color: var(--blanco-hueso); font-size: 1.8rem; cursor: pointer;
+}
+.testimonio-ventana__ayuda { position: absolute; bottom: var(--e-4); left: 0; right: 0; text-align: center; color: var(--plata); font-size: 0.9rem; }
+@media (max-width: 900px) { .testimonios-bloque { grid-template-columns: 1fr; gap: var(--e-5); } }
 .inicial { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: var(--degradado-gloria); color: var(--azul-noche); font-weight: 800; font-family: var(--fuente-titulos); }
 
 /* ---------- ¿Eres nuevo? ---------- */

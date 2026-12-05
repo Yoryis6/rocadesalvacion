@@ -59,6 +59,7 @@ src/js/main.js                Punto de entrada (importa fuentes, CSS y módulos)
 src/js/datos.js               Pinta las listas data-lista="horarios|eventos|predicas|testimonios|cumpleanos|fotos"
 src/js/contador.js            Próximo servicio y aviso «En vivo» (lee servicios.json)
 src/js/desplazamiento.js      Lenis + animaciones GSAP (data-aparecer, data-aparecer-grupo, data-numero)
+src/js/testimonios.js         Carrusel de testimonios (rota cada 6 s, puntos, flechas, deslizar) y reacciones sin cuenta
 src/js/galeria.js             Visor de fotos de la galería de cada ministerio (X, Esc, flechas, deslizar)
 src/js/carrusel.js            Carrusel de eventos (centrado si cabe, flechas si no)
 src/js/ajuste-secciones.js    Ajuste automático a secciones al desplazar (solo inicio, solo computador)
@@ -132,6 +133,7 @@ supabase/LEEME.md             Cómo aplicar las migraciones y crear administrado
 - [ ] Próximos eventos: ver decisiones del 3/12/2026 en 3.2.
 - [ ] Prédicas: destacada a la izquierda y lista a la derecha; en celular, una debajo de otra.
 - [ ] Testimonios, cumpleaños y tarjetas de ministerios se llenan (no quedan vacíos). La galería de cada ministerio muestra sus fotos o el aviso «Pronto compartiremos…»; el visor abre, pasa de foto y cierra con la X y con `Esc`.
+- [ ] Testimonios (Inicio y Comunidad): una tarjeta visible, rota sola cada 6 s, puntos y flechas funcionan; tocarla la abre en grande y al cerrarla sigue rotando; las reacciones suman y se quitan; sin desplazamiento lateral en celular.
 - [ ] Formularios (oración, contacto, testimonio): no se envían sin la casilla de autorización; muestran el mensaje de estado. Un testimonio enviado no aparece en el sitio hasta aprobarlo en el panel.
 - [ ] Animaciones de entrada funcionan y nada queda invisible si se desactivan las animaciones del sistema.
 - [ ] Computador: al bajar con la rueda y detenerse cerca del comienzo de una sección, se encuadra sola bajo el menú, sin restos de la sección anterior.
@@ -186,6 +188,13 @@ supabase/LEEME.md             Cómo aplicar las migraciones y crear administrado
 - 4/12/2026, **todo el contenido se actualiza desde el panel** (pedido del usuario: lo hará la persona que asignen los pastores o ellos mismos): además de eventos, prédicas, horarios, testimonios, cumpleaños y fotos, la opción «Textos y fotos de las páginas» cambia los 172 textos, enlaces y fotos fijas de las 16 páginas (tabla `textos`, migración 003). Si una clave no está guardada se ve el texto original del HTML.
 - 5/12/2026, **«Comparte tu testimonio»** (Comunidad, `#comparte`): cualquier persona lo envía sin cuenta; llega al panel marcado «PENDIENTE DE APROBAR» y solo se ve en el sitio cuando el administrador o el editor lo aprueban. Casilla de autorización obligatoria (Ley 1581). Migración 004.
 - 5/12/2026, **galería por ministerio**: cada página de ministerio muestra las fotos que se suben en el panel («Fotos de ministerios», eligiendo el ministerio), de la más nueva a la más vieja. Al tocar una foto se abre un visor grande. Sin fotos, dice «Pronto compartiremos aquí las fotos de este ministerio».
+- 5/12/2026, **testimonios en carrusel con vigencia y reacciones** (referencia casaroca.org, en Inicio y Comunidad):
+  - Texto de la sección a la izquierda y **una tarjeta a la vez** a la derecha, que **rota sola cada 6 s girando en 3D** (la que sale gira hacia la izquierda y la nueva llega desde la derecha), con puntos, flechas y deslizar en celular. Se detiene con el cursor encima y no rota con «reducir movimiento».
+  - Tarjetas **claras como las de casaroca.org** (fondo arena, sombra suave, etiquetas arriba, «Publicado hace N días», reacciones abajo). **Sin tarjeta ladeada detrás**: el usuario pidió quitarla (5/12/2026).
+  - **Tocar una tarjeta la abre en grande** para leerla completa (las largas muestran «Toca para leer completo»); al tocarla otra vez, fuera, con la X o con `Esc` vuelve y el carrusel sigue rotando.
+  - Cada testimonio se ve **8 días desde que se aprueba** (`aprobado_en`). Al vencer deja de aparecer; si quedan **menos de 3 vigentes**, se muestran los **3 más recientes** hasta que lleguen nuevos.
+  - **Reacciones sin cuenta:** «Gloria a Dios», «Aleluya» y «Cristo Vive», con su número. Cada navegador recuerda las suyas y puede quitarlas. Migración 005 (función `reaccionar_testimonio`).
+  - Si no hay respuesta del usuario sobre fila de espera, se asumió que el testimonio aprobado sale de inmediato (5/12/2026).
 - 4/12/2026, **estadísticas de visitas**: se dejan para la publicación. Irán en el panel como sección «Visitas» **solo de consulta**, con Vercel Web Analytics leído por una función protegida en Vercel (la clave de Vercel nunca va en la página).
 - 4/12/2026: en `console.error`, `console.log` y similares, el primer argumento siempre es un texto fijo; los datos van como argumentos aparte (regla de seguridad del análisis de código).
 
@@ -226,7 +235,7 @@ supabase/LEEME.md             Cómo aplicar las migraciones y crear administrado
 3. Fotos autorizadas: alabanza, ministerios, pastores, fachada. Video de portada de 10 a 15 s sin sonido (opcional).
 4. Reemplazar los **datos de ejemplo** de `public/data/` (eventos, prédicas, testimonios, cumpleaños).
 5. Calendario mensual en Agenda. Galería por ministerio: hecha (5/12/2026).
-6. Panel administrativo: funcionando (4/12/2026) con migraciones 001 a 004. Falta: poner la clave pública en Vercel al publicar y agregar ministerios nuevos desde el panel (hoy los cinco ministerios tienen página fija). «Comparte tu testimonio»: hecho (5/12/2026).
+6. Panel administrativo: funcionando (4/12/2026) con migraciones 001 a 005. Falta: poner la clave pública en Vercel al publicar y agregar ministerios nuevos desde el panel (hoy los cinco ministerios tienen página fija). «Comparte tu testimonio»: hecho (5/12/2026).
 7. Medios de ofrendas (decisión de los pastores).
 8. Repositorio en GitHub: hecho (3/12/2026). Publicar **solo cuando el usuario apruebe el sitio**: dominio, publicación en Vercel, `sitemap.xml`, perfil de empresa en Google.
 9. Revisión del borrador de la política de datos (NIT, correo).

@@ -10,7 +10,7 @@ const pintores = {
   horarios: { archivo: 'servicios', clave: 'servicios', pintar: tarjetaHorario },
   eventos: { archivo: 'eventos', clave: 'eventos', pintar: tarjetaEvento, filtrar: soloProximos },
   predicas: { archivo: 'predicas', clave: 'predicas', pintar: itemPredica },
-  testimonios: { archivo: 'testimonios', clave: 'testimonios', pintar: tarjetaTestimonio },
+  testimonios: { archivo: 'testimonios', clave: 'testimonios', pintar: tarjetaTestimonio, filtrar: vigentes },
   cumpleanos: { archivo: 'cumpleanos', clave: 'cumpleanos', pintar: tarjetaCumpleanos, filtrar: delMes },
   fotos: { archivo: 'fotos', clave: 'fotos', pintar: fotoGaleria, filtrar: delMinisterio },
 };
@@ -63,6 +63,15 @@ function fechaLocal(iso) { const [a, m, d] = iso.split('-').map(Number); return 
 function soloProximos(lista) {
   const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
   return lista.filter((e) => fechaLocal(e.fecha) >= hoy).sort((a, b) => a.fecha.localeCompare(b.fecha));
+}
+// Testimonios (decisión del usuario, 5/12/2026): cada uno se muestra 8 días desde que se aprueba.
+// Si quedan menos de 3 vigentes, se muestran los 3 más recientes hasta que lleguen nuevos.
+const DIAS_VIGENCIA = 8;
+const MINIMO_TESTIMONIOS = 3;
+function vigentes(lista) {
+  const limite = Date.now() - DIAS_VIGENCIA * 24 * 60 * 60 * 1000;
+  const activos = lista.filter((t) => !t.aprobado_en || new Date(t.aprobado_en).getTime() >= limite);
+  return activos.length >= MINIMO_TESTIMONIOS ? activos : lista.slice(0, MINIMO_TESTIMONIOS);
 }
 // Galería: solo las fotos del ministerio de la página (data-ministerio="jovenes")
 function delMinisterio(lista, contenedor) {
@@ -117,12 +126,24 @@ function pintarPredicas(contenedor, lista) {
 
 function tarjetaTestimonio(x) {
   const t = el('article', 'tarjeta testimonio');
+  // Etiquetas de arriba (como las de casaroca.org): tipo y ministerio
+  const etiquetas = el('div', 'testimonio__etiquetas');
+  etiquetas.append(el('span', '', 'Testimonio'));
+  if (x.ministerio) etiquetas.append(el('span', '', x.ministerio));
   const autor = el('div', 'testimonio__autor');
   const datos = el('div');
-  datos.append(el('strong', '', x.nombre), el('p', 'meta', x.ministerio));
+  datos.append(el('strong', '', x.nombre), el('p', 'meta', hace(x.aprobado_en)));
   autor.append(el('span', 'inicial', x.nombre.charAt(0)), datos);
-  t.append(el('blockquote', '', x.cita), autor);
+  t.append(etiquetas, el('blockquote', '', x.cita), autor);
+  if (x.id) t.append(barraReacciones(x));
   return t;
+}
+// «Publicado hoy», «Publicado hace 3 días»
+function hace(fecha) {
+  if (!fecha) return '';
+  const dias = Math.floor((Date.now() - new Date(fecha).getTime()) / 86400000);
+  if (dias <= 0) return 'Publicado hoy';
+  return dias === 1 ? 'Publicado ayer' : `Publicado hace ${dias} días`;
 }
 
 function tarjetaCumpleanos(c) {
@@ -143,4 +164,26 @@ function fotoGaleria(f) {
   img.src = f.imagen; img.alt = f.descripcion; img.loading = 'lazy'; img.decoding = 'async';
   boton.append(img);
   return boton;
+}
+
+// Reacciones de cada testimonio (el clic lo maneja testimonios.js)
+export const REACCIONES = [
+  ['gloria', '🙌', 'Gloria a Dios'],
+  ['aleluya', '🕊️', 'Aleluya'],
+  ['cristo_vive', '✝️', 'Cristo Vive'],
+];
+function barraReacciones(x) {
+  const barra = el('div', 'reacciones');
+  barra.setAttribute('role', 'group');
+  barra.setAttribute('aria-label', `Reacciones al testimonio de ${x.nombre}`);
+  for (const [clave, icono, texto] of REACCIONES) {
+    const b = el('button', 'reaccion');
+    b.type = 'button';
+    b.dataset.reaccion = clave;
+    b.dataset.testimonio = String(x.id);
+    b.setAttribute('aria-pressed', 'false');
+    b.append(el('span', 'reaccion__icono', icono), el('span', 'reaccion__texto', texto), el('span', 'reaccion__numero', String(x[clave] ?? 0)));
+    barra.append(b);
+  }
+  return barra;
 }
