@@ -62,7 +62,7 @@ src/js/desplazamiento.js      Lenis + animaciones GSAP (data-aparecer, data-apar
 src/js/testimonios.js         Carrusel de testimonios (rota cada 6 s, puntos, flechas, deslizar) y reacciones sin cuenta
 src/js/galeria.js             Visor de fotos de la galería de cada ministerio (X, Esc, flechas, deslizar)
 src/js/carrusel.js            Carrusel de «Próximos eventos» del inicio: 2 tarjetas a la vez (1 en celular) que rotan con giro 3D
-src/js/ajuste-secciones.js    Ajuste automático a secciones al desplazar (solo inicio, solo computador)
+src/js/ajuste-secciones.js    Ajuste automático a secciones al desplazar (todas las páginas, solo computador)
 src/js/menu.js                Menú fijo, menú móvil y página activa
 src/js/formularios.js         Formularios públicos (oración, contacto y testimonio): validan y guardan en Supabase
 src/js/supabase.js            Conexión con Supabase (lee .env: VITE_SUPABASE_URL y VITE_SUPABASE_CLAVE_PUBLICA)
@@ -138,8 +138,8 @@ supabase/LEEME.md             Cómo aplicar las migraciones y crear administrado
 - [ ] Testimonios (Inicio y Comunidad): una tarjeta visible, rota sola cada 6 s, puntos y flechas funcionan; tocarla la abre en grande y al cerrarla sigue rotando; las reacciones suman y se quitan; sin desplazamiento lateral en celular.
 - [ ] Formularios (oración, contacto, testimonio): no se envían sin la casilla de autorización; muestran el mensaje de estado. Un testimonio enviado no aparece en el sitio hasta aprobarlo en el panel y llegar su fecha de salida (fila de 2 días; «Publicar ahora» lo adelanta).
 - [ ] Animaciones de entrada funcionan y nada queda invisible si se desactivan las animaciones del sistema.
-- [ ] Computador: al bajar con la rueda y detenerse cerca del comienzo de una sección, se encuadra sola bajo el menú, sin restos de la sección anterior.
-- [ ] Computador: cada sección del inicio ocupa la pantalla; celular: las secciones miden según su contenido.
+- [ ] Computador, **en todas las páginas**: al bajar con la rueda y detenerse cerca del comienzo de una sección, se encuadra sola bajo el menú, sin restos de la sección anterior.
+- [ ] Computador: cada sección ocupa la pantalla (en páginas internas, desde la segunda; la cabecera y la primera sección comparten la primera pantalla); celular: las secciones miden según su contenido.
 - [ ] Entre secciones no hay cortes rectos ni líneas: los fondos se difuminan.
 - [ ] Sin `.env` (o con la base de datos caída) el sitio sigue mostrando eventos, prédicas, horarios, testimonios y cumpleaños.
 - [ ] Panel `/admin`: entrar, ver el selector, agregar, editar, ocultar y borrar; el rol `oracion` solo ve peticiones. El letrero de pendientes muestra los números correctos y baja al aprobar o marcar.
@@ -169,7 +169,8 @@ supabase/LEEME.md             Cómo aplicar las migraciones y crear administrado
   - Cada sección ocupa la pantalla bajo el menú, con su contenido centrado de arriba a abajo (`<main data-secciones-completas>` en `index.html`, reglas al final de `secciones.css`).
   - Las secciones de poco contenido (pasos, cumpleaños, ofrendas, cierre) se agrandan para no verse vacías.
   - **En celular y tableta no se aplica:** las secciones cortas quedarían casi vacías y obligarían a desplazar mucho más para ver lo mismo.
-- 3/12/2026, **ajuste automático a secciones** (`ajuste-secciones.js`): al detenerse, si el comienzo de una sección está a menos del 35 % de la pantalla en la dirección del movimiento, o a menos del 20 % en contra, la página se acomoda para encuadrarla bajo el menú. No actúa en celular, con «reducir movimiento», escribiendo en formularios, con el menú abierto ni al final de la página.
+  - **5/12/2026 (pedido del usuario): en todas las páginas del sitio**, no solo el inicio (`data-secciones-completas` en el `<main>` de las 16 páginas). En las páginas internas, la **cabecera y la primera sección forman juntas la primera pantalla** (como la portada y los horarios del inicio); desde la segunda sección cada una ocupa la pantalla. Los bloques «en construcción» y el aviso de galería vacía se agrandan en pantalla completa para no verse vacíos.
+- 3/12/2026 (todas las páginas desde el 5/12/2026), **ajuste automático a secciones** (`ajuste-secciones.js`): al detenerse, si el comienzo de una sección está a menos del 35 % de la pantalla en la dirección del movimiento, o a menos del 20 % en contra, la página se acomoda para encuadrarla bajo el menú. No actúa en celular, con «reducir movimiento», escribiendo en formularios, con el menú abierto ni al final de la página.
 - 3/12/2026, **grupos de tarjetas** (`data-aparecer-grupo`): aparecen todas juntas con un difuminado, sin escalonar ni desplazarse, para que nunca se vean desalineadas (en «Encuentra tu lugar» se veían descuadradas durante la animación).
 - 3/12/2026, **divisiones difuminadas entre secciones, en todas las páginas**: los fondos de `.seccion--tinta` y `.seccion--clara` (`base.css`), el pie y la cabecera de las páginas internas se desvanecen arriba y abajo hacia el fondo de la página, sin líneas ni cortes rectos. El alto del difuminado es la variable `--difuminado` (56 a 120 px). No volver a poner fondos de color sólido ni bordes entre secciones. Los brillos que se recortan con `overflow: hidden` (como el del versículo, `.versiculo::after`) también llevan difuminado arriba y abajo.
 - 3/12/2026: **crédito en el pie de todas las páginas**: «Sitio hecho por Infinity Systems®» con enlace a https://www.infinitysystems.tech (nueva pestaña), a la derecha junto al botón de volver arriba (`src/parciales/pie.html`, estilos `.pie__credito` en `componentes.css`).

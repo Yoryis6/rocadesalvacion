@@ -342,9 +342,10 @@ button.evento__imagen:focus-visible { outline: 3px solid var(--dorado); outline-
   .ministerio .tarjeta__imagen { aspect-ratio: 4 / 3; }
 }
 
-/* ---------- Secciones de pantalla completa (solo el inicio, solo computador) ----------
-   Pedido del usuario, 3/12/2026: cada sección ocupa toda la pantalla bajo el menú fijo,
-   con su contenido centrado de arriba a abajo, como en Infinity Systems.
+/* ---------- Secciones de pantalla completa (todas las páginas, solo computador) ----------
+   Pedido del usuario, 3/12/2026 (inicio) y 5/12/2026 (todas las páginas): cada sección ocupa toda la pantalla
+   bajo el menú fijo, con su contenido centrado de arriba a abajo, como en Infinity Systems.
+   La cabecera de las páginas internas mide según su contenido; las secciones siguientes ocupan la pantalla.
    En celular y tabletas no se aplica: las secciones cortas quedarían casi vacías. */
 @media (min-width: 1024px) and (min-height: 640px) {
   [data-secciones-completas] > .seccion,
@@ -371,6 +372,15 @@ button.evento__imagen:focus-visible { outline: 3px solid var(--dorado); outline-
   [data-secciones-completas] .cumpleanero { padding: var(--e-3) var(--e-5) var(--e-3) var(--e-3); }
   [data-secciones-completas] .cumpleanero .inicial { width: 64px; height: 64px; font-size: 1.4rem; }
   [data-secciones-completas] .cumpleanero strong { font-size: 1.2rem; }
+
+  /* Páginas internas: la cabecera y la primera sección forman juntas la primera pantalla
+     (como la portada y los horarios del inicio); desde la segunda sección, cada una ocupa la pantalla. */
+  [data-secciones-completas] > .cabecera-pagina + .seccion { min-height: 0; display: block; }
+  /* Bloques de poco contenido en pantalla completa: más grandes para no verse vacíos */
+  [data-secciones-completas] > .seccion .en-construccion { padding: var(--e-8) var(--e-7); }
+  [data-secciones-completas] > .seccion .en-construccion h2 { font-size: var(--t-gigante); }
+  [data-secciones-completas] > .seccion .en-construccion p { font-size: 1.25rem; max-width: 60ch; }
+  [data-secciones-completas] .galeria > .meta { font-size: 1.25rem; padding-block: var(--e-7); text-align: center; grid-column: 1 / -1; }
 }
 
 /* ---------- Galería de cada ministerio ---------- */

@@ -3,7 +3,8 @@
 // para encuadrarla justo debajo del menú fijo, y así no quedan restos de la sección anterior.
 // Actúa si el comienzo de una sección está a menos del 35 % de la pantalla en la dirección
 // del movimiento, o a menos del 20 % en contra (restos pequeños de la sección anterior). No actúa en celular, con «reducir movimiento», mientras se
-// escribe en un formulario ni con el menú abierto. Solo en páginas con data-secciones-completas.
+// escribe en un formulario ni con el menú abierto. En todas las páginas (data-secciones-completas en <main>):
+// el primer destino es la portada del inicio o la cabecera de cada página interna (decisión del usuario, 5/12/2026).
 
 const ESPERA_MS = 180;      // tiempo sin desplazarse para considerar que el usuario se detuvo
 const DISTANCIA = 0.35;     // en la dirección del movimiento: hasta 35 % de la pantalla
@@ -14,7 +15,7 @@ export function iniciarAjusteSecciones(lenis) {
   const contenedor = document.querySelector('[data-secciones-completas]');
   if (!lenis || !contenedor) return;
 
-  const secciones = [document.querySelector('.portada'), ...contenedor.querySelectorAll(':scope > .seccion, :scope > .versiculo')]
+  const secciones = [document.querySelector('.portada, .cabecera-pagina'), ...contenedor.querySelectorAll(':scope > .seccion, :scope > .versiculo')]
     .filter(Boolean);
   let temporizador = null;
   let ajustando = false;
@@ -53,7 +54,14 @@ export function iniciarAjusteSecciones(lenis) {
     if (destino === null) return;
 
     ajustando = true;
-    lenis.scrollTo(destino, { duration: 0.7, onComplete: () => { ajustando = false; } });
+    lenis.scrollTo(destino, {
+      duration: 0.7,
+      onComplete: () => {
+        // Si quedó unos píxeles corto (la rueda seguía girando), se termina de encuadrar sin animación
+        if (Math.abs(window.scrollY - destino) > 1) lenis.scrollTo(destino, { immediate: true });
+        ajustando = false;
+      },
+    });
     setTimeout(() => { ajustando = false; }, 1200); // por seguridad, si se interrumpe
   }
 }
