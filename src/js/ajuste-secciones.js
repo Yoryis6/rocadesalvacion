@@ -5,6 +5,8 @@
 // del movimiento, o a menos del 20 % en contra (restos pequeños de la sección anterior). No actúa en celular, con «reducir movimiento», mientras se
 // escribe en un formulario ni con el menú abierto. En todas las páginas (data-secciones-completas en <main>):
 // el primer destino es la portada del inicio o la cabecera de cada página interna (decisión del usuario, 5/12/2026).
+// En las páginas internas la primera sección comparte la primera pantalla con la cabecera, así que no es destino:
+// si lo fuera, quedaría arriba sola y con media sección siguiente debajo (revisión de diseño, 6/12/2026).
 
 const ESPERA_MS = 180;      // tiempo sin desplazarse para considerar que el usuario se detuvo
 const DISTANCIA = 0.35;     // en la dirección del movimiento: hasta 35 % de la pantalla
@@ -16,7 +18,7 @@ export function iniciarAjusteSecciones(lenis) {
   if (!lenis || !contenedor) return;
 
   const secciones = [document.querySelector('.portada, .cabecera-pagina'), ...contenedor.querySelectorAll(':scope > .seccion, :scope > .versiculo')]
-    .filter(Boolean);
+    .filter((s) => s && !s.matches('.cabecera-pagina + .seccion'));
   let temporizador = null;
   let ajustando = false;
   let direccion = 1;
@@ -64,4 +66,15 @@ export function iniciarAjusteSecciones(lenis) {
     });
     setTimeout(() => { ajustando = false; }, 1200); // por seguridad, si se interrumpe
   }
+}
+
+// Páginas internas: mide la cabecera para que, en computador, la cabecera y la primera sección
+// llenen juntas la primera pantalla (la primera sección ocupa el resto y centra su contenido).
+// Va aparte del ajuste porque también se necesita con «reducir movimiento».
+export function medirCabecera() {
+  const cabecera = document.querySelector('[data-secciones-completas] > .cabecera-pagina');
+  if (!cabecera) return;
+  const fijar = () => document.documentElement.style.setProperty('--alto-cabecera-pagina', `${cabecera.offsetHeight}px`);
+  fijar();
+  new ResizeObserver(fijar).observe(cabecera);
 }

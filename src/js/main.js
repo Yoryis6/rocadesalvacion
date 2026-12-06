@@ -14,7 +14,7 @@ import { iniciarContador } from './contador.js';
 import { cargarContenido, recargar } from './datos.js';
 import { iniciarFormularios } from './formularios.js';
 import { iniciarCarruseles } from './carrusel.js';
-import { iniciarAjusteSecciones } from './ajuste-secciones.js';
+import { iniciarAjusteSecciones, medirCabecera } from './ajuste-secciones.js';
 import { cargarTextos } from './textos.js';
 import { escucharCambios } from './cambios.js';
 import { iniciarGaleria } from './galeria.js';
@@ -30,6 +30,7 @@ escucharCambios((tabla) => (tabla === 'textos' ? cargarTextos() : recargar(tabla
 iniciarGaleria();
 iniciarTestimonios();
 iniciarCarruseles();
+medirCabecera();
 
 // Primero se carga el contenido dinámico (listas y textos del panel) y después se preparan
 // las animaciones, así las tarjetas nuevas y el título de la portada salen con su texto final.
