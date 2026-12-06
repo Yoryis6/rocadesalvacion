@@ -99,8 +99,8 @@
           <span class="etiqueta" data-texto="inicio.eventos.etiqueta">Agenda</span>
           <h2 id="titulo-eventos" data-texto="inicio.eventos.titulo">Próximos eventos</h2>
         </div>
-        <!-- 2 tarjetas a la vez (1 en celular) que rotan solas con giro 3D, como los testimonios: src/js/carrusel.js -->
-        <div class="eventos-carrusel" data-carrusel-eventos data-aparecer>
+        <!-- 3 tarjetas a la vez (2 en tableta, 1 en celular) que rotan solas con giro 3D, como los testimonios: src/js/carrusel.js -->
+        <div class="eventos-carrusel" data-carrusel-eventos data-por-vista-maximo="3" data-aparecer>
           <div class="eventos-carrusel__pista" id="carrusel-eventos" data-lista="eventos" data-visor-grupo data-vacio="Pronto anunciaremos nuevos eventos." aria-live="polite"></div>
           <div class="eventos-carrusel__controles" data-eventos-controles hidden>
             <button class="eventos-carrusel__flecha" type="button" aria-controls="carrusel-eventos" data-evento-control="anterior" aria-label="Eventos anteriores">&larr;</button>
@@ -132,13 +132,13 @@
     </section>
 
     <!-- ============ 6. TESTIMONIOS ============ -->
-    <section class="seccion seccion--tinta" aria-labelledby="titulo-testimonios">
+    <section class="seccion seccion--tinta" id="testimonios" aria-labelledby="titulo-testimonios">
       <div class="contenedor testimonios-bloque">
         <div class="testimonios-bloque__texto" data-aparecer>
           <span class="etiqueta" data-texto="inicio.testimonios.etiqueta">Testimonios</span>
           <h2 id="titulo-testimonios" data-texto="inicio.testimonios.titulo">Dios sigue haciendo milagros</h2>
           <p data-texto="inicio.testimonios.texto">Historias reales de nuestra familia.</p>
-          <a class="boton boton--contorno" href="/comunidad.html#comparte" data-texto="inicio.testimonios.boton">Comparte tu testimonio</a>
+          <a class="boton boton--contorno" href="#comparte" data-texto="inicio.testimonios.boton">Comparte tu testimonio</a>
         </div>
         <div class="testimonios-carrusel" data-carrusel-testimonios data-aparecer>
           <div class="testimonios-carrusel__pista" data-lista="testimonios" data-vacio="Pronto compartiremos aquí nuevos testimonios." aria-live="polite"></div>
@@ -151,7 +151,38 @@
       </div>
     </section>
 
-    <!-- ============ 7. ¿ERES NUEVO? ============ -->
+    <!-- ============ 7. COMPARTE TU TESTIMONIO (antes en Comunidad; página fundida con el inicio el 6/12/2026) ============ -->
+    <section class="seccion" id="comparte" aria-labelledby="titulo-comparte">
+      <div class="contenedor">
+        <div class="comparte" data-aparecer>
+          <div>
+            <span class="etiqueta" data-texto="inicio.comparte.etiqueta">Tu historia</span>
+            <h2 id="titulo-comparte" data-texto="inicio.comparte.titulo">Comparte tu testimonio</h2>
+            <p data-texto="inicio.comparte.texto">Cuéntanos lo que Dios ha hecho en tu vida. Lo leemos con cariño y lo publicamos después de revisarlo, para que anime a otros.</p>
+            <p class="comparte__nota" data-texto="inicio.comparte.nota">No necesitas cuenta. Solo se publica tu nombre como lo escribas y tu testimonio.</p>
+          </div>
+          <form class="formulario" data-formulario="testimonio" novalidate>
+            <div class="campo"><label for="testimonio-nombre">Tu nombre (como quieres que aparezca)</label><input id="testimonio-nombre" name="nombre" type="text" autocomplete="name" minlength="2" maxlength="80" required></div>
+            <div class="campo"><label for="testimonio-ministerio">Ministerio (opcional)</label>
+              <select id="testimonio-ministerio" name="ministerio" data-lista="opciones-ministerios">
+                <option value="">Ninguno</option>
+                <option>Jóvenes</option>
+                <option>Damas</option>
+                <option>Caballeros</option>
+                <option>Niños y escuela dominical</option>
+                <option>Servicio social</option>
+              </select>
+            </div>
+            <div class="campo"><label for="testimonio-cita">Tu testimonio</label><textarea id="testimonio-cita" name="cita" minlength="10" maxlength="600" required></textarea><small class="campo__ayuda">Máximo 600 caracteres.</small></div>
+            <div class="campo campo--casilla"><input id="testimonio-autorizacion" name="autorizacion" type="checkbox" required><label for="testimonio-autorizacion">Autorizo que mi nombre y mi testimonio se publiquen en el sitio después de ser revisados, y el tratamiento de mis datos según la <a href="/politica-de-datos.html">política de datos</a>.</label></div>
+            <button class="boton boton--oscuro" type="submit">Enviar mi testimonio</button>
+            <p class="formulario__estado" role="status"></p>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 8. ¿ERES NUEVO? ============ -->
     <section class="seccion seccion--clara" aria-labelledby="titulo-nuevo">
       <div class="contenedor">
         <div class="encabezado-seccion centrado" data-aparecer>
@@ -166,7 +197,7 @@
       </div>
     </section>
 
-    <!-- ============ 8. ORACIÓN ============ -->
+    <!-- ============ 9. ORACIÓN ============ -->
     <section class="seccion" aria-labelledby="titulo-oracion">
       <div class="contenedor">
         <div class="oracion-bloque" data-aparecer>
@@ -187,7 +218,7 @@
       </div>
     </section>
 
-    <!-- ============ 9. CUMPLEAÑOS ============ -->
+    <!-- ============ 10. CUMPLEAÑOS ============ -->
     <section class="seccion seccion--tinta" aria-labelledby="titulo-cumpleanos">
       <div class="contenedor">
         <div class="encabezado-seccion" data-aparecer>
@@ -233,7 +264,7 @@
       </div>
     </section>
 
-    <!-- ============ 10. VERSÍCULO, MISIÓN Y VISIÓN ============ -->
+    <!-- ============ 11. VERSÍCULO, MISIÓN Y VISIÓN ============ -->
     <section class="versiculo" aria-labelledby="titulo-identidad">
       <div class="versiculo__fondo" aria-hidden="true"></div>
       <div class="contenedor">
@@ -248,7 +279,7 @@
       </div>
     </section>
 
-    <!-- ============ 11. OFRENDAS ============ -->
+    <!-- ============ 12. OFRENDAS ============ -->
     <section class="seccion seccion--tinta seccion--ofrendas" aria-labelledby="titulo-ofrendas">
       <div class="contenedor centrado" data-aparecer>
         <span class="etiqueta" data-texto="inicio.ofrendas.etiqueta">Generosidad</span>
@@ -258,7 +289,7 @@
       </div>
     </section>
 
-    <!-- ============ 12. UBICACIÓN ============ -->
+    <!-- ============ 13. UBICACIÓN ============ -->
     <section class="seccion seccion--clara" aria-labelledby="titulo-ubicacion">
       <div class="contenedor ubicacion">
         <div data-aparecer>
@@ -278,7 +309,7 @@
       </div>
     </section>
 
-    <!-- ============ 13. CIERRE ============ -->
+    <!-- ============ 14. CIERRE ============ -->
     <section class="seccion cierre" aria-labelledby="titulo-cierre">
       <div class="contenedor" data-aparecer>
         <h2 id="titulo-cierre"><span data-texto="inicio.cierre.titulo">Te esperamos este</span> <span class="texto-degradado" data-texto="inicio.cierre.titulo-resaltado">domingo</span></h2>

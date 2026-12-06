@@ -1,5 +1,5 @@
 // Carrusel de eventos del inicio (decisión del usuario, 5/12/2026) y de Agenda (6/12/2026):
-// se ven 2 tarjetas a la vez (1 en celular) y rotan solas con giro 3D, como los testimonios: cada 6 segundos
+// se ven 2 tarjetas a la vez (1 en celular; en el inicio, 3 desde el 6/12/2026 con data-por-vista-maximo="3", 2 en tableta) y rotan solas con giro 3D, como los testimonios: cada 6 segundos
 // en el inicio y cada 8 en Agenda (data-intervalo="8000" en el marco), para verlas con más calma.
 // la de la izquierda sale girando hacia la izquierda, la de la derecha pasa a su lugar y entra una nueva
 // girando desde la derecha. Puntos y flechas abajo; deslizar en el celular. Se detiene con el cursor encima,
@@ -10,6 +10,7 @@ const INTERVALO = 6000; // si el marco no trae data-intervalo
 const GIRO = 700; // igual que la transición en secciones.css
 const sinMovimiento = window.matchMedia('(prefers-reduced-motion: reduce)');
 const celular = window.matchMedia('(max-width: 760px)');
+const estrecho = window.matchMedia('(max-width: 1100px)'); // en tableta, 3 tarjetas no caben: se ven 2
 
 function prepararCarrusel(marco) {
   const pista = marco.querySelector('.eventos-carrusel__pista');
@@ -37,6 +38,7 @@ function prepararCarrusel(marco) {
       const posicion = visibles.indexOf(i);
       t.classList.toggle('evento--pos-0', posicion === 0);
       t.classList.toggle('evento--pos-1', posicion === 1);
+      t.classList.toggle('evento--pos-2', posicion === 2);
       const sale = posicion === -1 && anteriores.has(i);
       t.classList.toggle('evento--sale', sale);
       if (sale) setTimeout(() => t.classList.remove('evento--sale'), GIRO);
@@ -65,7 +67,8 @@ function prepararCarrusel(marco) {
 
   function armar() {
     tarjetas = [...pista.querySelectorAll('.evento')];
-    porVista = Math.max(1, Math.min(celular.matches ? 1 : maximo, tarjetas.length));
+    const caben = celular.matches ? 1 : (estrecho.matches ? Math.min(2, maximo) : maximo);
+    porVista = Math.max(1, Math.min(caben, tarjetas.length));
     marco.dataset.porVista = String(porVista);
     controles.hidden = !rota();
     puntos.replaceChildren(...(rota() ? tarjetas : []).map((_, i) => {
@@ -103,6 +106,7 @@ function prepararCarrusel(marco) {
   // Las tarjetas llegan después (desde la base de datos) y cambian 1 ↔ 2 por vista al girar el celular
   new MutationObserver(armar).observe(pista, { childList: true });
   celular.addEventListener('change', armar);
+  estrecho.addEventListener('change', armar);
   armar();
 }
 

@@ -72,10 +72,14 @@
 /* Posiciones: 0 = izquierda, 1 = derecha; las demás esperan ocultas (a la derecha si avanza, a la izquierda si retrocede) */
 .eventos-carrusel .evento.evento--pos-0 { transform: none; }
 .eventos-carrusel .evento.evento--pos-1 { transform: translateX(calc(100% + var(--separacion))); }
-.eventos-carrusel .evento:not(.evento--pos-0):not(.evento--pos-1) { opacity: 0; visibility: hidden; transform: var(--giro); }
+.eventos-carrusel .evento.evento--pos-2 { transform: translateX(calc(200% + 2 * var(--separacion))); }
+.eventos-carrusel .evento:not(.evento--pos-0):not(.evento--pos-1):not(.evento--pos-2) { opacity: 0; visibility: hidden; transform: var(--giro); }
 .eventos-carrusel .evento.evento--sale { transform: var(--sale); }
-.eventos-carrusel__pista[data-direccion="atras"] .evento:not(.evento--pos-0):not(.evento--pos-1) { transform: var(--sale); }
+.eventos-carrusel__pista[data-direccion="atras"] .evento:not(.evento--pos-0):not(.evento--pos-1):not(.evento--pos-2) { transform: var(--sale); }
 .eventos-carrusel__pista[data-direccion="atras"] .evento.evento--sale { transform: var(--giro); }
+/* Inicio (6/12/2026, pedido del usuario): 3 tarjetas a la vista; la nueva entra desde la cuarta posición */
+.eventos-carrusel[data-por-vista="3"] { --giro: translateX(calc(300% + 3 * var(--separacion))) rotateY(-35deg) scale(0.85); }
+.eventos-carrusel[data-por-vista="3"] .eventos-carrusel__pista { width: calc(3 * var(--ancho-evento) + 2 * var(--separacion)); }
 .eventos-carrusel[data-por-vista="1"] { --giro: translateX(60%) rotateY(-35deg) scale(0.85); --sale: translateX(-60%) rotateY(35deg) scale(0.85); }
 .eventos-carrusel__controles { display: flex; align-items: center; justify-content: center; gap: var(--e-4); margin-top: var(--e-4); }
 .eventos-carrusel__controles[hidden] { display: none; }
@@ -101,6 +105,7 @@
     width: calc(2 * var(--ancho-evento) + var(--separacion) + 2 * 44px + 2 * var(--e-4)); justify-content: space-between;
   }
   .eventos-carrusel__flecha { pointer-events: auto; background: rgb(11 16 32 / 0.85); }
+  .eventos-carrusel[data-por-vista="3"] .eventos-carrusel__controles { width: calc(3 * var(--ancho-evento) + 2 * var(--separacion) + 2 * 44px + 2 * var(--e-4)); }
   .eventos-carrusel__puntos { display: none; }
   /* Sin controles debajo, las tarjetas pueden ser un poco más grandes */
   [data-secciones-completas] .eventos-carrusel { --ancho-evento: clamp(240px, calc((100dvh - 470px) * 0.8), 320px); }
@@ -119,7 +124,8 @@ button.evento__imagen { cursor: zoom-in; }
 .evento:hover .evento__imagen .evento__fondo { transform: scale(1.15); }
 button.evento__imagen:focus-visible { outline: 3px solid var(--dorado); outline-offset: -3px; }
 .evento__cabecera { display: flex; gap: var(--e-3); align-items: flex-start; }
-.evento__titulo h3 { margin-bottom: var(--e-1); }
+.evento__titulo { min-width: 0; } /* en tarjetas angostas el texto se parte en vez de salirse (6/12/2026) */
+.evento__titulo h3 { margin-bottom: var(--e-1); overflow-wrap: break-word; hyphens: auto; }
 .evento__titulo .meta { margin: 0; }
 /* Computador con secciones de pantalla completa: las tarjetas se achican en pantallas bajas (1366 × 768)
    para que la tarjeta entera quepa bajo el menú. Mismo ancho para todas (máx. 320 px). */
@@ -298,7 +304,7 @@ button.evento__imagen:focus-visible { outline: 3px solid var(--dorado); outline-
 .oracion-bloque .formulario { background: var(--arena); color: var(--tinta-oscura); padding: var(--e-5); border-radius: var(--radio-tarjeta); }
 @media (max-width: 900px) { .oracion-bloque { grid-template-columns: 1fr; } }
 
-/* ---------- Comparte tu testimonio (Comunidad) ---------- */
+/* ---------- Comparte tu testimonio (Inicio; antes en Comunidad) ---------- */
 .comparte {
   display: grid; grid-template-columns: 1fr 1fr; gap: var(--e-6); align-items: center;
   padding: clamp(var(--e-5), 5vw, var(--e-7)); border-radius: 28px;
@@ -309,6 +315,17 @@ button.evento__imagen:focus-visible { outline: 3px solid var(--dorado); outline-
 .comparte .comparte__nota { color: var(--gris-niebla); font-size: 0.95rem; }
 .comparte .formulario { background: var(--arena); color: var(--tinta-oscura); padding: var(--e-5); border-radius: var(--radio-tarjeta); }
 .comparte .campo__ayuda { display: block; margin-top: var(--e-1); color: #5b6275; font-size: 0.85rem; }
+/* En el inicio, en pantalla completa (6/12/2026): más compacto para que el formulario entero quepa bajo el menú */
+@media (min-width: 1024px) and (min-height: 640px) {
+  [data-secciones-completas] .comparte { padding: var(--e-5); }
+  [data-secciones-completas] .comparte .formulario { padding: var(--e-4); }
+  [data-secciones-completas] .comparte textarea { min-height: 100px; }
+}
+@media (min-width: 1024px) and (min-height: 640px) and (max-height: 860px) {
+  [data-secciones-completas] .comparte .formulario { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--e-4); }
+  [data-secciones-completas] .comparte .formulario > :nth-child(n + 3) { grid-column: 1 / -1; }
+  [data-secciones-completas] .comparte textarea { min-height: 84px; }
+}
 @media (max-width: 900px) { .comparte { grid-template-columns: 1fr; } }
 
 /* ---------- Cumpleaños ---------- */
@@ -521,10 +538,6 @@ a.calendario__actividad-titulo { text-decoration: underline; text-underline-offs
   [data-secciones-completas] > .cabecera-pagina + .seccion { min-height: calc(100svh - var(--alto-cabecera-pagina, 100svh)); }
   /* Excepción: una primera sección muy alta (el carrusel de Ministerios) ocupa su propia pantalla */
   [data-secciones-completas] > .cabecera-pagina + .seccion--pantalla { min-height: calc(100svh - var(--alto-encabezado)); }
-  /* Cabecera compacta (Comunidad): menos alto para que la primera sección entre completa con sus controles */
-  [data-secciones-completas] > .cabecera-pagina.cabecera-pagina--compacta { padding-block: calc(var(--e-5) + var(--alto-encabezado)) var(--e-3); }
-  [data-secciones-completas] > .cabecera-pagina--compacta .migas { margin-bottom: var(--e-3); }
-  [data-secciones-completas] > .cabecera-pagina--compacta h1 { font-size: clamp(2.25rem, 1.6rem + 2vw, 3rem); }
   /* Secciones oscuras con mucho contenido (prédicas, eventos, oración): menos relleno arriba y abajo
      para que quepan completas y centradas bajo el menú. Las claras conservan el suyo por el difuminado. */
   [data-secciones-completas] > .seccion:not(.seccion--clara) { padding-block: clamp(var(--e-6), 6svh, var(--e-8)); }
@@ -545,8 +558,6 @@ a.calendario__actividad-titulo { text-decoration: underline; text-underline-offs
   [data-secciones-completas] > .seccion:not(.seccion--clara) { padding-block: var(--e-5); }
   [data-secciones-completas] > .versiculo { padding-block: var(--e-7); }
   [data-secciones-completas] .predica-destacada .tarjeta__imagen { aspect-ratio: 21 / 9; }
-  [data-secciones-completas] > .cabecera-pagina.cabecera-pagina--compacta { padding-block: calc(var(--e-3) + var(--alto-encabezado)) var(--e-2); }
-  [data-secciones-completas] > .cabecera-pagina--compacta .migas { margin-bottom: var(--e-2); }
 }
 
 /* ---------- Galería de cada ministerio ---------- */

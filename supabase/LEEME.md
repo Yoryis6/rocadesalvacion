@@ -12,7 +12,7 @@ Proyecto de la iglesia: `https://xefwfgbrnambwvjowtcu.supabase.co` (cuenta de Su
 6. `migraciones/006_testimonios_fila_de_publicacion.sql`: fila de espera; cada testimonio aprobado sale solo, uno cada 2 días (para cambiar el intervalo, edita `interval '2 days'` y vuelve a ejecutarla).
 7. `migraciones/007_permisos_textos_y_limpieza.sql`: el visitante solo puede leer `textos` y nadie que entre por la API puede vaciar tablas, crear disparadores ni referencias. Se puede ejecutar más de una vez.
 8. `migraciones/008_ministerios.sql`: tabla `ministerios` para crear y cambiar ministerios desde el panel; carga los 5 de siempre y deja que las fotos usen cualquier ministerio. Se puede ejecutar más de una vez.
-9. `migraciones/009_cumpleanos_foto.sql`: columna `foto` en los cumpleaños, para las tarjetas con foto de Comunidad. Se puede ejecutar más de una vez.
+9. `migraciones/009_cumpleanos_foto.sql`: columna `foto` en los cumpleaños, para las tarjetas de cumpleaños con foto del inicio. Se puede ejecutar más de una vez.
 
 Se aplican en el proyecto: menú «SQL Editor» → pegar el contenido → «Run».
 

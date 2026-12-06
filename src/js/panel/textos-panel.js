@@ -13,7 +13,7 @@ import { avisarCambio } from '../cambios.js';
 const PAGINAS = [
   '/index.html', '/nosotros.html', '/predicas.html', '/agenda.html',
   '/ministerios.html', '/ministerio.html',
-  '/comunidad.html', '/oracion.html', '/ofrendas.html', '/contacto.html',
+  '/oracion.html', '/ofrendas.html', '/contacto.html',
   '/politica-de-datos.html', '/404.html',
 ];
 
@@ -26,7 +26,6 @@ const GRUPOS = {
   agenda: 'Agenda',
   ministerios: 'Ministerios',
   ministerio: 'Página de cada ministerio',
-  comunidad: 'Comunidad',
   oracion: 'Oración',
   ofrendas: 'Ofrendas',
   contacto: 'Contacto',
@@ -46,7 +45,7 @@ const SECCIONES = {
   'predicas.vivo': 'Transmisión en vivo', 'predicas.archivo': 'Prédicas anteriores',
   'agenda.horarios': 'Horarios', 'agenda.eventos': 'Eventos', 'agenda.calendario': 'Calendario mensual',
   'ministerio.galeria': 'Galería',
-  'comunidad.testimonios': 'Testimonios', 'comunidad.cumpleanos': 'Cumpleaños', 'comunidad.comparte': 'Comparte tu testimonio',
+  'inicio.comparte': 'Comparte tu testimonio',
   'contacto.llegar': '¿Cómo llegar?', 'ofrendas.proximamente': 'Próximamente', 'politica.texto': 'Texto de la política',
 };
 
