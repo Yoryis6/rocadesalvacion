@@ -20,7 +20,8 @@
   <!-- incluir:encabezado -->
 
   <main id="contenido" data-secciones-completas>
-    <section class="cabecera-pagina">
+    <!-- Cabecera compacta (6/12/2026): el título y el círculo de tarjetas se ven completos juntos al entrar -->
+    <section class="cabecera-pagina cabecera-pagina--compacta">
       <div class="contenedor">
         <ol class="migas" aria-label="Ruta">
           <li><a href="/index.html">Inicio</a></li>
@@ -32,8 +33,7 @@
       </div>
     </section>
 
-    <!-- Sección de pantalla propia: el círculo no cabe junto a la cabecera (seccion--pantalla) -->
-    <section class="seccion seccion--pantalla" aria-label="Lista de ministerios">
+    <section class="seccion seccion--circulo" aria-label="Lista de ministerios">
       <div class="contenedor">
         <!-- Carrusel en círculo (6/12/2026, pedido del usuario): las tarjetas giran alrededor de un anillo en 3D.
              Los ministerios salen del panel: src/js/circulo.js -->

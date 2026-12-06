@@ -561,6 +561,14 @@ a.calendario__actividad-titulo { text-decoration: underline; text-underline-offs
   [data-secciones-completas] > .cabecera-pagina + .seccion { min-height: calc(100svh - var(--alto-cabecera-pagina, 100svh)); }
   /* Excepción: una primera sección muy alta (el carrusel de Ministerios) ocupa su propia pantalla */
   [data-secciones-completas] > .cabecera-pagina + .seccion--pantalla { min-height: calc(100svh - var(--alto-encabezado)); }
+  /* Ministerios (6/12/2026, pedido del usuario): título y círculo de tarjetas completos en la primera pantalla.
+     La cabecera es compacta y las tarjetas se ajustan al alto que queda debajo de ella. */
+  [data-secciones-completas] > .cabecera-pagina.cabecera-pagina--compacta { padding-block: calc(var(--e-5) + var(--alto-encabezado)) var(--e-3); }
+  [data-secciones-completas] > .cabecera-pagina--compacta .migas { margin-bottom: var(--e-3); }
+  [data-secciones-completas] > .cabecera-pagina--compacta h1 { font-size: clamp(2.25rem, 1.6rem + 2vw, 3rem); }
+  [data-secciones-completas] > .seccion--circulo { padding-block: var(--e-4); }
+  [data-secciones-completas] > .seccion--circulo .circulo { --ancho: clamp(140px, calc((100svh - var(--alto-cabecera-pagina, 420px) - 300px) / 1.25), 250px); }
+  [data-secciones-completas] > .seccion--circulo .circulo__controles { margin-top: var(--e-3); }
   /* Secciones oscuras con mucho contenido (prédicas, eventos, oración): menos relleno arriba y abajo
      para que quepan completas y centradas bajo el menú. Las claras conservan el suyo por el difuminado. */
   [data-secciones-completas] > .seccion:not(.seccion--clara) { padding-block: clamp(var(--e-6), 6svh, var(--e-8)); }
@@ -581,6 +589,15 @@ a.calendario__actividad-titulo { text-decoration: underline; text-underline-offs
   [data-secciones-completas] > .seccion:not(.seccion--clara) { padding-block: var(--e-5); }
   [data-secciones-completas] > .versiculo { padding-block: var(--e-7); }
   [data-secciones-completas] .predica-destacada .tarjeta__imagen { aspect-ratio: 21 / 9; }
+  /* Ministerios en pantalla baja: cabecera aún más compacta y frase de 2 líneas para que el círculo quepa */
+  [data-secciones-completas] > .cabecera-pagina.cabecera-pagina--compacta { padding-block: calc(var(--e-2) + var(--alto-encabezado)) var(--e-2); }
+  [data-secciones-completas] > .cabecera-pagina--compacta .migas { margin-bottom: var(--e-2); }
+  [data-secciones-completas] > .cabecera-pagina--compacta h1 { font-size: 2.1rem; }
+  [data-secciones-completas] > .cabecera-pagina--compacta p { margin-top: var(--e-2); }
+  [data-secciones-completas] > .seccion--circulo { padding-block: var(--e-2); }
+  [data-secciones-completas] > .seccion--circulo .evento__descripcion { -webkit-line-clamp: 2; line-clamp: 2; }
+  [data-secciones-completas] > .seccion--circulo .circulo { --ancho: clamp(140px, calc((100svh - var(--alto-cabecera-pagina, 360px) - 250px) / 1.25), 230px); }
+  [data-secciones-completas] > .seccion--circulo .circulo__anillo { height: calc(var(--ancho) * 1.25 + 140px); }
 }
 
 /* ---------- Galería de cada ministerio ---------- */

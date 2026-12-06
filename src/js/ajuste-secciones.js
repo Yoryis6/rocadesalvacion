@@ -75,7 +75,9 @@ export function iniciarAjusteSecciones(lenis) {
 export function medirCabecera() {
   const cabecera = document.querySelector('[data-secciones-completas] > .cabecera-pagina');
   if (!cabecera) return;
-  const fijar = () => document.documentElement.style.setProperty('--alto-cabecera-pagina', `${cabecera.offsetHeight}px`);
+  // Hasta dónde llega la cabecera desde el borde de arriba (incluye la barra de «Próximo servicio»):
+  // así la cabecera y la primera sección llenan exactamente la primera pantalla.
+  const fijar = () => document.documentElement.style.setProperty('--alto-cabecera-pagina', `${Math.round(cabecera.getBoundingClientRect().bottom + window.scrollY)}px`);
   fijar();
   new ResizeObserver(fijar).observe(cabecera);
 }
