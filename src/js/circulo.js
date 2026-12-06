@@ -71,6 +71,7 @@ function prepararCirculo(marco) {
       }
     });
     cilindro.replaceChildren(...nodos);
+    encima = null;
     cilindro.style.setProperty('--radio', `${radio.toFixed(1)}px`);
     colocar();
   }
@@ -169,6 +170,19 @@ function prepararCirculo(marco) {
     irA(indice);
     arrancar();
   }, true);
+
+  // Cursor encima: se ilumina la tarjeta entera (todas sus franjas), no solo la franja bajo el cursor
+  let encima = null;
+  const iluminar = (indice) => {
+    if (indice === encima) return;
+    encima = indice;
+    franjas.forEach((f) => f.nodo.classList.toggle('circulo__franja--encima', f.tarjeta === indice));
+  };
+  cilindro.addEventListener('pointerover', (e) => {
+    const franja = e.target.closest('.circulo__franja');
+    iluminar(franja ? Number(franja.dataset.indice) : null);
+  });
+  cilindro.addEventListener('pointerleave', () => iluminar(null));
 
   marco.querySelector('[data-circulo-control="anterior"]').addEventListener('click', () => { previa(); arrancar(); });
   marco.querySelector('[data-circulo-control="siguiente"]').addEventListener('click', () => { siguiente(); arrancar(); });

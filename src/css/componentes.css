@@ -18,7 +18,8 @@
 .boton--contorno:hover { background: var(--blanco-hueso); color: var(--azul-noche); }
 .boton--oscuro { background: var(--azul-noche); color: var(--blanco-hueso); }
 .boton--oscuro:hover { background: var(--azul-tinta); }
-.boton--vivo { background: var(--coral); color: #fff; }
+.boton--vivo { background: var(--coral); color: var(--azul-noche); } /* texto oscuro: el blanco sobre coral no se leía bien (contraste 3,1; con azul noche, 6,2) */
+.boton--vivo .punto-vivo { background: currentColor; }
 .boton--chico { min-height: 40px; padding: 0.625rem 1.125rem; font-size: 0.9rem; }
 
 /* Punto que late para "En vivo" */
@@ -31,8 +32,11 @@
 .barra-superior__interior { display: flex; align-items: center; justify-content: space-between; min-height: 40px; gap: var(--e-3); }
 .barra-superior__proximo { display: flex; align-items: center; gap: var(--e-2); max-width: none; }
 .barra-superior__proximo strong { color: var(--dorado); font-variant-numeric: tabular-nums; }
-.barra-superior.en-vivo { background: var(--coral); color: #fff; }
-.barra-superior.en-vivo strong { color: #fff; }
+.barra-superior.en-vivo { background: var(--coral); color: var(--azul-noche); } /* texto oscuro sobre coral para que se lea (revisión 6/12/2026) */
+.barra-superior.en-vivo strong { color: var(--azul-noche); }
+.barra-superior.en-vivo .punto-vivo { background: currentColor; }
+.barra-superior.en-vivo a { color: inherit; border-color: rgb(11 16 32 / 0.35); }
+.barra-superior.en-vivo .redes svg { fill: var(--azul-noche); }
 
 /* ---------- Encabezado y menú ---------- */
 .encabezado {
@@ -58,8 +62,8 @@
   font-weight: 500; font-size: 0.95rem; text-decoration: none; color: var(--gris-niebla);
   transition: color var(--transicion);
 }
-.menu > li > a:not(.boton):hover, .menu a[aria-current='page'] { color: var(--blanco-hueso); }
-.menu a[aria-current='page'] { box-shadow: inset 0 -2px 0 var(--dorado); }
+.menu > li > a:not(.boton):hover, .menu a[aria-current='page']:not(.boton) { color: var(--blanco-hueso); }
+.menu a[aria-current='page']:not(.boton) { box-shadow: inset 0 -2px 0 var(--dorado); }
 .menu__acciones { display: flex; gap: var(--e-2); margin-left: var(--e-3); }
 
 .menu__grupo { position: relative; }

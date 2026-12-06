@@ -182,7 +182,7 @@ function pintarDetalle() {
   const lista = el('ul', 'calendario__actividades');
   if (actividades.length) lista.append(...actividades.map(tarjetaActividad));
   else lista.append(el('li', 'calendario__vacio', 'No hay actividades este día.'));
-  detalle.replaceChildren(el('h4', 'calendario__detalle-titulo', titulo.charAt(0).toUpperCase() + titulo.slice(1)), lista);
+  detalle.replaceChildren(el('h3', 'calendario__detalle-titulo', titulo.charAt(0).toUpperCase() + titulo.slice(1)), lista);
 }
 
 // Celular: lista de los días del mes que tienen actividades (desde hoy si es el mes actual)
@@ -197,7 +197,7 @@ function pintarLista(conActividad, hoy) {
     const dia = el('div', 'calendario__lista-dia');
     if (iso(fecha) === hoy) dia.classList.add('calendario__lista-dia--hoy');
     const titulo = nombreDia(fecha);
-    dia.append(el('h4', 'calendario__detalle-titulo', titulo.charAt(0).toUpperCase() + titulo.slice(1) + (iso(fecha) === hoy ? ' · hoy' : '')));
+    dia.append(el('h3', 'calendario__detalle-titulo', titulo.charAt(0).toUpperCase() + titulo.slice(1) + (iso(fecha) === hoy ? ' · hoy' : '')));
     const lista = el('ul', 'calendario__actividades');
     lista.append(...actividadesDelDia(fecha).map(tarjetaActividad));
     dia.append(lista);

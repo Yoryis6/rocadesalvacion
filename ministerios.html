@@ -33,8 +33,10 @@
       </div>
     </section>
 
-    <section class="seccion seccion--circulo" aria-label="Lista de ministerios">
+    <section class="seccion seccion--circulo" aria-labelledby="titulo-lista-ministerios">
       <div class="contenedor">
+        <!-- Título solo para lectores de pantalla: ordena los títulos de la página (h1 → h2 → h3 de cada tarjeta) -->
+        <h2 class="visualmente-oculto" id="titulo-lista-ministerios" data-texto="ministerios.lista.titulo">Nuestros ministerios</h2>
         <!-- Cilindro de tarjetas curvas (6/12/2026, pedido del usuario): cada tarjeta se dibuja curva sobre un cilindro
              que gira. Los ministerios salen del panel a la lista oculta «circulo__fuente»; src/js/circulo.js arma el cilindro. -->
         <div class="circulo" data-circulo data-intervalo="4500" data-aparecer>

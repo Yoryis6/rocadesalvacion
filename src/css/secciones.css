@@ -29,6 +29,9 @@
 .portada__subtitulo { margin-top: var(--e-4); font-size: clamp(1.1rem, 1rem + 0.5vw, 1.35rem); color: #d9dce4; max-width: 46ch; }
 .portada__botones { display: flex; flex-wrap: wrap; gap: var(--e-3); margin-top: var(--e-5); }
 .portada__dato { margin-top: var(--e-4); font-size: var(--t-chico); color: var(--gris-niebla); letter-spacing: 0.02em; }
+/* En celular el «Próximo servicio: …» que escribe contador.js ocupa 2 líneas: se reservan desde el inicio
+   para que la página no salte al cargar (revisión de rendimiento, 6/12/2026) */
+@media (max-width: 760px) { .portada__dato { min-height: 2lh; } }
 .portada__bajar { position: absolute; bottom: var(--e-5); left: 50%; translate: -50% 0; width: 28px; height: 44px; border: 2px solid rgb(255 255 255 / 0.4); border-radius: 14px; }
 .portada__bajar::after { content: ''; position: absolute; left: 50%; top: 8px; width: 4px; height: 8px; margin-left: -2px; border-radius: 2px; background: var(--dorado); animation: bajar 1.8s ease-in-out infinite; }
 @keyframes bajar { 0% { opacity: 0; transform: translateY(0); } 40% { opacity: 1; } 100% { opacity: 0; transform: translateY(14px); } }
@@ -89,8 +92,12 @@
   transition: border-color var(--transicion), color var(--transicion);
 }
 .eventos-carrusel__flecha:hover { border-color: var(--dorado); color: var(--dorado); }
-.eventos-carrusel__puntos { display: flex; gap: var(--e-2); }
+/* Puntos más separados y con zona de toque de 24 px alrededor de cada uno (revisión de accesibilidad, 6/12/2026):
+   se ven igual de pequeños, pero se pueden tocar con el dedo sin acertarle al vecino */
+.eventos-carrusel__puntos { display: flex; gap: var(--e-3); }
+.eventos-carrusel__punto::before { content: ''; position: absolute; inset: -7px -8px; }
 .eventos-carrusel__punto {
+  position: relative;
   width: 10px; height: 10px; padding: 0; border: 0; border-radius: 999px; cursor: pointer;
   background: rgb(255 255 255 / 0.25); transition: width var(--transicion), background var(--transicion);
 }
@@ -205,6 +212,14 @@ button.evento__imagen:focus-visible { outline: 3px solid var(--dorado); outline-
 /* Cada franja muestra su pedazo de la misma tarjeta; fondo sólido para que no se transparenten entre sí */
 .circulo__copia { position: absolute; top: 0; left: 0; margin: 0; background: var(--azul-tinta); }
 .circulo__franja .circulo__copia { box-shadow: none; }
+/* Cursor encima (6/12/2026, pedido del usuario): se ilumina en dorado TODA la tarjeta, no solo la franja bajo el cursor.
+   circulo.js marca todas las franjas de esa tarjeta con circulo__franja--encima. */
+.circulo__franja .circulo__copia:hover { border-color: var(--azul-borde); }
+.circulo__franja .circulo__copia:hover .ministerio__flecha,
+.circulo__franja .circulo__copia:hover .evento__fondo { transform: none; }
+.circulo .circulo__franja--encima .circulo__copia { border-color: rgb(242 179 61 / 0.5); }
+.circulo .circulo__franja--encima .circulo__copia .ministerio__flecha { transform: translateX(6px); }
+.circulo .circulo__franja--encima .circulo__copia .evento__fondo { transform: scale(1.15); }
 /* Las de atrás se ven por dentro del cilindro: solo una silueta oscura y tenue */
 .circulo__franja--atras { background: var(--azul-tinta); border-block: 1px solid rgb(201 206 214 / 0.25); }
 .circulo__franja--atras .circulo__copia { visibility: hidden; }
@@ -279,8 +294,10 @@ button.evento__imagen:focus-visible { outline: 3px solid var(--dorado); outline-
   transition: border-color var(--transicion), color var(--transicion);
 }
 .testimonios-carrusel__flecha:hover { border-color: var(--dorado); color: var(--dorado); }
-.testimonios-carrusel__puntos { display: flex; gap: var(--e-2); }
+.testimonios-carrusel__puntos { display: flex; gap: var(--e-3); } /* zona de toque de 24 px, como los puntos de eventos */
+.testimonios-carrusel__punto::before { content: ''; position: absolute; inset: -7px -8px; }
 .testimonios-carrusel__punto {
+  position: relative;
   width: 10px; height: 10px; padding: 0; border: 0; border-radius: 999px; cursor: pointer;
   background: rgb(255 255 255 / 0.25); transition: width var(--transicion), background var(--transicion);
 }
