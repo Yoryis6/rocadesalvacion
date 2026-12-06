@@ -45,11 +45,30 @@
       </div>
     </section>
 
-    <section class="seccion seccion--clara">
-      <div class="contenedor">
-        <div class="en-construccion" data-aparecer>
-          <h2 data-texto="agenda.calendario.titulo">Calendario mensual</h2>
-          <p data-texto="agenda.calendario.texto">Aquí irá el calendario completo de servicios, prédicas y escuela dominical.</p>
+    <section class="seccion seccion--clara" aria-labelledby="titulo-calendario">
+      <div class="contenedor calendario" data-calendario data-aparecer>
+        <div class="calendario__lado">
+          <div class="encabezado-seccion">
+            <span class="etiqueta" data-texto="agenda.calendario.etiqueta">Mes a mes</span>
+            <h2 id="titulo-calendario" data-texto="agenda.calendario.titulo">Calendario mensual</h2>
+            <p data-texto="agenda.calendario.texto">Servicios, eventos y prédicas de cada mes, día por día.</p>
+          </div>
+          <ul class="calendario__leyenda" aria-label="Colores del calendario">
+            <li class="calendario__clave calendario__clave--servicio">Servicio</li>
+            <li class="calendario__clave calendario__clave--evento">Evento</li>
+            <li class="calendario__clave calendario__clave--predica">Prédica</li>
+          </ul>
+          <div class="calendario__detalle" data-calendario-detalle data-lenis-prevent aria-live="polite"></div>
+        </div>
+        <div class="calendario__mes-caja">
+          <div class="calendario__barra">
+            <button class="calendario__flecha" type="button" data-calendario-anterior aria-label="Mes anterior">&larr;</button>
+            <h3 class="calendario__mes" data-calendario-mes aria-live="polite">Calendario</h3>
+            <button class="calendario__flecha" type="button" data-calendario-siguiente aria-label="Mes siguiente">&rarr;</button>
+            <button class="calendario__hoy" type="button" data-calendario-hoy>Hoy</button>
+          </div>
+          <div class="calendario__rejilla" data-calendario-rejilla></div>
+          <div class="calendario__lista" data-calendario-lista></div>
         </div>
       </div>
     </section>

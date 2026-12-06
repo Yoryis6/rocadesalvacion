@@ -62,6 +62,7 @@ src/js/desplazamiento.js      Lenis + animaciones GSAP (data-aparecer, data-apar
 src/js/testimonios.js         Carrusel de testimonios (rota cada 6 s, puntos, flechas, deslizar) y reacciones sin cuenta
 src/js/galeria.js             Visor de fotos de la galería de cada ministerio (X, Esc, flechas, deslizar)
 src/js/carrusel.js            Carrusel de «Próximos eventos» del inicio: 2 tarjetas a la vez (1 en celular) que rotan con giro 3D
+src/js/calendario.js          Calendario mensual de Agenda: servicios de cada semana, eventos y prédicas por día
 src/js/ajuste-secciones.js    Ajuste automático a secciones al desplazar (todas las páginas, solo computador)
 src/js/menu.js                Menú fijo, menú móvil y página activa
 src/js/formularios.js         Formularios públicos (oración, contacto y testimonio): validan y guardan en Supabase
@@ -139,6 +140,7 @@ docs/pruebas-seguridad.md     Guía de pruebas de seguridad: base de datos, nave
 - [ ] Horarios del inicio: 4 columnas en computador, 2 en celular.
 - [ ] Próximos eventos: ver decisiones del 3/12/2026 y del 5/12/2026 en 3.2 (2 tarjetas verticales 4:5 que rotan con giro 3D, completas con sus controles en la pantalla de 1903 × 911 y de 1366 × 768; la imagen se abre en grande; sin desplazamiento lateral en celular).
 - [ ] Prédicas: destacada a la izquierda y lista a la derecha; en celular, una debajo de otra.
+- [ ] Calendario de Agenda: abre en el mes actual con hoy marcado; flechas y «Hoy» cambian de mes (3 atrás, 12 adelante); tocar un día muestra su detalle; en celular, lista de los días con actividades; el mes cabe completo en 1903 × 911 y 1366 × 768.
 - [ ] Testimonios, cumpleaños y tarjetas de ministerios se llenan (no quedan vacíos). La galería de cada ministerio muestra sus fotos o el aviso «Pronto compartiremos…»; el visor abre, pasa de foto y cierra con la X y con `Esc`.
 - [ ] Testimonios (Inicio y Comunidad): una tarjeta visible, rota sola cada 6 s, puntos y flechas funcionan; tocarla la abre en grande y al cerrarla sigue rotando; las reacciones suman y se quitan; sin desplazamiento lateral en celular.
 - [ ] Formularios (oración, contacto, testimonio): no se envían sin la casilla de autorización; muestran el mensaje de estado. Un testimonio enviado no aparece en el sitio hasta aprobarlo en el panel y llegar su fecha de salida (fila de 2 días; «Publicar ahora» lo adelanta).
@@ -212,6 +214,11 @@ docs/pruebas-seguridad.md     Guía de pruebas de seguridad: base de datos, nave
   - **Reacciones sin cuenta:** «Gloria a Dios», «Aleluya» y «Cristo Vive», con su número. Cada navegador recuerda las suyas y puede quitarlas. Migración 005 (función `reaccionar_testimonio`).
 - 5/12/2026, **avisos en el panel** (pedido del usuario; sin costo): al entrar, un letrero «🔔 Pendiente: 2 testimonios por aprobar · 1 petición de oración sin atender · 3 mensajes sin leer» con botones que abren esa lista; el número junto a cada opción del selector y en la pestaña del navegador. Se actualiza al entrar, después de cada cambio y cada minuto. Cada rol solo ve sus avisos. El aviso por correo (Resend, gratis) queda para cuando haya dominio o correo definido.
 - 5/12/2026, **cambios al instante en el sitio** (pedido del usuario): al guardar, editar, ocultar o borrar en el panel (eventos, prédicas, horarios, testimonios, cumpleaños, fotos y textos), las páginas abiertas del sitio se actualizan solas en 1 o 2 segundos, sin recargar. Aviso por difusión en tiempo real de Supabase (gratis); el aviso solo dice qué tabla cambió y cada página vuelve a pedir lo publicado (RLS). CSP con `wss://xefwfgbrnambwvjowtcu.supabase.co` en `vercel.json` y `_headers`. «Restaurar original» de un texto también se ve al instante (las fotos fijas quitadas se ven al recargar).
+- 6/12/2026, **calendario mensual en Agenda** (pedido del usuario; reemplaza el aviso «en construcción»):
+  - Cada día junta los **servicios de cada semana**, los **eventos** y las **prédicas** publicadas, con un color por tipo (servicio celeste, evento dorado, prédica gris niebla) y su leyenda. Lee la misma fuente que el resto del sitio, así que los cambios del panel aparecen al instante.
+  - **Computador:** texto, leyenda y detalle del día a la izquierda; el mes a la derecha, de lunes a domingo, con hoy en dorado. Cada casilla muestra hasta 2 nombres y «+N más»; tocar un día muestra hora, lugar y descripción (las prédicas abren su video de Facebook). Flechas, botón «Hoy» y rango de 3 meses atrás a 12 adelante.
+  - **Tableta:** una columna (mes y debajo el detalle). **Celular:** lista de los días del mes con actividades, desde hoy.
+  - Los eventos pasados no aparecen (la base de datos solo entrega los próximos).
 - 5/12/2026: el botón Borrar del panel pide confirmación con **«¿Estás seguro?»** (pedido del usuario); se toca otra vez para borrar.
 - 4/12/2026, **estadísticas de visitas**: se dejan para la publicación. Irán en el panel como sección «Visitas» **solo de consulta**, con Vercel Web Analytics leído por una función protegida en Vercel (la clave de Vercel nunca va en la página).
 - 4/12/2026: en `console.error`, `console.log` y similares, el primer argumento siempre es un texto fijo; los datos van como argumentos aparte (regla de seguridad del análisis de código).
@@ -252,7 +259,7 @@ docs/pruebas-seguridad.md     Guía de pruebas de seguridad: base de datos, nave
 2. Textos institucionales autorizados: misión, visión, proyección, declaración de fe, historia.
 3. Fotos autorizadas: alabanza, ministerios, pastores, fachada. Video de portada de 10 a 15 s sin sonido (opcional).
 4. Reemplazar los **datos de ejemplo** de `public/data/` (eventos, prédicas, testimonios, cumpleaños).
-5. Calendario mensual en Agenda. Galería por ministerio: hecha (5/12/2026).
+5. Calendario mensual en Agenda: hecho (6/12/2026). Galería por ministerio: hecha (5/12/2026).
 6. Panel administrativo: funcionando (4/12/2026) con migraciones 001 a 007 (pruebas de permisos: 40 OK, 5/12/2026). Falta: poner la clave pública en Vercel al publicar y agregar ministerios nuevos desde el panel (hoy los cinco ministerios tienen página fija). «Comparte tu testimonio»: hecho (5/12/2026).
 7. Medios de ofrendas (decisión de los pastores).
 8. Repositorio en GitHub: hecho (3/12/2026). Publicar **solo cuando el usuario apruebe el sitio**: dominio, publicación en Vercel, `sitemap.xml`, perfil de empresa en Google.
@@ -314,6 +321,6 @@ Al final, fuera de los agentes, una línea con lo que el usuario debe hacer (por
 |---|---|---|
 | 1. Estrategia y diseño | Hecha | Mapa, secciones, paleta y tipografías |
 | 2. Textos | Hecha | Borrador con datos de ejemplo |
-| 3. Implementación | En curso | Plantilla base, 16 páginas y panel conectado a Supabase hechos; faltan datos reales, calendario y ministerios nuevos desde el panel |
+| 3. Implementación | En curso | Plantilla base, 16 páginas y panel conectado a Supabase hechos; faltan datos reales y ministerios nuevos desde el panel |
 | 4. Revisión móvil y pruebas | En curso | Revisión automática de las 16 páginas en 4 anchos sin fallos (6/12/2026); falta la revisión en celulares reales |
 | 5. Buscadores y lanzamiento | Pendiente | |
