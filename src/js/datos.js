@@ -183,7 +183,8 @@ function pintarPredicas(contenedor, lista) {
 }
 
 function tarjetaTestimonio(x) {
-  const t = el('article', 'tarjeta testimonio');
+  // div y no article: testimonios.js le pone role="button" (tocar para leer completo), que no se permite en un article
+  const t = el('div', 'tarjeta testimonio');
   // Etiquetas de arriba (como las de casaroca.org): tipo y ministerio
   const etiquetas = el('div', 'testimonio__etiquetas');
   etiquetas.append(el('span', '', 'Testimonio'));

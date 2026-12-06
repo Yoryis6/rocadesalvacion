@@ -73,6 +73,8 @@ src/js/fuente-datos.js        Fuente única de datos: Supabase y, si falla o no 
 src/js/cambios.js             Cambios al instante: el panel avisa (Supabase en tiempo real) y las páginas abiertas recargan solo esa parte
 src/js/textos.js              Aplica los textos, enlaces y fotos fijas cambiados en el panel (data-texto, data-enlace, data-imagen)
 public/data/*.json            Respaldo con datos de ejemplo
+public/llms.txt               Guía del sitio para asistentes de inteligencia artificial (robots.txt y sitemap.xml los crea vite.config.js al compilar)
+src/css/fuente-versiculos.css Letra Playfair Display cursiva de los versículos, sin mover la página al cargar
 admin/index.html              Panel administrativo (/admin, no aparece en buscadores)
 src/js/panel/panel.js         Lógica del panel: sesión, «¿Qué deseas actualizar?», formulario y lista
 src/js/panel/tipos.js         Qué se puede actualizar y los campos de cada formulario
@@ -236,7 +238,17 @@ docs/pruebas-seguridad.md     Guía de pruebas de seguridad: base de datos, nave
   - Puntos de los carruseles más separados y con zona de toque de 24 px: se ven igual, pero se tocan con el dedo sin fallar.
   - Barra superior dentro de una región (`<aside aria-label="Próximo servicio">`). Título oculto «Nuestros ministerios» para lectores de pantalla en Ministerios. Días del calendario con `h3`.
   - El botón «Ofrendar» del menú ya no se tacha de subrayado ni cambia de color al estar en la página Ofrendas.
-  - Revisión con axe en las 11 páginas (computador y celular): sin fallos, salvo uno leve (los testimonios usan `role="button"` en un `article`) y el panel, que no tiene región principal en la pantalla de entrada (el validador no permite dos `<main>`).
+  - Revisión con axe en las 11 páginas (computador y celular): sin fallos. Queda solo el panel, que no tiene región principal en la pantalla de entrada (el validador no permite dos `<main>`).
+- 6/12/2026, **todo en 100 en Lighthouse** (pedido del usuario: su profesor les enseñó a validar que todo quede en 100):
+  - Resultado: las 10 páginas públicas en **100 en las 5 categorías** (rendimiento, accesibilidad, buenas prácticas, buscadores y navegación para agentes de IA), en computador y en celular. La 404 da 66 en buscadores **a propósito**: lleva `noindex` para que Google no guarde la página de error.
+  - **Se mide con la versión compilada** (`npm run build` y `npm run preview`, http://localhost:4173), nunca con `npm run dev`: en desarrollo Vite no comprime nada y pone los estilos con JavaScript después de cargar, por eso ahí sale 51 en rendimiento y el contenido «salta» (CLS 1,08). Eso no pasa en el sitio publicado.
+  - Sin saltos al cargar: las fuentes de títulos, texto y versículos se piden de primeras (`<link rel="preload">` que agrega `vite.config.js`); Playfair Display con `font-display: optional` (`src/css/fuente-versiculos.css`); la primera sección de las páginas internas usa el alto habitual de la cabecera (`--cabecera-estimada`: 479 px, 399 px en pantallas bajas; 345/281 px con cabecera compacta) mientras se mide; los horarios reservan su lugar mientras llegan; los controles del cilindro guardan su espacio.
+  - Navegación para agentes de IA: `public/llms.txt` (guía del sitio con enlaces) y `appType: 'mpa'` en `vite.config.js` (una dirección que no existe responde 404, no el inicio). Las tarjetas de testimonios son `div` (llevan `role="button"`, que no se permite en `article`).
+- 6/12/2026, **Fase 5: buscadores sin publicar** (aprobada por el usuario):
+  - La dirección del sitio va en **un solo lugar**: variable `SITIO_URL` en Vercel (PENDIENTE: el dominio). Sin ella, en Vercel se usa la dirección de producción que da Vercel; en el PC no se agregan direcciones canónicas ni sitemap, para no anunciar en Google una dirección que no es de la iglesia.
+  - Al compilar (`buscadores()` en `vite.config.js`): dirección canónica y `og:url` por página (direcciones limpias, `/agenda`), imagen para compartir con dirección completa (WhatsApp y Facebook no la muestran si no), tamaño y texto de la imagen, nombre del sitio, tarjeta grande para X, datos de Google (`Church`) con dirección, logo e imagen, `robots.txt` (sin `/admin/`) y `sitemap.xml` (páginas y cada ministerio). `public/robots.txt` se borró: ahora lo crea la compilación.
+  - Página de cada ministerio: título, descripción (con su frase) y dirección canónica propias; un ministerio que no existe lleva `noindex`. La 404 lleva `noindex`.
+  - Ofrendas: la descripción ya no promete ofrendar en línea (dice «Muy pronto»).
 - 6/12/2026, **página Comunidad eliminada y fundida con el inicio** (pedido del usuario): testimonios y cumpleaños ya estaban en el inicio; lo único propio, «Comparte tu testimonio», pasó al inicio justo después de los testimonios (claves `inicio.comparte.*`, más compacto en pantalla completa para caber bajo el menú). Se quitó «Comunidad» del menú; «Testimonios» del pie lleva a `/index.html#testimonios`. No volver a crear la página.
 - 6/12/2026, **Próximos eventos del inicio con 3 tarjetas a la vista** (pedido del usuario): siempre 3 visibles que rotan cada 6 s (2 en tableta hasta 1100 px, 1 en celular), con `data-por-vista-maximo="3"`. Los títulos largos se parten con guion en vez de salirse de la tarjeta.
 - 6/12/2026, **cumpleaños con foto** (pedido del usuario; primero en Comunidad, hoy solo en el inicio): tres bloques en la misma sección (**mes pasado, este mes y próximo mes**, con el nombre del mes), cada uno con tarjetas verticales con la **foto de la persona** y debajo su nombre y día (nunca el año). Mismo giro 3D de los eventos, **1 tarjeta por bloque**, cada 8 s y con 2,6 s de diferencia entre bloques para que no giren a la vez; tarjetas más pequeñas (hasta 250 px). Sin foto se ve la inicial. La foto se sube en el panel («Cumpleaños», campo nuevo; migración 009) y solo con autorización (de menores, escrita por sus padres). El inicio tiene la misma sección (pedido del usuario, 6/12/2026).
@@ -284,7 +296,7 @@ docs/pruebas-seguridad.md     Guía de pruebas de seguridad: base de datos, nave
 5. Calendario mensual en Agenda: hecho (6/12/2026). Galería por ministerio: hecha (5/12/2026).
 6. Panel administrativo: funcionando (4/12/2026) con migraciones 001 a 009 (pruebas de permisos: 40 OK el 5/12/2026; la 008 suma 7 pruebas de ministerios y la 009, 3 de la foto de cumpleaños). Ministerios desde el panel: hecho (6/12/2026). Falta: poner la clave pública en Vercel al publicar. «Comparte tu testimonio»: hecho (5/12/2026).
 7. Medios de ofrendas (decisión de los pastores).
-8. Repositorio en GitHub: hecho (3/12/2026). Publicar **solo cuando el usuario apruebe el sitio**: dominio, publicación en Vercel, `sitemap.xml`, perfil de empresa en Google.
+8. Repositorio en GitHub: hecho (3/12/2026). Publicar **solo cuando el usuario apruebe el sitio**: dominio (ponerlo en Vercel como `SITIO_URL`), publicación en Vercel, enviar `sitemap.xml` a Google Search Console, perfil de empresa en Google. El `sitemap.xml` ya se crea solo al compilar (6/12/2026).
 9. Revisión del borrador de la política de datos (NIT, correo).
 10. Aviso por correo de testimonios nuevos (función de Supabase + Resend gratis): cuando el usuario defina el correo que los recibe; para enviar a los pastores hace falta verificar el dominio.
 11. Al publicar en Vercel: sección «Visitas» del panel, solo de consulta (Vercel Web Analytics con una función protegida que comprueba la sesión del administrador).
@@ -345,4 +357,4 @@ Al final, fuera de los agentes, una línea con lo que el usuario debe hacer (por
 | 2. Textos | Hecha | Borrador con datos de ejemplo |
 | 3. Implementación | En curso | Plantilla base, 11 páginas (una sola para todos los ministerios) y panel conectado a Supabase hechos; faltan datos reales |
 | 4. Revisión móvil y pruebas | En curso | Revisión automática de las 11 páginas en 4 anchos sin fallos; rendimiento y accesibilidad revisados con Lighthouse y axe (6/12/2026); falta la revisión en celulares reales |
-| 5. Buscadores y lanzamiento | Pendiente | |
+| 5. Buscadores y lanzamiento | En curso | Metadatos, imagen para compartir, datos de Google, robots.txt, sitemap.xml y llms.txt listos (6/12/2026); falta el dominio, publicar en Vercel y el perfil de empresa en Google |

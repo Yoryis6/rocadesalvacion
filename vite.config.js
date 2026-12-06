@@ -3,6 +3,8 @@
 //   Desde el 6/12/2026 cada ministerio usa la página única ministerio.html?m=clave (ya no hay carpeta /ministerios).
 // - Parciales: <!-- incluir:nombre --> se reemplaza por src/parciales/nombre.html
 //   (encabezado, pie y barra móvil se escriben una sola vez).
+// - Buscadores (6/12/2026): al compilar agrega a cada página la dirección canónica, la imagen para compartir
+//   con dirección completa y los datos de Google, y crea robots.txt y sitemap.xml (ver buscadores() abajo).
 import { defineConfig } from 'vite';
 import { readFileSync, readdirSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
@@ -47,6 +49,86 @@ function parciales() {
   };
 }
 
+// ---------- Buscadores y redes sociales (Fase 5, 6/12/2026) ----------
+// La dirección del sitio se escribe en UN solo lugar. PENDIENTE: cuando haya dominio, ponerlo en Vercel como
+// variable SITIO_URL (ejemplo: https://rocadesalvacion.org). Mientras tanto, en Vercel se usa sola la dirección
+// de producción que Vercel asigna (VERCEL_PROJECT_PRODUCTION_URL). En el PC no hay dirección: no se agregan
+// direcciones canónicas ni sitemap, para no anunciar en Google una dirección que no es de la iglesia.
+const SITIO = (process.env.SITIO_URL
+  || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : '')
+).replace(/\/+$/, '');
+
+// Páginas que no van en el sitemap ni llevan dirección canónica fija
+const SIN_SITEMAP = new Set(['404', 'admin/index', 'ministerio']);
+
+// Dirección limpia de cada página (Vercel usa cleanUrls: /agenda en vez de /agenda.html)
+const direccion = (nombre) => (nombre === 'index' ? '/' : `/${nombre}`);
+
+function buscadores() {
+  return {
+    name: 'buscadores-iglesia',
+    transformIndexHtml: {
+      order: 'post',
+      handler(html, ctx) {
+        const nombre = ctx.path.replace(/^\//, '').replace(/\.html$/, '').replace(/\/$/, '/index') || 'index';
+        if (nombre.startsWith('admin')) return html;
+        const etiquetas = [
+          '<meta property="og:site_name" content="Iglesia Cristiana Roca de Salvación">',
+          '<meta name="twitter:card" content="summary_large_image">',
+          '<meta property="og:image:width" content="1200">',
+          '<meta property="og:image:height" content="630">',
+          '<meta property="og:image:alt" content="Iglesia Cristiana Roca de Salvación, Barranquilla">',
+        ];
+        if (SITIO) {
+          // WhatsApp y Facebook solo muestran la imagen si su dirección es completa
+          html = html.replace('content="/img/compartir.jpg"', `content="${SITIO}/img/compartir.jpg"`);
+          if (!SIN_SITEMAP.has(nombre)) {
+            etiquetas.unshift(`<link rel="canonical" href="${SITIO}${direccion(nombre)}">`, `<meta property="og:url" content="${SITIO}${direccion(nombre)}">`);
+          }
+          // Datos para Google del inicio: se completan con la dirección del sitio, el logo y la imagen
+          html = html.replace(/(<script type="application\/ld\+json">)([\s\S]*?)(<\/script>)/, (todo, abre, json, cierra) => {
+            try {
+              const datos = JSON.parse(json);
+              Object.assign(datos, { url: `${SITIO}/`, logo: `${SITIO}/img/logo-512.png`, image: `${SITIO}/img/compartir.jpg` });
+              return `${abre}\n  ${JSON.stringify(datos)}\n  ${cierra}`;
+            } catch { return todo; }
+          });
+        }
+        // Las fuentes de títulos, texto y versículos se piden de primeras: así la letra no cambia (ni mueve la página) al cargar
+        for (const archivo of Object.keys(ctx.bundle ?? {})) {
+          if (/^assets\/(sora-latin-wght-normal|inter-latin-wght-normal|playfair-display-latin-500-italic)-.*\.woff2$/.test(archivo)) {
+            etiquetas.push(`<link rel="preload" href="/${archivo}" as="font" type="font/woff2" crossorigin>`);
+          }
+        }
+        return html.replace('</head>', `  ${etiquetas.join('\n  ')}\n</head>`);
+      },
+    },
+    // robots.txt y sitemap.xml se crean al compilar
+    generateBundle() {
+      const robots = ['# Creado al compilar (vite.config.js, buscadores)', 'User-agent: *', 'Allow: /', 'Disallow: /admin/'];
+      if (SITIO) robots.push('', `Sitemap: ${SITIO}/sitemap.xml`);
+      this.emitFile({ type: 'asset', fileName: 'robots.txt', source: `${robots.join('\n')}\n` });
+      if (!SITIO) return;
+      const hoy = new Date().toISOString().slice(0, 10);
+      const paginas = Object.keys(buscarPaginas()).filter((n) => !SIN_SITEMAP.has(n) && !n.startsWith('admin'))
+        .sort((a, b) => (a === 'index' ? -1 : b === 'index' ? 1 : a.localeCompare(b)));
+      // Cada ministerio tiene su dirección (respaldo de ejemplo; los nuevos del panel los encuentra Google por los enlaces)
+      let ministerios = [];
+      try {
+        ministerios = JSON.parse(readFileSync(resolve(raiz, 'public/data/ministerios.json'), 'utf-8')).ministerios.map((m) => m.clave);
+      } catch { ministerios = []; }
+      const direcciones = [
+        ...paginas.map((n) => ({ loc: `${SITIO}${direccion(n)}`, prioridad: n === 'index' ? '1.0' : '0.7' })),
+        ...ministerios.map((c) => ({ loc: `${SITIO}/ministerio?m=${encodeURIComponent(c)}`, prioridad: '0.6' })),
+      ];
+      const xml = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+        ...direcciones.map((d) => `  <url><loc>${d.loc.replace(/&/g, '&amp;')}</loc><lastmod>${hoy}</lastmod><priority>${d.prioridad}</priority></url>`),
+        '</urlset>', ''].join('\n');
+      this.emitFile({ type: 'asset', fileName: 'sitemap.xml', source: xml });
+    },
+  };
+}
+
 // En desarrollo, «/admin» (sin barra final) mostraba el inicio: se redirige a «/admin/».
 // En Vercel lo resuelve cleanUrls.
 function redirigirPanel() {
@@ -62,7 +144,10 @@ function redirigirPanel() {
 }
 
 export default defineConfig({
-  plugins: [parciales(), redirigirPanel()],
+  // Sitio de varias páginas: una dirección que no existe responde 404 (sin esto, Vite devolvía el inicio
+  // y Lighthouse leía esa página como si fuera /llms.txt o /.well-known/ard.json)
+  appType: 'mpa',
+  plugins: [parciales(), buscadores(), redirigirPanel()],
   build: {
     rollupOptions: { input: buscarPaginas() },
     assetsInlineLimit: 0, // nada en línea: compatible con la política de seguridad (CSP)

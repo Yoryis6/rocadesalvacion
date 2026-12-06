@@ -591,7 +591,11 @@ a.calendario__actividad-titulo { text-decoration: underline; text-underline-offs
      (como la portada y los horarios del inicio); desde la segunda sección, cada una ocupa la pantalla.
      La primera sección llena lo que deja la cabecera (--alto-cabecera-pagina lo mide ajuste-secciones.js)
      y centra su contenido; sin la medida, mide según su contenido. */
-  [data-secciones-completas] > .cabecera-pagina + .seccion { min-height: calc(100svh - var(--alto-cabecera-pagina, 100svh)); }
+  /* Mientras ajuste-secciones.js mide la cabecera se usa su alto habitual (--cabecera-estimada, medido el 6/12/2026
+     en todas las páginas): así la primera sección no cambia de alto ni mueve su contenido al cargar */
+  :root { --cabecera-estimada: 479px; }
+  :root:has([data-secciones-completas] > .cabecera-pagina--compacta) { --cabecera-estimada: 345px; }
+  [data-secciones-completas] > .cabecera-pagina + .seccion { min-height: calc(100svh - var(--alto-cabecera-pagina, var(--cabecera-estimada))); }
   /* Excepción: una primera sección muy alta (el carrusel de Ministerios) ocupa su propia pantalla */
   [data-secciones-completas] > .cabecera-pagina + .seccion--pantalla { min-height: calc(100svh - var(--alto-encabezado)); }
   /* Ministerios (6/12/2026, pedido del usuario): título y círculo de tarjetas completos en la primera pantalla.
@@ -600,7 +604,7 @@ a.calendario__actividad-titulo { text-decoration: underline; text-underline-offs
   [data-secciones-completas] > .cabecera-pagina--compacta .migas { margin-bottom: var(--e-3); }
   [data-secciones-completas] > .cabecera-pagina--compacta h1 { font-size: clamp(2.25rem, 1.6rem + 2vw, 3rem); }
   [data-secciones-completas] > .seccion--circulo { padding-block: var(--e-4); }
-  [data-secciones-completas] > .seccion--circulo .circulo { --ancho: clamp(200px, calc((100svh - var(--alto-cabecera-pagina, 420px) - 300px) / 0.75), 320px); }
+  [data-secciones-completas] > .seccion--circulo .circulo { --ancho: clamp(200px, calc((100svh - var(--alto-cabecera-pagina, var(--cabecera-estimada)) - 300px) / 0.75), 320px); }
   [data-secciones-completas] > .seccion--circulo .circulo__controles { margin-top: var(--e-3); }
   /* Secciones oscuras con mucho contenido (prédicas, eventos, oración): menos relleno arriba y abajo
      para que quepan completas y centradas bajo el menú. Las claras conservan el suyo por el difuminado. */
@@ -618,6 +622,8 @@ a.calendario__actividad-titulo { text-decoration: underline; text-underline-offs
    internas, el relleno y la imagen de la prédica destacada se reducen para que cada sección quepa
    completa bajo el menú (revisión de diseño, 6/12/2026). */
 @media (min-width: 1024px) and (min-height: 640px) and (max-height: 860px) {
+  :root { --cabecera-estimada: 399px; }
+  :root:has([data-secciones-completas] > .cabecera-pagina--compacta) { --cabecera-estimada: 281px; }
   [data-secciones-completas] > .cabecera-pagina { padding-block: calc(var(--e-6) + var(--alto-encabezado)) var(--e-5); }
   [data-secciones-completas] > .seccion:not(.seccion--clara) { padding-block: var(--e-5); }
   [data-secciones-completas] > .versiculo { padding-block: var(--e-7); }
@@ -629,7 +635,7 @@ a.calendario__actividad-titulo { text-decoration: underline; text-underline-offs
   [data-secciones-completas] > .cabecera-pagina--compacta p { margin-top: var(--e-2); }
   [data-secciones-completas] > .seccion--circulo { padding-block: var(--e-2); }
   [data-secciones-completas] > .seccion--circulo .evento__descripcion { -webkit-line-clamp: 2; line-clamp: 2; }
-  [data-secciones-completas] > .seccion--circulo .circulo { --ancho: clamp(190px, calc((100svh - var(--alto-cabecera-pagina, 360px) - 290px) / 0.75), 300px); }
+  [data-secciones-completas] > .seccion--circulo .circulo { --ancho: clamp(190px, calc((100svh - var(--alto-cabecera-pagina, var(--cabecera-estimada)) - 290px) / 0.75), 300px); }
   [data-secciones-completas] > .seccion--circulo .circulo__anillo { height: calc(var(--ancho) * 0.75 + 140px); margin-block: var(--e-1) var(--e-3); }
 }
 
@@ -671,3 +677,16 @@ a.calendario__actividad-titulo { text-decoration: underline; text-underline-offs
   .visor { padding: var(--e-6) var(--e-2); }
   .visor__flecha { top: auto; bottom: var(--e-4); transform: none; }
 }
+
+/* ---------- Sin saltos al cargar (revisión de rendimiento, 6/12/2026) ----------
+   Las listas que llegan de la base de datos ocupan su lugar desde el inicio, para que lo de abajo no salte
+   cuando se llenan (Lighthouse: «Cumulative Layout Shift»). Medidas con los 4 horarios de ejemplo;
+   :empty hace que la reserva desaparezca apenas llegan los datos. */
+[data-lista="horarios"]:empty { min-height: 296px; }
+.rejilla--4[data-lista="horarios"]:empty:not(.contenedor) { min-height: 530px; } /* Agenda en celular: una columna */
+@media (min-width: 521px) { [data-lista="horarios"]:empty, .rejilla--4[data-lista="horarios"]:empty:not(.contenedor) { min-height: 306px; } }
+@media (min-width: 1024px) { [data-lista="horarios"]:empty, .rejilla--4[data-lista="horarios"]:empty:not(.contenedor) { min-height: 142px; } }
+/* Página de cada ministerio: la frase llega después del nombre */
+p[data-ministerio-campo="lema"]:empty { min-height: 1lh; }
+/* Cilindro de Ministerios: los controles guardan su lugar mientras llegan los ministerios (antes aparecían y movían todo) */
+.circulo__controles[hidden] { display: flex; visibility: hidden; }

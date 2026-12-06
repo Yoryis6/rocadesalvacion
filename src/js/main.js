@@ -1,7 +1,7 @@
 // Punto de entrada: fuentes, estilos y comportamiento común a todas las páginas.
 import '@fontsource-variable/sora';
 import '@fontsource-variable/inter';
-import '@fontsource/playfair-display/500-italic.css';
+import '../css/fuente-versiculos.css'; // Playfair Display cursiva sin mover la página al cargar
 
 import '../css/variables.css';
 import '../css/base.css';

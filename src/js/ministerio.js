@@ -45,4 +45,21 @@ export async function actualizarPaginaMinisterio(tabla) {
     n.textContent = valores[n.dataset.ministerioCampo] ?? '';
   });
   document.title = `${encontrado ? ministerio.nombre : 'Ministerio no encontrado'} · Iglesia Roca de Salvación`;
+  // Buscadores (6/12/2026): cada ministerio tiene su descripción y su dirección propia; uno que no existe no se indexa
+  const meta = (selector, crear) => document.head.querySelector(selector) || document.head.appendChild(crear());
+  const descripcion = encontrado && ministerio.lema
+    ? `${ministerio.nombre}: ${ministerio.lema} Ministerio de la Iglesia Roca de Salvación en Barranquilla.`
+    : null;
+  if (descripcion) {
+    document.head.querySelector('meta[name="description"]')?.setAttribute('content', descripcion);
+    document.head.querySelector('meta[property="og:description"]')?.setAttribute('content', descripcion);
+  }
+  document.head.querySelector('meta[property="og:title"]')?.setAttribute('content', document.title);
+  if (encontrado) {
+    const canonica = meta('link[rel="canonical"]', () => Object.assign(document.createElement('link'), { rel: 'canonical' }));
+    canonica.href = `${location.origin}/ministerio?m=${encodeURIComponent(ministerio.clave)}`;
+  } else {
+    const robots = meta('meta[name="robots"]', () => Object.assign(document.createElement('meta'), { name: 'robots' }));
+    robots.content = 'noindex';
+  }
 }
