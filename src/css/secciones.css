@@ -185,19 +185,21 @@ button.evento__imagen:focus-visible { outline: 3px solid var(--dorado); outline-
    Las tarjetas recorren una órbita en 3D: circulo.js calcula la posición, la profundidad, la inclinación
    y la opacidad de cada una en cada cuadro del giro. Todo centrado en la sección. */
 .seccion:has(.circulo) { overflow-x: clip; }
-.circulo { --ancho: clamp(190px, 20vw, 250px); display: grid; justify-items: center; }
+.circulo { --ancho: clamp(220px, 24vw, 320px); display: grid; justify-items: center; }
+/* Tarjetas más anchas (6/12/2026, pedido del usuario: se veían muy delgadas): la foto va en 4:3 en vez de 4:5 */
+.circulo .evento .evento__imagen { aspect-ratio: 4 / 3; }
 .circulo__escena { width: 100%; display: grid; place-items: center; }
 .circulo__anillo {
-  position: relative; width: var(--ancho); height: calc(var(--ancho) * 1.25 + 170px);
+  position: relative; width: var(--ancho); height: calc(var(--ancho) * 0.75 + 170px);
   touch-action: pan-y;
 }
 .circulo__anillo > .evento { position: absolute; inset: 0; width: var(--ancho); cursor: pointer; will-change: transform, opacity; }
 .circulo__anillo > .meta { text-align: center; }
 .circulo .evento__descripcion { display: -webkit-box; }
 .circulo__controles { margin-top: var(--e-5); }
-@media (max-width: 760px) { .circulo { --ancho: min(200px, 56vw); } }
+@media (max-width: 760px) { .circulo { --ancho: min(260px, 68vw); } }
 @media (min-width: 1024px) and (min-height: 640px) {
-  [data-secciones-completas] .circulo { --ancho: clamp(180px, calc((100svh - 470px) * 0.8), 250px); }
+  [data-secciones-completas] .circulo { --ancho: clamp(220px, calc((100svh - 470px) / 0.75), 320px); }
 }
 /* En pantallas bajas los carruseles llevan las flechas a los lados; en el círculo van debajo, con puntos */
 @media (min-width: 1024px) and (max-height: 860px) {
@@ -567,7 +569,7 @@ a.calendario__actividad-titulo { text-decoration: underline; text-underline-offs
   [data-secciones-completas] > .cabecera-pagina--compacta .migas { margin-bottom: var(--e-3); }
   [data-secciones-completas] > .cabecera-pagina--compacta h1 { font-size: clamp(2.25rem, 1.6rem + 2vw, 3rem); }
   [data-secciones-completas] > .seccion--circulo { padding-block: var(--e-4); }
-  [data-secciones-completas] > .seccion--circulo .circulo { --ancho: clamp(140px, calc((100svh - var(--alto-cabecera-pagina, 420px) - 300px) / 1.25), 250px); }
+  [data-secciones-completas] > .seccion--circulo .circulo { --ancho: clamp(200px, calc((100svh - var(--alto-cabecera-pagina, 420px) - 300px) / 0.75), 320px); }
   [data-secciones-completas] > .seccion--circulo .circulo__controles { margin-top: var(--e-3); }
   /* Secciones oscuras con mucho contenido (prédicas, eventos, oración): menos relleno arriba y abajo
      para que quepan completas y centradas bajo el menú. Las claras conservan el suyo por el difuminado. */
@@ -596,8 +598,8 @@ a.calendario__actividad-titulo { text-decoration: underline; text-underline-offs
   [data-secciones-completas] > .cabecera-pagina--compacta p { margin-top: var(--e-2); }
   [data-secciones-completas] > .seccion--circulo { padding-block: var(--e-2); }
   [data-secciones-completas] > .seccion--circulo .evento__descripcion { -webkit-line-clamp: 2; line-clamp: 2; }
-  [data-secciones-completas] > .seccion--circulo .circulo { --ancho: clamp(140px, calc((100svh - var(--alto-cabecera-pagina, 360px) - 250px) / 1.25), 230px); }
-  [data-secciones-completas] > .seccion--circulo .circulo__anillo { height: calc(var(--ancho) * 1.25 + 140px); }
+  [data-secciones-completas] > .seccion--circulo .circulo { --ancho: clamp(190px, calc((100svh - var(--alto-cabecera-pagina, 360px) - 250px) / 0.75), 300px); }
+  [data-secciones-completas] > .seccion--circulo .circulo__anillo { height: calc(var(--ancho) * 0.75 + 140px); }
 }
 
 /* ---------- Galería de cada ministerio ---------- */
