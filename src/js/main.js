@@ -14,6 +14,7 @@ import { iniciarContador } from './contador.js';
 import { cargarContenido, recargar } from './datos.js';
 import { iniciarFormularios } from './formularios.js';
 import { iniciarCarruseles } from './carrusel.js';
+import { iniciarCirculos } from './circulo.js';
 import { iniciarAjusteSecciones, medirCabecera } from './ajuste-secciones.js';
 import { cargarTextos } from './textos.js';
 import { escucharCambios } from './cambios.js';
@@ -32,6 +33,7 @@ escucharCambios((tabla) => (tabla === 'textos' ? cargarTextos() : recargar(tabla
 iniciarGaleria();
 iniciarTestimonios();
 iniciarCarruseles();
+iniciarCirculos();
 medirCabecera();
 iniciarCalendario();
 prepararPaginaMinisterio();

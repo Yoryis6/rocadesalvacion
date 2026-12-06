@@ -32,16 +32,19 @@
       </div>
     </section>
 
-    <!-- Sección de pantalla propia: el carrusel no cabe junto a la cabecera (seccion--pantalla) -->
+    <!-- Sección de pantalla propia: el círculo no cabe junto a la cabecera (seccion--pantalla) -->
     <section class="seccion seccion--pantalla" aria-label="Lista de ministerios">
       <div class="contenedor">
-        <!-- Los ministerios salen del panel y rotan cada 8 s, como los eventos de Agenda: src/js/carrusel.js -->
-        <div class="eventos-carrusel eventos-carrusel--ministerios" data-carrusel-eventos data-intervalo="8000" data-aparecer>
-          <div class="eventos-carrusel__pista" id="carrusel-ministerios" data-lista="ministerios" data-vacio="Pronto presentaremos nuestros ministerios." aria-live="polite"></div>
-          <div class="eventos-carrusel__controles" data-eventos-controles hidden>
-            <button class="eventos-carrusel__flecha" type="button" aria-controls="carrusel-ministerios" data-evento-control="anterior" aria-label="Ministerios anteriores">&larr;</button>
-            <div class="eventos-carrusel__puntos" data-eventos-puntos></div>
-            <button class="eventos-carrusel__flecha" type="button" aria-controls="carrusel-ministerios" data-evento-control="siguiente" aria-label="Más ministerios">&rarr;</button>
+        <!-- Carrusel en círculo (6/12/2026, pedido del usuario): las tarjetas giran alrededor de un anillo en 3D.
+             Los ministerios salen del panel: src/js/circulo.js -->
+        <div class="circulo" data-circulo data-intervalo="4500" data-aparecer>
+          <div class="circulo__escena">
+            <div class="circulo__anillo" id="circulo-ministerios" data-circulo-anillo data-lista="ministerios" data-vacio="Pronto presentaremos nuestros ministerios." aria-live="polite"></div>
+          </div>
+          <div class="eventos-carrusel__controles circulo__controles" data-circulo-controles hidden>
+            <button class="eventos-carrusel__flecha" type="button" aria-controls="circulo-ministerios" data-circulo-control="anterior" aria-label="Ministerio anterior">&larr;</button>
+            <div class="eventos-carrusel__puntos" data-circulo-puntos></div>
+            <button class="eventos-carrusel__flecha" type="button" aria-controls="circulo-ministerios" data-circulo-control="siguiente" aria-label="Siguiente ministerio">&rarr;</button>
           </div>
         </div>
       </div>
