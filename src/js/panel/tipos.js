@@ -128,10 +128,13 @@ export const TIPOS = {
       { nombre: 'nombre', etiqueta: 'Nombre', tipo: 'texto', requerido: true, maximo: 80 },
       { nombre: 'dia', etiqueta: 'Día', tipo: 'numero', requerido: true, minimo: 1, maximoNumero: 31 },
       { nombre: 'mes', etiqueta: 'Mes', tipo: 'lista', requerido: true, opciones: MESES.map((m, i) => [String(i + 1), m]), numero: true },
-      { nombre: 'consentimiento', etiqueta: 'La persona autorizó publicar su cumpleaños (obligatorio)', tipo: 'casilla', requerido: true },
+      { nombre: 'foto', etiqueta: 'Foto de la persona (opcional)', tipo: 'imagen', carpeta: 'cumpleanos',
+        ayuda: 'Se ve mejor vertical (4:5). Solo con su autorización; de menores de edad, con autorización escrita de sus padres. Sin foto, se ve la inicial del nombre.' },
+      { nombre: 'consentimiento', etiqueta: 'La persona autorizó publicar su cumpleaños y su foto (obligatorio)', tipo: 'casilla', requerido: true },
       { nombre: 'publicado', etiqueta: 'Mostrar en el sitio', tipo: 'casilla', inicial: true },
     ],
     resumen: (f) => [f.nombre, `${f.dia} de ${MESES[f.mes - 1]?.toLowerCase() ?? ''}`],
+    miniatura: 'foto',
   },
 
   ministerios: {

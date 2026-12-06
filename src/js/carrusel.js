@@ -16,6 +16,9 @@ function prepararCarrusel(marco) {
   const controles = marco.querySelector('[data-eventos-controles]');
   const puntos = marco.querySelector('[data-eventos-puntos]');
   const intervalo = Number(marco.dataset.intervalo) || INTERVALO;
+  const maximo = Number(marco.dataset.porVistaMaximo) || 2; // cumpleaños de Comunidad: 1 tarjeta por bloque
+  const retraso = Number(marco.dataset.retraso) || 0; // los tres bloques de cumpleaños no giran a la vez
+  let espera = null;
   let tarjetas = [];
   let actual = 0;
   let porVista = 2;
@@ -49,17 +52,20 @@ function prepararCarrusel(marco) {
   const rota = () => tarjetas.length > porVista;
 
   function arrancar() {
+    clearTimeout(espera);
     clearInterval(reloj);
     if (!rota() || sinMovimiento.matches) return;
-    reloj = setInterval(() => {
-      const visorAbierto = document.querySelector('dialog[open]');
-      if (!pausado && !document.hidden && !visorAbierto) siguiente();
-    }, intervalo);
+    espera = setTimeout(() => {
+      reloj = setInterval(() => {
+        const visorAbierto = document.querySelector('dialog[open]');
+        if (!pausado && !document.hidden && !visorAbierto) siguiente();
+      }, intervalo);
+    }, retraso);
   }
 
   function armar() {
     tarjetas = [...pista.querySelectorAll('.evento')];
-    porVista = Math.max(1, Math.min(celular.matches ? 1 : 2, tarjetas.length));
+    porVista = Math.max(1, Math.min(celular.matches ? 1 : maximo, tarjetas.length));
     marco.dataset.porVista = String(porVista);
     controles.hidden = !rota();
     puntos.replaceChildren(...(rota() ? tarjetas : []).map((_, i) => {

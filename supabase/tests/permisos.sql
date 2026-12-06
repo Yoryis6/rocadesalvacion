@@ -5,7 +5,7 @@
 -- Todo ocurre dentro de una transacción que se DESHACE al final: no deja datos de prueba.
 -- Resultado: una tabla con cada prueba y «OK» o «FALLA». Todas deben decir OK.
 --
--- Comprueba la seguridad de las migraciones 001 a 008 (supabase/migraciones):
+-- Comprueba la seguridad de las migraciones 001 a 009 (supabase/migraciones):
 --   qué puede y qué NO puede hacer un visitante sin sesión (anon) y cada rol del panel
 --   (administrador, editor, oracion). La guía completa está en docs/pruebas-seguridad.md.
 --
@@ -35,6 +35,11 @@ insert into public.eventos (titulo, fecha, publicado) values
   ('EV-OCULTO', '2027-01-02', false);
 
 insert into public.textos (clave, tipo, valor) values ('general.prueba', 'texto', 'Texto de prueba');
+
+-- Cumpleaños con foto (migración 009): uno publicado y uno oculto
+insert into public.cumpleanos (nombre, dia, mes, consentimiento, publicado, foto) values
+  ('CUMPLE-PUB',    1, 1, true, true,  'https://ejemplo.co/cumple.webp'),
+  ('CUMPLE-OCULTO', 2, 1, true, false, null);
 
 -- Ministerios (migración 008): uno publicado y uno oculto
 insert into public.ministerios (clave, nombre, publicado) values
@@ -250,6 +255,23 @@ exception
     insert into r (prueba, resultado, detalle) values ('El visitante NO puede modificar eventos', 'OK', 'bloqueado: ' || sqlerrm);
   when others then
     insert into r (prueba, resultado, detalle) values ('El visitante NO puede modificar eventos', 'OK', 'bloqueado: ' || sqlerrm);
+end $$;
+
+-- Cumpleaños con foto (migración 009)
+insert into r (prueba, resultado, detalle)
+select 'El visitante ve la foto de los cumpleaños publicados',
+  case when count(*) = 1 then 'OK' else 'FALLA' end, count(*) || ' con foto'
+from public.cumpleanos where nombre = 'CUMPLE-PUB' and foto is not null;
+
+select pg_temp.sin_lectura('El visitante NO ve los cumpleaños ocultos',
+  'select count(*) from public.cumpleanos where nombre = ''CUMPLE-OCULTO''');
+
+do $$ begin
+  update public.cumpleanos set foto = 'https://ejemplo.co/colada.webp' where nombre = 'CUMPLE-PUB';
+  insert into r (prueba, resultado, detalle)
+    values ('El visitante NO puede cambiar la foto de un cumpleaños', case when found then 'FALLA' else 'OK' end, case when found then 'cambió filas' else 'sin efecto' end);
+exception when others then
+  insert into r (prueba, resultado, detalle) values ('El visitante NO puede cambiar la foto de un cumpleaños', 'OK', 'bloqueado: ' || sqlerrm);
 end $$;
 
 -- Ministerios (migración 008)

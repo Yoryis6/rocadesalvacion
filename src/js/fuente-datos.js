@@ -31,8 +31,9 @@ const consultas = {
     ajustar: (t) => t,
   },
   cumpleanos: {
-    pedir: () => supabase.from('cumpleanos').select('nombre, dia, mes').eq('publicado', true).order('mes').order('dia'),
-    ajustar: (c) => c,
+    // «*» y no la lista de columnas: así el sitio sigue funcionando aunque aún no se aplique la migración 009 (foto)
+    pedir: () => supabase.from('cumpleanos').select('*').eq('publicado', true).order('mes').order('dia'),
+    ajustar: (c) => ({ nombre: c.nombre, dia: c.dia, mes: c.mes, foto: c.foto ?? '' }),
   },
   ministerios: {
     pedir: () => supabase.from('ministerios').select('clave, nombre, lema, reuniones, lider, lugar, imagen').eq('publicado', true).order('orden').order('nombre'),

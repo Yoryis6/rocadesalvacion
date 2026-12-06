@@ -12,6 +12,8 @@ const pintores = {
   predicas: { archivo: 'predicas', clave: 'predicas', pintar: itemPredica },
   testimonios: { archivo: 'testimonios', clave: 'testimonios', pintar: tarjetaTestimonio, filtrar: vigentes },
   cumpleanos: { archivo: 'cumpleanos', clave: 'cumpleanos', pintar: tarjetaCumpleanos, filtrar: delMes },
+  // Comunidad (6/12/2026): tarjetas con foto en tres carruseles (mes pasado, este mes y próximo mes; data-mes="-1|0|1")
+  'cumpleanos-tarjetas': { archivo: 'cumpleanos', clave: 'cumpleanos', pintar: tarjetaCumpleanero, filtrar: delMesElegido },
   fotos: { archivo: 'fotos', clave: 'fotos', pintar: fotoGaleria, filtrar: delMinisterio },
   // Ministerios desde el panel (6/12/2026): tarjetas del carrusel, submenú y opciones del formulario de testimonio
   ministerios: { archivo: 'ministerios', clave: 'ministerios', pintar: tarjetaMinisterio },
@@ -19,7 +21,18 @@ const pintores = {
   'opciones-ministerios': { archivo: 'ministerios', clave: 'ministerios', pintar: opcionMinisterio },
 };
 
+// Nombre de los meses en los bloques de cumpleaños de Comunidad (data-cumpleanos-mes="-1|0|1")
+function nombresDeMeses() {
+  const hoy = new Date();
+  document.querySelectorAll('[data-cumpleanos-mes]').forEach((n) => {
+    const fecha = new Date(hoy.getFullYear(), hoy.getMonth() + Number(n.dataset.cumpleanosMes), 1);
+    const nombre = fecha.toLocaleDateString('es-CO', { month: 'long' });
+    n.textContent = nombre.charAt(0).toUpperCase() + nombre.slice(1);
+  });
+}
+
 export async function cargarContenido() {
+  nombresDeMeses();
   await Promise.all([...document.querySelectorAll('[data-lista]')].map(pintarLista));
 }
 
@@ -92,6 +105,11 @@ function vigentes(lista) {
 // Galería: solo las fotos del ministerio de la página (data-ministerio="jovenes")
 function delMinisterio(lista, contenedor) {
   return lista.filter((f) => f.ministerio === contenedor.dataset.ministerio && /^https:\/\//.test(f.imagen));
+}
+function delMesElegido(lista, contenedor) {
+  const hoy = new Date();
+  const mes = new Date(hoy.getFullYear(), hoy.getMonth() + (Number(contenedor.dataset.mes) || 0), 1).getMonth() + 1;
+  return lista.filter((c) => c.mes === mes).sort((a, b) => a.dia - b.dia);
 }
 function delMes(lista) {
   const mes = new Date().getMonth() + 1;
@@ -191,6 +209,28 @@ function tarjetaCumpleanos(c) {
   const datos = el('div');
   datos.append(el('strong', '', c.nombre), el('span', '', `${c.dia} de ${new Date(2000, c.mes - 1).toLocaleDateString('es-CO', { month: 'long' })}`));
   t.append(el('span', 'inicial', c.nombre.charAt(0)), datos);
+  return t;
+}
+
+// Cumpleañero con foto (Comunidad, 6/12/2026): la misma tarjeta vertical de los eventos, más pequeña.
+// Sin foto, la inicial del nombre en grande. Nunca el año de nacimiento (Ley 1581).
+function tarjetaCumpleanero(c) {
+  const t = el('article', 'tarjeta evento evento--cumpleanos');
+  const imagen = el('div', 'tarjeta__imagen evento__imagen');
+  if (/^https:\/\//.test(c.foto ?? '')) {
+    const foto = el('img');
+    foto.src = c.foto; foto.alt = c.nombre; foto.loading = 'lazy'; foto.decoding = 'async';
+    const fondo = el('img', 'evento__fondo'); // la misma foto difuminada rellena los lados si no es 4:5
+    fondo.src = c.foto; fondo.alt = ''; fondo.setAttribute('aria-hidden', 'true'); fondo.loading = 'lazy';
+    imagen.append(foto, fondo);
+  } else {
+    const inicial = el('div', 'provisional cumpleanos__inicial', c.nombre.charAt(0));
+    inicial.setAttribute('aria-hidden', 'true');
+    imagen.append(inicial);
+  }
+  const cuerpo = el('div', 'tarjeta__cuerpo');
+  cuerpo.append(el('h3', '', c.nombre), el('p', 'meta', `🎂 ${c.dia} de ${new Date(2000, c.mes - 1).toLocaleDateString('es-CO', { month: 'long' })}`));
+  t.append(imagen, cuerpo);
   return t;
 }
 

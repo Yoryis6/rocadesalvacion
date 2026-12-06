@@ -1,10 +1,15 @@
 {
-  "_nota": "CUMPLEAÑOS DE EJEMPLO. Solo con consentimiento. Se muestra nombre y día, nunca el año.",
+  "_nota": "CUMPLEAÑOS DE EJEMPLO. Solo con consentimiento. Se muestra nombre y día, nunca el año. foto: dirección https de la foto (con autorización) o vacío para la inicial.",
   "cumpleanos": [
-    { "nombre": "Luz Marina", "dia": 5, "mes": 12 },
-    { "nombre": "Jorge Andrés", "dia": 12, "mes": 12 },
-    { "nombre": "Valentina", "dia": 18, "mes": 12 },
-    { "nombre": "Rafael", "dia": 27, "mes": 12 },
-    { "nombre": "Yesenia", "dia": 9, "mes": 1 }
+    { "nombre": "Carmen", "dia": 8, "mes": 11, "foto": "" },
+    { "nombre": "Andrés Felipe", "dia": 15, "mes": 11, "foto": "" },
+    { "nombre": "Daniela", "dia": 23, "mes": 11, "foto": "" },
+    { "nombre": "Luz Marina", "dia": 5, "mes": 12, "foto": "" },
+    { "nombre": "Jorge Andrés", "dia": 12, "mes": 12, "foto": "" },
+    { "nombre": "Valentina", "dia": 18, "mes": 12, "foto": "" },
+    { "nombre": "Rafael", "dia": 27, "mes": 12, "foto": "" },
+    { "nombre": "Yesenia", "dia": 9, "mes": 1, "foto": "" },
+    { "nombre": "Samuel", "dia": 16, "mes": 1, "foto": "" },
+    { "nombre": "Marta Lucía", "dia": 28, "mes": 1, "foto": "" }
   ]
 }
