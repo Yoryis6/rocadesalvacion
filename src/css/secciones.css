@@ -499,6 +499,10 @@ a.calendario__actividad-titulo { text-decoration: underline; text-underline-offs
   [data-secciones-completas] > .cabecera-pagina + .seccion { min-height: calc(100svh - var(--alto-cabecera-pagina, 100svh)); }
   /* Excepción: una primera sección muy alta (el carrusel de Ministerios) ocupa su propia pantalla */
   [data-secciones-completas] > .cabecera-pagina + .seccion--pantalla { min-height: calc(100svh - var(--alto-encabezado)); }
+  /* Cabecera compacta (Comunidad): menos alto para que la primera sección entre completa con sus controles */
+  [data-secciones-completas] > .cabecera-pagina.cabecera-pagina--compacta { padding-block: calc(var(--e-5) + var(--alto-encabezado)) var(--e-3); }
+  [data-secciones-completas] > .cabecera-pagina--compacta .migas { margin-bottom: var(--e-3); }
+  [data-secciones-completas] > .cabecera-pagina--compacta h1 { font-size: clamp(2.25rem, 1.6rem + 2vw, 3rem); }
   /* Secciones oscuras con mucho contenido (prédicas, eventos, oración): menos relleno arriba y abajo
      para que quepan completas y centradas bajo el menú. Las claras conservan el suyo por el difuminado. */
   [data-secciones-completas] > .seccion:not(.seccion--clara) { padding-block: clamp(var(--e-6), 6svh, var(--e-8)); }
@@ -519,6 +523,8 @@ a.calendario__actividad-titulo { text-decoration: underline; text-underline-offs
   [data-secciones-completas] > .seccion:not(.seccion--clara) { padding-block: var(--e-5); }
   [data-secciones-completas] > .versiculo { padding-block: var(--e-7); }
   [data-secciones-completas] .predica-destacada .tarjeta__imagen { aspect-ratio: 21 / 9; }
+  [data-secciones-completas] > .cabecera-pagina.cabecera-pagina--compacta { padding-block: calc(var(--e-3) + var(--alto-encabezado)) var(--e-2); }
+  [data-secciones-completas] > .cabecera-pagina--compacta .migas { margin-bottom: var(--e-2); }
 }
 
 /* ---------- Galería de cada ministerio ---------- */
