@@ -10,8 +10,15 @@ Proyecto de la iglesia: `https://xefwfgbrnambwvjowtcu.supabase.co` (cuenta de Su
 4. `migraciones/004_comparte_tu_testimonio.sql`: formulario «Comparte tu testimonio» (el público envía sin aprobar y con autorización) y permiso para que el panel agregue testimonios ya aprobados.
 5. `migraciones/005_testimonios_vigencia_y_reacciones.sql`: fecha de aprobación (vigencia de 8 días en el sitio) y reacciones «Gloria a Dios», «Aleluya» y «Cristo Vive».
 6. `migraciones/006_testimonios_fila_de_publicacion.sql`: fila de espera; cada testimonio aprobado sale solo, uno cada 2 días (para cambiar el intervalo, edita `interval '2 days'` y vuelve a ejecutarla).
+7. `migraciones/007_permisos_textos_y_limpieza.sql`: el visitante solo puede leer `textos` y nadie que entre por la API puede vaciar tablas, crear disparadores ni referencias. Se puede ejecutar más de una vez.
 
 Se aplican en el proyecto: menú «SQL Editor» → pegar el contenido → «Run».
+
+Las migraciones ya aplicadas no se cambian: cada cambio va en una migración nueva (008, 009…) y suma sus pruebas en `tests/permisos.sql`.
+
+## Pruebas de permisos
+
+Después de cada migración: «SQL Editor» → pegar completo `tests/permisos.sql` → «Run». Todas las filas deben decir «OK» (hoy son 40). El archivo deshace todo al final: no deja datos de prueba. Guía completa en `docs/pruebas-seguridad.md`.
 
 ## Crear el primer administrador
 

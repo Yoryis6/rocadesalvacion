@@ -5,7 +5,7 @@
 | Parte | Dónde está |
 |---|---|
 | Dominio | [dominio], registrador [proveedor], vence [fecha] |
-| Código | [enlace al repositorio]. Rama `main` = producción |
+| Código | https://github.com/Yoryis6/rocadesalvacion. Rama `main` = producción |
 | Publicación | Vercel (carpeta compilada: `dist`) |
 | Base de datos | Supabase (etapa del panel administrativo) |
 | Responsable | [nombre y correo] |

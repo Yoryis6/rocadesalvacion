@@ -182,6 +182,7 @@ docs/pruebas-seguridad.md     Guía de pruebas de seguridad: base de datos, nave
 - 3/12/2026: **repositorio en GitHub**: https://github.com/Yoryis6/rocadesalvacion (rama `main`). El usuario lo creó y pidió enlazarlo el mismo día. La propuesta en Word (`*.docx`) no se sube (`.gitignore`). Aún **no se publica** en Vercel: eso espera a que el usuario apruebe el sitio.
 - Flujo con GitHub: antes de cambiar algo en el PC, `git pull`; después de verificar, `git add .`, `git commit -m "qué cambió"` y `git push`. Cada envío a `main` dispara `.github/workflows/mantenimiento.yml`.
 - 4/12/2026: el archivo `.github/workflows/mantenimiento.yml` está protegido en el PC (las herramientas remotas no pueden escribirlo). Los cambios a ese archivo se hacen en GitHub y el usuario los trae con `git pull`.
+- 6/12/2026: la carpeta `.claude/` (protector, habilidades, arquitectura) también está protegida en el PC para las herramientas remotas. Sus cambios los aplica el usuario con los comandos de PowerShell que se le entreguen.
 - 4/12/2026: la revisión «Claves filtradas en el historial» necesita el permiso `pull-requests: read` en su trabajo; sin él falla en las propuestas automáticas de actualización (Dependabot).
 - 4/12/2026, **panel administrativo**:
   - Base de datos en la **cuenta de Supabase de la iglesia** (los datos quedan a nombre de la iglesia, responsable ante la Ley 1581): `https://xefwfgbrnambwvjowtcu.supabase.co`. El usuario entra a esa organización como Developer.
@@ -247,12 +248,14 @@ docs/pruebas-seguridad.md     Guía de pruebas de seguridad: base de datos, nave
 3. Fotos autorizadas: alabanza, ministerios, pastores, fachada. Video de portada de 10 a 15 s sin sonido (opcional).
 4. Reemplazar los **datos de ejemplo** de `public/data/` (eventos, prédicas, testimonios, cumpleaños).
 5. Calendario mensual en Agenda. Galería por ministerio: hecha (5/12/2026).
-6. Panel administrativo: funcionando (4/12/2026) con migraciones 001 a 006. Falta: poner la clave pública en Vercel al publicar y agregar ministerios nuevos desde el panel (hoy los cinco ministerios tienen página fija). «Comparte tu testimonio»: hecho (5/12/2026).
+6. Panel administrativo: funcionando (4/12/2026) con migraciones 001 a 007 (pruebas de permisos: 40 OK, 5/12/2026). Falta: poner la clave pública en Vercel al publicar y agregar ministerios nuevos desde el panel (hoy los cinco ministerios tienen página fija). «Comparte tu testimonio»: hecho (5/12/2026).
 7. Medios de ofrendas (decisión de los pastores).
 8. Repositorio en GitHub: hecho (3/12/2026). Publicar **solo cuando el usuario apruebe el sitio**: dominio, publicación en Vercel, `sitemap.xml`, perfil de empresa en Google.
 9. Revisión del borrador de la política de datos (NIT, correo).
 10. Aviso por correo de testimonios nuevos (función de Supabase + Resend gratis): cuando el usuario defina el correo que los recibe; para enviar a los pastores hace falta verificar el dominio.
 11. Al publicar en Vercel: sección «Visitas» del panel, solo de consulta (Vercel Web Analytics con una función protegida que comprueba la sesión del administrador).
+12. Configurar en GitHub los secretos `SUPABASE_DB_URL` y `RESPALDO_CLAVE` (`MANTENIMIENTO.md`, sección 4): sin ellos, la revisión semanal salta las pruebas de permisos y el respaldo cifrado. Los escribe el usuario; Claude no maneja la contraseña de la base de datos.
+13. Antes del lanzamiento: pasar la CSP de «solo informe» a obligatoria en `vercel.json` y `_headers` (`docs/pruebas-seguridad.md`, sección 4).
 
 ---
 
@@ -306,6 +309,6 @@ Al final, fuera de los agentes, una línea con lo que el usuario debe hacer (por
 |---|---|---|
 | 1. Estrategia y diseño | Hecha | Mapa, secciones, paleta y tipografías |
 | 2. Textos | Hecha | Borrador con datos de ejemplo |
-| 3. Implementación | En curso | Plantilla base, 16 páginas y código del panel hechos; faltan conectar la base de datos, datos reales y calendario |
-| 4. Revisión móvil y pruebas | Pendiente | |
+| 3. Implementación | En curso | Plantilla base, 16 páginas y panel conectado a Supabase hechos; faltan datos reales, calendario y ministerios nuevos desde el panel |
+| 4. Revisión móvil y pruebas | En curso | Revisión automática de las 16 páginas en 4 anchos sin fallos (6/12/2026); falta la revisión en celulares reales |
 | 5. Buscadores y lanzamiento | Pendiente | |

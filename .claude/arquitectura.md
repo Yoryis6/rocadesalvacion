@@ -19,4 +19,4 @@ Sitio web oficial de la Iglesia Cristiana Roca de Salvación (Barranquilla). Inf
 - Tablas principales (esquema `public`): `administradores`, `servicios`, `eventos`, `predicas`, `testimonios`, `cumpleanos`, `fotos`, `peticiones_oracion`, `mensajes_contacto`, `textos`. Fotos en el bucket `imagenes`.
 - Roles del panel (columna `rol` de `administradores`): `administrador` (todo), `editor` (contenido del sitio) y `oracion` (solo peticiones de oración). El público no tiene cuenta: solo lee lo publicado y envía oración, contacto y testimonios (quedan sin aprobar).
 - Seguridad: RLS en todas las tablas; los permisos los hace cumplir la base de datos, no la página. Pruebas en `supabase/tests/permisos.sql` y guía completa en `docs/pruebas-seguridad.md`.
-- Migraciones en `supabase/migraciones/` (en orden, 001 a 006; cómo aplicarlas en `supabase/LEEME.md`). Una nueva por cada cambio; las aplicadas no se tocan.
+- Migraciones en `supabase/migraciones/` (en orden, 001 a 007; cómo aplicarlas en `supabase/LEEME.md`). Una nueva por cada cambio; las aplicadas no se tocan.

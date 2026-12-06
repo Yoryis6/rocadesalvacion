@@ -14,7 +14,7 @@ Antes de nada, lee CLAUDE.md, sección 3 (reglas para no romper lo que ya funcio
      Select-String -Path *.html,ministerios\*.html,src\**\*,admin\**\* -Pattern "nombre"
      ```
      Revisa páginas, `src/js/`, `src/css/`, `src/parciales/`, `admin/` y `supabase/`.
-   - No toques piezas compartidas (`.tarjeta`, `.rejilla`, `.boton`, `.contenedor`, `.seccion`, `data-aparecer`, `data-lista`) para arreglar una sola sección: usa la clase propia de esa sección (CLAUDE.md, 3.3).
+   - No toques piezas compartidas (`.tarjeta`, `.rejilla`, `.boton`, `.contenedor`, `.seccion`, `data-aparecer`, `data-lista`) para arreglar una sola sección: usa la clase propia de esa sección (CLAUDE.md, sección 3, regla 3).
    - No cambies nombres de columnas o tablas de Supabase ni claves públicas (`data-texto`, `data-enlace`, `data-imagen`) sin actualizar todas sus referencias.
    - No cambies las migraciones ya aplicadas de `supabase/migraciones/`: crea una nueva (el hook `.claude/hooks/proteger.py` bloquea editarlas).
 2. **Durante el cambio**
