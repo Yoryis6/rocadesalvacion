@@ -1,11 +1,12 @@
-// Carrusel de «Próximos eventos» del inicio (decisión del usuario, 5/12/2026):
-// se ven 2 tarjetas a la vez (1 en celular) y rotan solas cada 6 segundos con giro 3D, como los testimonios:
+// Carrusel de eventos del inicio (decisión del usuario, 5/12/2026) y de Agenda (6/12/2026):
+// se ven 2 tarjetas a la vez (1 en celular) y rotan solas con giro 3D, como los testimonios: cada 6 segundos
+// en el inicio y cada 8 en Agenda (data-intervalo="8000" en el marco), para verlas con más calma.
 // la de la izquierda sale girando hacia la izquierda, la de la derecha pasa a su lugar y entra una nueva
 // girando desde la derecha. Puntos y flechas abajo; deslizar en el celular. Se detiene con el cursor encima,
 // mientras el visor de la imagen está abierto, y no rota solo con «reducir movimiento».
 // Al tocar la imagen de un evento se abre en grande (visor de galeria.js).
 // Si hay tantas tarjetas como caben (o menos), se ven quietas y sin controles.
-const INTERVALO = 6000;
+const INTERVALO = 6000; // si el marco no trae data-intervalo
 const GIRO = 700; // igual que la transición en secciones.css
 const sinMovimiento = window.matchMedia('(prefers-reduced-motion: reduce)');
 const celular = window.matchMedia('(max-width: 760px)');
@@ -14,6 +15,7 @@ function prepararCarrusel(marco) {
   const pista = marco.querySelector('.eventos-carrusel__pista');
   const controles = marco.querySelector('[data-eventos-controles]');
   const puntos = marco.querySelector('[data-eventos-puntos]');
+  const intervalo = Number(marco.dataset.intervalo) || INTERVALO;
   let tarjetas = [];
   let actual = 0;
   let porVista = 2;
@@ -52,7 +54,7 @@ function prepararCarrusel(marco) {
     reloj = setInterval(() => {
       const visorAbierto = document.querySelector('dialog[open]');
       if (!pausado && !document.hidden && !visorAbierto) siguiente();
-    }, INTERVALO);
+    }, intervalo);
   }
 
   function armar() {

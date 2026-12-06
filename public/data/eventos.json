@@ -4,6 +4,8 @@
     { "titulo": "Culto de Navidad", "fecha": "2026-12-24", "hora": "19:00", "lugar": "Templo principal", "descripcion": "Celebramos juntos el nacimiento de Jesús con alabanza y obra de teatro.", "imagen": "" },
     { "titulo": "Vigilia de fin de año", "fecha": "2026-12-31", "hora": "21:00", "lugar": "Templo principal", "descripcion": "Despedimos el año en oración y gratitud.", "imagen": "" },
     { "titulo": "Ayuno congregacional", "fecha": "2027-01-10", "hora": "06:00", "lugar": "Templo principal", "descripcion": "Iniciamos el año buscando el rostro de Dios.", "imagen": "" },
-    { "titulo": "Campamento de jóvenes", "fecha": "2027-01-23", "hora": "07:00", "lugar": "Por confirmar", "descripcion": "Tres días de comunión, palabra y aventura.", "imagen": "" }
+    { "titulo": "Campamento de jóvenes", "fecha": "2027-01-23", "hora": "07:00", "lugar": "Por confirmar", "descripcion": "Tres días de comunión, palabra y aventura.", "imagen": "" },
+    { "titulo": "Noche de alabanza", "fecha": "2027-02-13", "hora": "19:00", "lugar": "Templo principal", "descripcion": "Una noche para adorar juntos con el grupo de alabanza.", "imagen": "" },
+    { "titulo": "Retiro de damas", "fecha": "2027-03-06", "hora": "08:00", "lugar": "Por confirmar", "descripcion": "Un día de oración, palabra y compañerismo para las mujeres de la iglesia.", "imagen": "" }
   ]
 }

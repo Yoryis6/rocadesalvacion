@@ -132,6 +132,17 @@ button.evento__imagen:focus-visible { outline: 3px solid var(--dorado); outline-
 /* En el inicio la imagen ya cuenta el evento: sin descripción, para que la sección quepa en la pantalla. En Agenda sí se ve. */
 .eventos-carrusel .evento__descripcion { display: none; }
 .evento__descripcion { color: var(--gris-niebla); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
+/* Agenda (carrusel desde el 6/12/2026): la descripción sí se ve, en 3 líneas como antes en la rejilla */
+.eventos-carrusel--agenda .evento__descripcion { display: -webkit-box; }
+/* Agenda en computador: texto a la izquierda y carrusel a la derecha, como los testimonios.
+   Así las tarjetas, con su descripción, caben completas bajo el menú sin achicarse. */
+@media (min-width: 1024px) {
+  .eventos-agenda-bloque { display: grid; grid-template-columns: minmax(220px, 1fr) auto; gap: var(--e-6); align-items: center; }
+  .eventos-agenda-bloque > .encabezado-seccion { margin-bottom: 0; }
+}
+@media (min-width: 1024px) and (min-height: 640px) {
+  [data-secciones-completas] .eventos-carrusel--agenda { --ancho-evento: clamp(240px, calc((100dvh - 400px) * 0.8), 320px); }
+}
 
 .evento__fecha {
   flex: none; display: grid; place-items: center; width: 56px; padding: var(--e-2) 0; border-radius: 12px;
