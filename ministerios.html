@@ -35,12 +35,13 @@
 
     <section class="seccion seccion--circulo" aria-label="Lista de ministerios">
       <div class="contenedor">
-        <!-- Carrusel en círculo (6/12/2026, pedido del usuario): las tarjetas giran alrededor de un anillo en 3D.
-             Los ministerios salen del panel: src/js/circulo.js -->
+        <!-- Cilindro de tarjetas curvas (6/12/2026, pedido del usuario): cada tarjeta se dibuja curva sobre un cilindro
+             que gira. Los ministerios salen del panel a la lista oculta «circulo__fuente»; src/js/circulo.js arma el cilindro. -->
         <div class="circulo" data-circulo data-intervalo="4500" data-aparecer>
           <div class="circulo__escena">
-            <div class="circulo__anillo" id="circulo-ministerios" data-circulo-anillo data-lista="ministerios" data-vacio="Pronto presentaremos nuestros ministerios." aria-live="polite"></div>
+            <div class="circulo__anillo" id="circulo-ministerios" data-circulo-cilindro aria-live="polite"></div>
           </div>
+          <div class="circulo__fuente" data-circulo-fuente data-lista="ministerios" data-vacio="Pronto presentaremos nuestros ministerios." hidden></div>
           <div class="eventos-carrusel__controles circulo__controles" data-circulo-controles hidden>
             <button class="eventos-carrusel__flecha" type="button" aria-controls="circulo-ministerios" data-circulo-control="anterior" aria-label="Ministerio anterior">&larr;</button>
             <div class="eventos-carrusel__puntos" data-circulo-puntos></div>

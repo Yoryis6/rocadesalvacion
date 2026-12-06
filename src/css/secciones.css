@@ -181,19 +181,33 @@ button.evento__imagen:focus-visible { outline: 3px solid var(--dorado); outline-
 }
 
 /* ---------- Ministerios ---------- */
-/* Carrusel en círculo de la página Ministerios (6/12/2026, pedido del usuario; circulo.js).
-   Las tarjetas recorren una órbita en 3D: circulo.js calcula la posición, la profundidad, la inclinación
-   y la opacidad de cada una en cada cuadro del giro. Todo centrado en la sección. */
+/* Cilindro de tarjetas curvas de la página Ministerios (6/12/2026, pedido del usuario; circulo.js).
+   Cada tarjeta se dibuja como franjas verticales delgadas puestas alrededor de un cilindro 3D compartido,
+   así se ve curva (también la del frente) y entre todas forman el cilindro. Todo centrado en la sección. */
 .seccion:has(.circulo) { overflow-x: clip; }
 .circulo { --ancho: clamp(220px, 24vw, 320px); display: grid; justify-items: center; }
 /* Tarjetas más anchas (6/12/2026, pedido del usuario: se veían muy delgadas): la foto va en 4:3 en vez de 4:5 */
 .circulo .evento .evento__imagen { aspect-ratio: 4 / 3; }
-.circulo__escena { width: 100%; display: grid; place-items: center; }
+.circulo__escena { width: 100%; display: grid; place-items: center; perspective: 1100px; perspective-origin: 50% 30%; }
+.circulo__fuente[hidden] { display: none; }
+/* El cilindro: su caja mide una tarjeta; se aleja el radio para que el frente quede a su tamaño real */
 .circulo__anillo {
   position: relative; width: var(--ancho); height: calc(var(--ancho) * 0.75 + 170px);
+  transform-style: preserve-3d; transform: translateZ(calc(-1 * var(--radio, 0px))) rotateX(-7deg);
+  margin-block: var(--e-2) var(--e-4); /* la inclinación baja el borde del frente: espacio para que no toque los controles */
   touch-action: pan-y;
 }
-.circulo__anillo > .evento { position: absolute; inset: 0; width: var(--ancho); cursor: pointer; will-change: transform, opacity; }
+.circulo__franja {
+  position: absolute; top: 0; left: 50%; translate: -50% 0;
+  overflow: hidden; backface-visibility: visible; cursor: pointer;
+  will-change: transform;
+}
+/* Cada franja muestra su pedazo de la misma tarjeta; fondo sólido para que no se transparenten entre sí */
+.circulo__copia { position: absolute; top: 0; left: 0; margin: 0; background: var(--azul-tinta); }
+.circulo__franja .circulo__copia { box-shadow: none; }
+/* Las de atrás se ven por dentro del cilindro: solo una silueta oscura y tenue */
+.circulo__franja--atras { background: var(--azul-tinta); border-block: 1px solid rgb(201 206 214 / 0.25); }
+.circulo__franja--atras .circulo__copia { visibility: hidden; }
 .circulo__anillo > .meta { text-align: center; }
 .circulo .evento__descripcion { display: -webkit-box; }
 .circulo__controles { margin-top: var(--e-5); }
@@ -598,8 +612,8 @@ a.calendario__actividad-titulo { text-decoration: underline; text-underline-offs
   [data-secciones-completas] > .cabecera-pagina--compacta p { margin-top: var(--e-2); }
   [data-secciones-completas] > .seccion--circulo { padding-block: var(--e-2); }
   [data-secciones-completas] > .seccion--circulo .evento__descripcion { -webkit-line-clamp: 2; line-clamp: 2; }
-  [data-secciones-completas] > .seccion--circulo .circulo { --ancho: clamp(190px, calc((100svh - var(--alto-cabecera-pagina, 360px) - 250px) / 0.75), 300px); }
-  [data-secciones-completas] > .seccion--circulo .circulo__anillo { height: calc(var(--ancho) * 0.75 + 140px); }
+  [data-secciones-completas] > .seccion--circulo .circulo { --ancho: clamp(190px, calc((100svh - var(--alto-cabecera-pagina, 360px) - 290px) / 0.75), 300px); }
+  [data-secciones-completas] > .seccion--circulo .circulo__anillo { height: calc(var(--ancho) * 0.75 + 140px); margin-block: var(--e-1) var(--e-3); }
 }
 
 /* ---------- Galería de cada ministerio ---------- */

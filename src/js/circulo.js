@@ -1,84 +1,122 @@
-// Carrusel en círculo de la página Ministerios (pedido del usuario, 6/12/2026).
-// Las tarjetas recorren una órbita en 3D (un círculo visto un poco desde arriba) y giran para traer
-// cada una al frente, como si rotaran en un círculo. Gira solo cada pocos segundos; se detiene con el cursor encima,
-// con el teclado dentro y con «reducir movimiento». Flechas, puntos y deslizar en celular.
-// Tocar una tarjeta de los lados la trae al frente; tocar la del frente abre el ministerio.
-// La posición de cada tarjeta se calcula aquí y se pone con element.style (CSSOM): permitido por la CSP.
+// Cilindro de tarjetas de la página Ministerios (pedido del usuario, 6/12/2026).
+// Cada tarjeta se ve CURVA, pegada a la superficie de un cilindro, también la del frente: así entre todas
+// forman un cilindro completo que gira para traer cada ministerio al frente.
+//
+// Cómo se logra la curva: una tarjeta plana no se puede doblar con CSS. Por eso cada tarjeta se dibuja como
+// varias franjas verticales delgadas (copias recortadas de la misma tarjeta), y cada franja se coloca en su
+// ángulo sobre el cilindro. Vistas juntas forman una tarjeta curva continua.
+// - Las tarjetas originales (las que pinta datos.js desde el panel) quedan ocultas a la vista pero accesibles
+//   para lectores de pantalla; el cilindro es solo visual (aria-hidden).
+// - Gira solo cada pocos segundos; se detiene con el cursor encima y con «reducir movimiento».
+//   Flechas, puntos, teclado y deslizar. Tocar una tarjeta de los lados la trae al frente; la del frente abre el ministerio.
+// - La posición de cada franja se pone con element.style (CSSOM), permitido por la CSP.
 const sinMovimiento = window.matchMedia('(prefers-reduced-motion: reduce)');
+const FRANJAS = 9;          // franjas por tarjeta: más franjas, curva más suave
+const SEPARACION = 0.1;     // espacio entre tarjetas, como fracción del ancho de una tarjeta
 
 function prepararCirculo(marco) {
-  const anillo = marco.querySelector('[data-circulo-anillo]');
+  const fuente = marco.querySelector('[data-circulo-fuente]');
+  const cilindro = marco.querySelector('[data-circulo-cilindro]');
   const controles = marco.querySelector('[data-circulo-controles]');
   const puntos = marco.querySelector('[data-circulo-puntos]');
   const intervalo = Number(marco.dataset.intervalo) || 4500;
   let tarjetas = [];
-  let paso = 0; // sin límite: así el anillo siempre gira hacia el mismo lado
+  let franjas = [];   // { nodo, tarjeta, angulo } (ángulo propio de la franja en el cilindro, en radianes)
+  let radio = 300;
+  let paso = 0;       // sin límite: así el cilindro siempre gira hacia el mismo lado
+  let giro = 0;       // giro actual del cilindro, en radianes
+  let animacion = null;
   let reloj = null;
   let pausado = false;
 
   const total = () => tarjetas.length;
   const actual = () => ((paso % total()) + total()) % total();
 
-  // Las tarjetas recorren una órbita (elipse vista desde arriba): al frente grandes y nítidas,
-  // atrás pequeñas, tenues y detrás. El giro se anima cuadro a cuadro por el arco, no en línea recta.
-  let radioX = 400;
-  let radioZ = 260;
-  let angulo = 0;      // giro actual del anillo, en grados
-  let animacion = null;
-
-  function medir() {
+  // Arma las franjas de cada tarjeta a partir de las tarjetas originales
+  function construir() {
     const n = total();
-    if (!n) return;
-    const ancho = tarjetas[0].offsetWidth || 240;
-    const disponible = marco.clientWidth || window.innerWidth;
-    radioX = Math.max(ancho * 0.45, Math.min(ancho * 2.1, (disponible - ancho) / 2 - 12));
-    radioZ = radioX * 0.75;
+    franjas = [];
+    if (!n) {
+      // Sin ministerios: se muestra el aviso que dejó datos.js («Pronto presentaremos…»)
+      cilindro.replaceChildren(...[...fuente.children].map((c) => c.cloneNode(true)));
+      return;
+    }
+    const ancho = cilindro.offsetWidth || 260;
+    const alto = cilindro.offsetHeight || 400;
+    const anchoFranja = ancho / FRANJAS;
+    // El contorno del cilindro alcanza justo para todas las tarjetas con su separación
+    radio = Math.max(ancho * 0.75, (n * ancho * (1 + SEPARACION)) / (2 * Math.PI));
+    const pasoFranja = anchoFranja / radio;
+    const nodos = [];
+    tarjetas.forEach((original, indice) => {
+      const centro = (indice * 2 * Math.PI) / n;
+      for (let j = 0; j < FRANJAS; j++) {
+        const franja = document.createElement('div');
+        franja.className = 'circulo__franja';
+        franja.dataset.indice = String(indice);
+        franja.setAttribute('aria-hidden', 'true');
+        // Un poco más ancha para que no se vean rayas entre franjas
+        franja.style.width = `${anchoFranja + 1}px`;
+        franja.style.height = `${alto}px`;
+        const copia = original.cloneNode(true);
+        copia.removeAttribute('id');
+        copia.classList.add('circulo__copia');
+        copia.style.width = `${ancho}px`;
+        copia.style.height = `${alto}px`;
+        copia.style.transform = `translateX(${(-j * anchoFranja).toFixed(2)}px)`;
+        copia.querySelectorAll('a').forEach((a) => { a.tabIndex = -1; });
+        franja.append(copia);
+        nodos.push(franja);
+        franjas.push({ nodo: franja, tarjeta: indice, angulo: centro + (j - (FRANJAS - 1) / 2) * pasoFranja });
+      }
+    });
+    cilindro.replaceChildren(...nodos);
+    cilindro.style.setProperty('--radio', `${radio.toFixed(1)}px`);
     colocar();
   }
 
+  // Pone cada franja en su lugar del cilindro según el giro actual, con luz: al frente clara, a los lados más oscura
   function colocar() {
-    const n = total();
-    tarjetas.forEach((t, i) => {
-      const grados = (i * 360) / n + angulo;
-      const a = (grados * Math.PI) / 180;
-      const cercania = (Math.cos(a) + 1) / 2; // 1 al frente, 0 atrás
-      const x = radioX * Math.sin(a);
-      const z = radioZ * (Math.cos(a) - 1);
-      const inclinacion = Math.max(-40, Math.min(40, Math.sin(a) * 38));
-      const y = -(1 - cercania) * 34; // las de atrás un poco más arriba: la órbita se ve desde arriba
-      // Perspectiva propia en cada tarjeta y orden por z-index: así nunca se cruzan entre ellas (en celular se cortaban)
-      t.style.transform = `perspective(1400px) translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, ${z.toFixed(1)}px) rotateY(${inclinacion.toFixed(1)}deg)`;
-      t.style.opacity = (0.25 + cercania * 0.75).toFixed(3);
-      t.style.zIndex = String(Math.round(cercania * 100));
-      t.style.filter = `brightness(${(0.55 + cercania * 0.45).toFixed(3)})`;
+    franjas.forEach((f) => {
+      const a = f.angulo + giro;
+      const frente = Math.cos(a);
+      const grados = (a * 180) / Math.PI;
+      f.nodo.style.transform = `rotateY(${grados.toFixed(2)}deg) translateZ(${radio.toFixed(1)}px)`;
+      // Las franjas de atrás se ven por dentro: solo su silueta oscura, para que se lea el cilindro completo
+      const atras = frente < 0;
+      f.nodo.classList.toggle('circulo__franja--atras', atras);
+      f.nodo.style.opacity = atras ? (0.18 + (1 + frente) * 0.3).toFixed(3) : '1';
+      f.nodo.style.filter = atras ? 'none' : `brightness(${(0.4 + frente * 0.6).toFixed(3)})`;
     });
   }
 
   function mostrar() {
     const n = total();
     if (!n) return;
-    const destino = (-paso * 360) / n;
+    const destino = (-paso * 2 * Math.PI) / n;
     cancelAnimationFrame(animacion);
-    if (sinMovimiento.matches) { angulo = destino; colocar(); }
+    if (sinMovimiento.matches) { giro = destino; colocar(); }
     else {
-      const desde = angulo;
+      const desde = giro;
       const inicio = performance.now();
-      const duracion = 1100;
+      const duracion = 1200;
       const cuadro = (ahora) => {
         const avance = Math.min(1, (ahora - inicio) / duracion);
         const suave = 1 - Math.pow(1 - avance, 3);
-        angulo = desde + (destino - desde) * suave;
+        giro = desde + (destino - desde) * suave;
         colocar();
         if (avance < 1) animacion = requestAnimationFrame(cuadro);
       };
       animacion = requestAnimationFrame(cuadro);
     }
     const frente = actual();
-    tarjetas.forEach((t, i) => {
-      const esFrente = i === frente;
-      t.classList.toggle('circulo__frente', esFrente);
-      t.setAttribute('aria-hidden', String(!esFrente));
-      t.querySelectorAll('a').forEach((enlace) => { enlace.tabIndex = esFrente ? 0 : -1; });
+    // Solo la franja del centro de la tarjeta del frente recibe el foco del teclado (una sola parada)
+    franjas.forEach((f, k) => {
+      const esCentro = f.tarjeta === frente && k % FRANJAS === Math.floor(FRANJAS / 2);
+      f.nodo.querySelectorAll('a').forEach((a) => { a.tabIndex = esCentro ? 0 : -1; });
+      // Los lectores de pantalla solo leen la tarjeta del frente, una vez
+      if (esCentro) f.nodo.removeAttribute('aria-hidden'); else f.nodo.setAttribute('aria-hidden', 'true');
+      f.nodo.classList.toggle('circulo__franja--frente', f.tarjeta === frente);
     });
     puntos.querySelectorAll('button').forEach((p, i) => {
       if (i === frente) p.setAttribute('aria-current', 'true'); else p.removeAttribute('aria-current');
@@ -104,7 +142,7 @@ function prepararCirculo(marco) {
   }
 
   function armar() {
-    tarjetas = [...anillo.querySelectorAll('.evento')];
+    tarjetas = [...fuente.querySelectorAll('.evento')];
     controles.hidden = total() < 2;
     puntos.replaceChildren(...(total() > 1 ? tarjetas : []).map((t, i) => {
       const p = document.createElement('button');
@@ -115,18 +153,20 @@ function prepararCirculo(marco) {
       return p;
     }));
     paso = 0;
-    angulo = 0;
-    medir();
+    giro = 0;
+    construir();
     mostrar();
     arrancar();
   }
 
   // Una tarjeta de los lados no abre el enlace: primero se trae al frente
-  anillo.addEventListener('click', (e) => {
-    const tarjeta = e.target.closest('.evento');
-    if (!tarjeta || tarjeta.classList.contains('circulo__frente')) return;
+  cilindro.addEventListener('click', (e) => {
+    const franja = e.target.closest('.circulo__franja');
+    if (!franja) return;
+    const indice = Number(franja.dataset.indice);
+    if (indice === actual()) return; // la del frente abre su ministerio
     e.preventDefault();
-    irA(tarjetas.indexOf(tarjeta));
+    irA(indice);
     arrancar();
   }, true);
 
@@ -144,8 +184,8 @@ function prepararCirculo(marco) {
 
   // Deslizar con el dedo
   let inicioX = null;
-  anillo.addEventListener('pointerdown', (e) => { inicioX = e.clientX; });
-  anillo.addEventListener('pointerup', (e) => {
+  cilindro.addEventListener('pointerdown', (e) => { inicioX = e.clientX; });
+  cilindro.addEventListener('pointerup', (e) => {
     if (inicioX === null || total() < 2) return;
     const distancia = e.clientX - inicioX;
     inicioX = null;
@@ -153,8 +193,9 @@ function prepararCirculo(marco) {
   });
 
   // Las tarjetas llegan desde la base de datos (y cambian al instante desde el panel)
-  new MutationObserver(armar).observe(anillo, { childList: true });
-  window.addEventListener('resize', medir);
+  new MutationObserver(armar).observe(fuente, { childList: true });
+  let espera = null;
+  window.addEventListener('resize', () => { clearTimeout(espera); espera = setTimeout(() => { construir(); mostrar(); }, 150); });
   armar();
 }
 
