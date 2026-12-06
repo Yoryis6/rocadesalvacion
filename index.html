@@ -192,9 +192,44 @@
       <div class="contenedor">
         <div class="encabezado-seccion" data-aparecer>
           <span class="etiqueta" data-texto="inicio.cumpleanos.etiqueta">Celebramos</span>
-          <h2 id="titulo-cumpleanos" data-texto="inicio.cumpleanos.titulo">Cumpleaños del mes</h2>
+          <h2 id="titulo-cumpleanos" data-texto="inicio.cumpleanos.titulo">Cumpleaños</h2>
         </div>
-        <div class="cumpleanos" data-lista="cumpleanos" data-aparecer-grupo data-vacio="Este mes no hay cumpleaños registrados."></div>
+        <!-- Igual que en Comunidad (6/12/2026): tres bloques que rotan cada 8 s, mes pasado, este mes y próximo mes -->
+        <div class="cumpleanos-bloques" data-aparecer>
+          <div class="cumpleanos-bloque">
+            <h3 class="cumpleanos-bloque__titulo"><span data-texto="inicio.cumpleanos.pasado">Mes pasado</span> · <span data-cumpleanos-mes="-1"></span></h3>
+            <div class="eventos-carrusel eventos-carrusel--cumpleanos" data-carrusel-eventos data-intervalo="8000" data-retraso="0" data-por-vista-maximo="1">
+              <div class="eventos-carrusel__pista" id="carrusel-cumple-inicio-1" data-lista="cumpleanos-tarjetas" data-mes="-1" data-vacio="No hay cumpleaños registrados." aria-live="polite"></div>
+              <div class="eventos-carrusel__controles" data-eventos-controles hidden>
+                <button class="eventos-carrusel__flecha" type="button" aria-controls="carrusel-cumple-inicio-1" data-evento-control="anterior" aria-label="Cumpleaños anterior">&larr;</button>
+                <div class="eventos-carrusel__puntos" data-eventos-puntos></div>
+                <button class="eventos-carrusel__flecha" type="button" aria-controls="carrusel-cumple-inicio-1" data-evento-control="siguiente" aria-label="Siguiente cumpleaños">&rarr;</button>
+              </div>
+            </div>
+          </div>
+          <div class="cumpleanos-bloque">
+            <h3 class="cumpleanos-bloque__titulo"><span data-texto="inicio.cumpleanos.actual">Este mes</span> · <span data-cumpleanos-mes="0"></span></h3>
+            <div class="eventos-carrusel eventos-carrusel--cumpleanos" data-carrusel-eventos data-intervalo="8000" data-retraso="2600" data-por-vista-maximo="1">
+              <div class="eventos-carrusel__pista" id="carrusel-cumple-inicio-2" data-lista="cumpleanos-tarjetas" data-mes="0" data-vacio="No hay cumpleaños registrados." aria-live="polite"></div>
+              <div class="eventos-carrusel__controles" data-eventos-controles hidden>
+                <button class="eventos-carrusel__flecha" type="button" aria-controls="carrusel-cumple-inicio-2" data-evento-control="anterior" aria-label="Cumpleaños anterior">&larr;</button>
+                <div class="eventos-carrusel__puntos" data-eventos-puntos></div>
+                <button class="eventos-carrusel__flecha" type="button" aria-controls="carrusel-cumple-inicio-2" data-evento-control="siguiente" aria-label="Siguiente cumpleaños">&rarr;</button>
+              </div>
+            </div>
+          </div>
+          <div class="cumpleanos-bloque">
+            <h3 class="cumpleanos-bloque__titulo"><span data-texto="inicio.cumpleanos.proximo">Próximo mes</span> · <span data-cumpleanos-mes="1"></span></h3>
+            <div class="eventos-carrusel eventos-carrusel--cumpleanos" data-carrusel-eventos data-intervalo="8000" data-retraso="5200" data-por-vista-maximo="1">
+              <div class="eventos-carrusel__pista" id="carrusel-cumple-inicio-3" data-lista="cumpleanos-tarjetas" data-mes="1" data-vacio="No hay cumpleaños registrados." aria-live="polite"></div>
+              <div class="eventos-carrusel__controles" data-eventos-controles hidden>
+                <button class="eventos-carrusel__flecha" type="button" aria-controls="carrusel-cumple-inicio-3" data-evento-control="anterior" aria-label="Cumpleaños anterior">&larr;</button>
+                <div class="eventos-carrusel__puntos" data-eventos-puntos></div>
+                <button class="eventos-carrusel__flecha" type="button" aria-controls="carrusel-cumple-inicio-3" data-evento-control="siguiente" aria-label="Siguiente cumpleaños">&rarr;</button>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
 
