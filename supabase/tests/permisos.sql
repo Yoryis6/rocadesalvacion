@@ -5,7 +5,7 @@
 -- Todo ocurre dentro de una transacción que se DESHACE al final: no deja datos de prueba.
 -- Resultado: una tabla con cada prueba y «OK» o «FALLA». Todas deben decir OK.
 --
--- Comprueba la seguridad de las migraciones 001 a 006 (supabase/migraciones):
+-- Comprueba la seguridad de las migraciones 001 a 007 (supabase/migraciones):
 --   qué puede y qué NO puede hacer un visitante sin sesión (anon) y cada rol del panel
 --   (administrador, editor, oracion). La guía completa está en docs/pruebas-seguridad.md.
 --
@@ -52,6 +52,12 @@ insert into public.testimonios (nombre, cita, autorizacion, aprobado) values
   ('Visita',  'TESTIMONIO PENDIENTE DE PRUEBA, sin aprobar.',  true, false);
 update public.testimonios set publicar_desde = now() + interval '5 days'
   where cita = 'TESTIMONIO EN FILA DE PRUEBA, en espera.';
+-- El «visible» debe salir YA. Al aprobar, las migraciones 005/006 lo meten en la fila de
+-- publicación (sale 2 días después del último), así que con testimonios reales en la fila su
+-- fecha de salida sería futura. Adelantamos su fecha como lo hace el panel con «Publicar ahora»;
+-- así la prueba no depende de cuántos testimonios reales existan.
+update public.testimonios set publicar_desde = now() - interval '1 day'
+  where cita = 'TESTIMONIO VISIBLE DE PRUEBA, gloria a Dios.';
 
 -- Ids a mano para las reacciones (el visitante no puede ver los ocultos para buscarlos).
 create temp table ids (clave text primary key, id bigint);
@@ -82,6 +88,21 @@ create function pg_temp.salir() returns void language plpgsql as $$
 begin
   perform set_config('role', 'none', true);
   perform set_config('request.jwt.claims', '{}', true);
+end $$;
+
+-- Comprueba que el rol actual NO puede LEER una tabla. Cuenta «OK» si no ve filas (0) o si
+-- la base de datos lo bloquea con error de permiso (insufficient_privilege: incluye tanto
+-- «permission denied for table» como la violación de una política RLS). Así una prueba
+-- negativa nunca detiene el script. No concede ningún permiso.
+create function pg_temp.sin_lectura(prueba text, consulta text) returns void
+language plpgsql as $$
+declare cuenta integer;
+begin
+  execute consulta into cuenta;
+  insert into r (prueba, resultado, detalle)
+    values (prueba, case when cuenta = 0 then 'OK' else 'FALLA' end, cuenta || ' visibles');
+exception when insufficient_privilege then
+  insert into r (prueba, resultado, detalle) values (prueba, 'OK', 'bloqueado: ' || sqlerrm);
 end $$;
 
 -- ===================================================== Reglas generales (valen para todo)
@@ -134,10 +155,8 @@ select 'El visitante ve los eventos publicados',
   case when count(*) = 1 then 'OK' else 'FALLA' end, count(*) || ' visibles'
 from public.eventos where titulo = 'EV-PUB';
 
-insert into r (prueba, resultado, detalle)
-select 'El visitante NO ve los eventos ocultos',
-  case when count(*) = 0 then 'OK' else 'FALLA' end, count(*) || ' visibles'
-from public.eventos where titulo = 'EV-OCULTO';
+select pg_temp.sin_lectura('El visitante NO ve los eventos ocultos',
+  'select count(*) from public.eventos where titulo = ''EV-OCULTO''');
 
 insert into r (prueba, resultado, detalle)
 select 'El visitante solo ve los testimonios ya publicados',
@@ -149,20 +168,22 @@ select 'El visitante puede leer los textos del sitio',
   case when count(*) = 1 then 'OK' else 'FALLA' end, count(*) || ' textos'
 from public.textos where clave = 'general.prueba';
 
-insert into r (prueba, resultado, detalle)
-select 'El visitante NO puede leer las peticiones de oración',
-  case when count(*) = 0 then 'OK' else 'FALLA' end, count(*) || ' visibles'
-from public.peticiones_oracion;
+do $$ begin
+  insert into public.textos (clave, tipo, valor) values ('general.colado', 'texto', 'colado');
+  insert into r (prueba, resultado, detalle) values ('El visitante NO puede escribir en los textos del sitio', 'FALLA', 'lo insertó');
+exception
+  when insufficient_privilege then
+    insert into r (prueba, resultado, detalle) values ('El visitante NO puede escribir en los textos del sitio', 'OK', 'bloqueado: ' || sqlerrm);
+  when others then
+    insert into r (prueba, resultado, detalle) values ('El visitante NO puede escribir en los textos del sitio', 'OK', 'bloqueado: ' || sqlerrm);
+end $$;
 
-insert into r (prueba, resultado, detalle)
-select 'El visitante NO puede leer los mensajes de contacto',
-  case when count(*) = 0 then 'OK' else 'FALLA' end, count(*) || ' visibles'
-from public.mensajes_contacto;
-
-insert into r (prueba, resultado, detalle)
-select 'El visitante NO puede leer la lista de administradores',
-  case when count(*) = 0 then 'OK' else 'FALLA' end, count(*) || ' visibles'
-from public.administradores;
+select pg_temp.sin_lectura('El visitante NO puede leer las peticiones de oración',
+  'select count(*) from public.peticiones_oracion');
+select pg_temp.sin_lectura('El visitante NO puede leer los mensajes de contacto',
+  'select count(*) from public.mensajes_contacto');
+select pg_temp.sin_lectura('El visitante NO puede leer la lista de administradores',
+  'select count(*) from public.administradores');
 
 do $$ begin
   insert into public.testimonios (nombre, cita, autorizacion) values ('Visita', 'TESTIMONIO ENVIADO POR UNA VISITA DE PRUEBA.', true);
@@ -174,15 +195,21 @@ end $$;
 do $$ begin
   insert into public.testimonios (nombre, cita, autorizacion, aprobado) values ('Colado', 'TESTIMONIO QUE INTENTA COLARSE YA APROBADO.', true, true);
   insert into r (prueba, resultado, detalle) values ('El visitante NO puede publicar un testimonio ya aprobado', 'FALLA', 'lo insertó');
-exception when others then
-  insert into r (prueba, resultado) values ('El visitante NO puede publicar un testimonio ya aprobado', 'OK');
+exception
+  when insufficient_privilege then
+    insert into r (prueba, resultado, detalle) values ('El visitante NO puede publicar un testimonio ya aprobado', 'OK', 'bloqueado: ' || sqlerrm);
+  when others then
+    insert into r (prueba, resultado, detalle) values ('El visitante NO puede publicar un testimonio ya aprobado', 'OK', 'bloqueado: ' || sqlerrm);
 end $$;
 
 do $$ begin
   insert into public.testimonios (nombre, cita, autorizacion) values ('Sin permiso', 'TESTIMONIO SIN AUTORIZACION DE PRUEBA.', false);
   insert into r (prueba, resultado, detalle) values ('El visitante NO puede enviar un testimonio sin autorización', 'FALLA', 'lo insertó');
-exception when others then
-  insert into r (prueba, resultado) values ('El visitante NO puede enviar un testimonio sin autorización', 'OK');
+exception
+  when insufficient_privilege then
+    insert into r (prueba, resultado, detalle) values ('El visitante NO puede enviar un testimonio sin autorización', 'OK', 'bloqueado: ' || sqlerrm);
+  when others then
+    insert into r (prueba, resultado, detalle) values ('El visitante NO puede enviar un testimonio sin autorización', 'OK', 'bloqueado: ' || sqlerrm);
 end $$;
 
 do $$ begin
@@ -202,16 +229,22 @@ end $$;
 do $$ begin
   insert into public.eventos (titulo, fecha) values ('EV-COLADO', '2027-02-01');
   insert into r (prueba, resultado, detalle) values ('El visitante NO puede crear eventos', 'FALLA', 'lo insertó');
-exception when others then
-  insert into r (prueba, resultado) values ('El visitante NO puede crear eventos', 'OK');
+exception
+  when insufficient_privilege then
+    insert into r (prueba, resultado, detalle) values ('El visitante NO puede crear eventos', 'OK', 'bloqueado: ' || sqlerrm);
+  when others then
+    insert into r (prueba, resultado, detalle) values ('El visitante NO puede crear eventos', 'OK', 'bloqueado: ' || sqlerrm);
 end $$;
 
 do $$ begin
   update public.eventos set titulo = 'EV-HACKEADO' where titulo = 'EV-PUB';
   insert into r (prueba, resultado, detalle)
     values ('El visitante NO puede modificar eventos', case when found then 'FALLA' else 'OK' end, case when found then 'cambió filas' else 'sin efecto' end);
-exception when others then
-  insert into r (prueba, resultado) values ('El visitante NO puede modificar eventos', 'OK');
+exception
+  when insufficient_privilege then
+    insert into r (prueba, resultado, detalle) values ('El visitante NO puede modificar eventos', 'OK', 'bloqueado: ' || sqlerrm);
+  when others then
+    insert into r (prueba, resultado, detalle) values ('El visitante NO puede modificar eventos', 'OK', 'bloqueado: ' || sqlerrm);
 end $$;
 
 -- Reacciones (función pública reaccionar_testimonio)
@@ -274,15 +307,10 @@ exception when others then
   insert into r (prueba, resultado, detalle) values ('El editor puede aprobar un testimonio', 'FALLA', sqlerrm);
 end $$;
 
-insert into r (prueba, resultado, detalle)
-select 'El editor NO puede leer las peticiones de oración',
-  case when count(*) = 0 then 'OK' else 'FALLA' end, count(*) || ' visibles'
-from public.peticiones_oracion;
-
-insert into r (prueba, resultado, detalle)
-select 'El editor NO puede leer los mensajes de contacto',
-  case when count(*) = 0 then 'OK' else 'FALLA' end, count(*) || ' visibles'
-from public.mensajes_contacto;
+select pg_temp.sin_lectura('El editor NO puede leer las peticiones de oración',
+  'select count(*) from public.peticiones_oracion');
+select pg_temp.sin_lectura('El editor NO puede leer los mensajes de contacto',
+  'select count(*) from public.mensajes_contacto');
 
 insert into r (prueba, resultado, detalle)
 select 'El editor solo se ve a sí mismo en la lista de administradores',
@@ -293,8 +321,11 @@ do $$ begin
   update public.administradores set nombre = 'Cambiado por el editor' where usuario_id = 'aaaaaaaa-0000-0000-0000-000000000001';
   insert into r (prueba, resultado, detalle)
     values ('El editor NO puede cambiar a otros administradores', case when found then 'FALLA' else 'OK' end, case when found then 'cambió filas' else 'sin efecto' end);
-exception when others then
-  insert into r (prueba, resultado) values ('El editor NO puede cambiar a otros administradores', 'OK');
+exception
+  when insufficient_privilege then
+    insert into r (prueba, resultado, detalle) values ('El editor NO puede cambiar a otros administradores', 'OK', 'bloqueado: ' || sqlerrm);
+  when others then
+    insert into r (prueba, resultado, detalle) values ('El editor NO puede cambiar a otros administradores', 'OK', 'bloqueado: ' || sqlerrm);
 end $$;
 
 -- ===================================================== Equipo de oración
@@ -318,25 +349,26 @@ do $$ begin
   delete from public.peticiones_oracion where peticion = 'Peticion de prueba, por favor orar.';
   insert into r (prueba, resultado, detalle)
     values ('El equipo de oración NO puede borrar peticiones', case when found then 'FALLA' else 'OK' end, case when found then 'borró filas' else 'sin efecto' end);
-exception when others then
-  insert into r (prueba, resultado) values ('El equipo de oración NO puede borrar peticiones', 'OK');
+exception
+  when insufficient_privilege then
+    insert into r (prueba, resultado, detalle) values ('El equipo de oración NO puede borrar peticiones', 'OK', 'bloqueado: ' || sqlerrm);
+  when others then
+    insert into r (prueba, resultado, detalle) values ('El equipo de oración NO puede borrar peticiones', 'OK', 'bloqueado: ' || sqlerrm);
 end $$;
 
-insert into r (prueba, resultado, detalle)
-select 'El equipo de oración NO ve los eventos ocultos',
-  case when count(*) = 0 then 'OK' else 'FALLA' end, count(*) || ' visibles'
-from public.eventos where titulo = 'EV-OCULTO';
-
-insert into r (prueba, resultado, detalle)
-select 'El equipo de oración NO puede leer los mensajes de contacto',
-  case when count(*) = 0 then 'OK' else 'FALLA' end, count(*) || ' visibles'
-from public.mensajes_contacto;
+select pg_temp.sin_lectura('El equipo de oración NO ve los eventos ocultos',
+  'select count(*) from public.eventos where titulo = ''EV-OCULTO''');
+select pg_temp.sin_lectura('El equipo de oración NO puede leer los mensajes de contacto',
+  'select count(*) from public.mensajes_contacto');
 
 do $$ begin
   insert into public.eventos (titulo, fecha) values ('EV-ORACION', '2027-04-01');
   insert into r (prueba, resultado, detalle) values ('El equipo de oración NO puede crear eventos', 'FALLA', 'lo insertó');
-exception when others then
-  insert into r (prueba, resultado) values ('El equipo de oración NO puede crear eventos', 'OK');
+exception
+  when insufficient_privilege then
+    insert into r (prueba, resultado, detalle) values ('El equipo de oración NO puede crear eventos', 'OK', 'bloqueado: ' || sqlerrm);
+  when others then
+    insert into r (prueba, resultado, detalle) values ('El equipo de oración NO puede crear eventos', 'OK', 'bloqueado: ' || sqlerrm);
 end $$;
 
 -- ===================================================== Administrador
@@ -354,10 +386,15 @@ select 'El administrador ve los eventos ocultos',
   case when count(*) = 1 then 'OK' else 'FALLA' end, count(*) || ' visibles'
 from public.eventos where titulo = 'EV-OCULTO';
 
+-- Cuenta solo los administradores DE PRUEBA (la base puede tener administradores reales).
 insert into r (prueba, resultado, detalle)
-select 'El administrador ve a todos los administradores',
-  case when count(*) = 3 then 'OK' else 'FALLA' end, count(*) || ' visibles (debe ser 3)'
-from public.administradores;
+select 'El administrador ve a los tres administradores de prueba',
+  case when count(*) = 3 then 'OK' else 'FALLA' end, count(*) || ' de prueba (debe ser 3)'
+from public.administradores
+where usuario_id in (
+  'aaaaaaaa-0000-0000-0000-000000000001',
+  'bbbbbbbb-0000-0000-0000-000000000002',
+  'cccccccc-0000-0000-0000-000000000003');
 
 -- ===================================================== Resultado
 select pg_temp.salir();
