@@ -162,6 +162,7 @@ async function elegirTipo(clave) {
   $('[data-columnas]').hidden = Boolean(tipo.especial);
   $('[data-zona-textos]').hidden = !tipo.especial;
   if (tipo.especial) { await mostrarEditorTextos($('[data-zona-textos]')); return; }
+  if (tipo.preparar) await tipo.preparar(supabase); // por ejemplo, la lista de ministerios de «Fotos de ministerios»
   $('[data-zona-formulario]').hidden = Boolean(tipo.soloLectura);
   $('[data-titulo-lista]').textContent = tipo.soloLectura ? tipo.nombre : `${tipo.nombre} guardados`;
   prepararFormulario(null);
@@ -259,6 +260,7 @@ function crearCampo(campo, valor) {
   if (campo.minimo !== undefined) control.min = campo.minimo;
   if (campo.maximoNumero !== undefined) control.max = campo.maximoNumero;
   if (campo.patron) control.pattern = campo.patron;
+  if (campo.soloAlCrear && estado.editando) control.disabled = true; // no se cambia después de crearlo
 
   if (campo.tipo === 'casilla') control.checked = Boolean(valor);
   else if (valor !== undefined && valor !== null) control.value = campo.tipo === 'hora' ? String(valor).slice(0, 5) : String(valor);
@@ -312,6 +314,7 @@ async function guardar(e) {
     const datos = {};
     const imagenesAnteriores = [];
     for (const campo of tipo.campos) {
+      if (campo.soloAlCrear && estado.editando) continue;
       const control = formulario.elements[campo.nombre];
       if (campo.tipo === 'casilla') datos[campo.nombre] = control.checked;
       else if (campo.tipo === 'imagen') {
@@ -329,6 +332,7 @@ async function guardar(e) {
         datos[campo.nombre] = texto === '' ? null : (campo.tipo === 'numero' || campo.numero ? Number(texto) : texto);
       }
     }
+    if (tipo.antesDeGuardar) tipo.antesDeGuardar(datos, Boolean(estado.editando));
     mensaje(aviso, '', 'Guardando…');
     const consulta = estado.editando
       ? supabase.from(estado.tipo).update(datos).eq('id', estado.editando.id)
@@ -401,6 +405,7 @@ function alertaLista(texto) {
 function explicarError(error) {
   const codigo = error?.code ?? '';
   if (codigo === '42501' || /row-level security/i.test(error?.message ?? '')) return 'Tu rol no tiene permiso para hacer esto.';
+  if (codigo === '23505') return 'Ya existe uno con esa dirección corta. Escribe otra distinta.';
   if (codigo === '23514') return 'Algún dato no cumple las reglas (revisa largos, fechas y casillas obligatorias).';
   if (/payload too large|exceeded the maximum/i.test(error?.message ?? '')) return 'La foto es demasiado grande.';
   return 'No se pudo guardar. Revisa tu conexión e intenta de nuevo.';

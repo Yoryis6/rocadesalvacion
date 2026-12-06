@@ -33,12 +33,13 @@
       <li><a href="/agenda.html">Agenda</a></li>
       <li class="menu__grupo">
         <a href="/ministerios.html">Ministerios</a>
-        <ul class="submenu">
-          <li><a href="/ministerios/jovenes.html">Jóvenes</a></li>
-          <li><a href="/ministerios/damas.html">Damas</a></li>
-          <li><a href="/ministerios/caballeros.html">Caballeros</a></li>
-          <li><a href="/ministerios/ninos.html">Niños y escuela dominical</a></li>
-          <li><a href="/ministerios/servicio-social.html">Servicio social</a></li>
+        <!-- Se llena con los ministerios del panel (datos.js); estos enlaces quedan si no hay conexión -->
+        <ul class="submenu" data-lista="menu-ministerios">
+          <li><a href="/ministerio.html?m=jovenes">Jóvenes</a></li>
+          <li><a href="/ministerio.html?m=damas">Damas</a></li>
+          <li><a href="/ministerio.html?m=caballeros">Caballeros</a></li>
+          <li><a href="/ministerio.html?m=ninos">Niños y escuela dominical</a></li>
+          <li><a href="/ministerio.html?m=servicio-social">Servicio social</a></li>
         </ul>
       </li>
       <li><a href="/comunidad.html">Comunidad</a></li>

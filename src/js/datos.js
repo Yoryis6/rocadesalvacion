@@ -13,6 +13,10 @@ const pintores = {
   testimonios: { archivo: 'testimonios', clave: 'testimonios', pintar: tarjetaTestimonio, filtrar: vigentes },
   cumpleanos: { archivo: 'cumpleanos', clave: 'cumpleanos', pintar: tarjetaCumpleanos, filtrar: delMes },
   fotos: { archivo: 'fotos', clave: 'fotos', pintar: fotoGaleria, filtrar: delMinisterio },
+  // Ministerios desde el panel (6/12/2026): tarjetas del carrusel, submenú y opciones del formulario de testimonio
+  ministerios: { archivo: 'ministerios', clave: 'ministerios', pintar: tarjetaMinisterio },
+  'menu-ministerios': { archivo: 'ministerios', clave: 'ministerios', pintar: enlaceMinisterio },
+  'opciones-ministerios': { archivo: 'ministerios', clave: 'ministerios', pintar: opcionMinisterio },
 };
 
 export async function cargarContenido() {
@@ -36,6 +40,8 @@ async function pintarLista(contenedor) {
     lista = lista.slice(0, limite);
     if (contenedor.dataset.lista === 'predicas') return pintarPredicas(contenedor, lista);
     if (!lista.length) return vacio(contenedor);
+    // El formulario de testimonio conserva su primera opción («Ninguno») y lo que la persona ya eligió
+    if (contenedor.dataset.lista === 'opciones-ministerios') return pintarOpciones(contenedor, lista);
     contenedor.replaceChildren(...lista.map(tipo.pintar));
   } catch (error) {
     // Texto fijo como primer argumento: un texto armado con datos puede alterar el formato del mensaje
@@ -63,6 +69,8 @@ function imagenOProvisional(src, alt, etiqueta = 'Foto') {
   return caja;
 }
 function vacio(contenedor) {
+  // El submenú y las opciones del formulario conservan lo que trae el HTML si no hay datos
+  if (['menu-ministerios', 'opciones-ministerios'].includes(contenedor.dataset.lista)) return;
   contenedor.replaceChildren(el('p', 'meta', contenedor.dataset.vacio || 'Pronto publicaremos novedades aquí.'));
 }
 function fechaLocal(iso) { const [a, m, d] = iso.split('-').map(Number); return new Date(a, m - 1, d); }
@@ -184,6 +192,51 @@ function tarjetaCumpleanos(c) {
   datos.append(el('strong', '', c.nombre), el('span', '', `${c.dia} de ${new Date(2000, c.mes - 1).toLocaleDateString('es-CO', { month: 'long' })}`));
   t.append(el('span', 'inicial', c.nombre.charAt(0)), datos);
   return t;
+}
+
+// Ministerio (6/12/2026): la misma tarjeta vertical 4:5 de los eventos, para el mismo carrusel.
+// Toda la tarjeta lleva a la página del ministerio (como antes las tarjetas de ministerios).
+export const direccionMinisterio = (m) => `/ministerio.html?m=${encodeURIComponent(m.clave)}`;
+function tarjetaMinisterio(m) {
+  const t = el('article', 'tarjeta evento evento--ministerio');
+  let imagen;
+  if (m.imagen) {
+    imagen = el('div', 'tarjeta__imagen evento__imagen');
+    const foto = el('img');
+    foto.src = m.imagen; foto.alt = m.nombre; foto.loading = 'lazy'; foto.decoding = 'async';
+    const fondo = el('img', 'evento__fondo'); // la misma foto difuminada rellena los lados si no es 4:5
+    fondo.src = m.imagen; fondo.alt = ''; fondo.setAttribute('aria-hidden', 'true'); fondo.loading = 'lazy';
+    imagen.append(foto, fondo);
+  } else {
+    imagen = imagenOProvisional('', m.nombre, `Foto ${m.nombre.toLowerCase()}`);
+    imagen.classList.add('evento__imagen');
+  }
+  const enlace = el('a', 'tarjeta__enlace', m.nombre);
+  enlace.href = direccionMinisterio(m);
+  const titulo = el('h3');
+  titulo.append(enlace);
+  const cuerpo = el('div', 'tarjeta__cuerpo');
+  cuerpo.append(titulo);
+  if (m.reuniones) cuerpo.append(el('p', 'meta', m.reuniones));
+  if (m.lema) cuerpo.append(el('p', 'evento__descripcion', m.lema));
+  cuerpo.append(el('span', 'ministerio__flecha', 'Conocer →'));
+  t.append(imagen, cuerpo);
+  return t;
+}
+function enlaceMinisterio(m) {
+  const li = el('li');
+  const a = el('a', '', m.nombre);
+  a.href = direccionMinisterio(m);
+  li.append(a);
+  return li;
+}
+function opcionMinisterio(m) {
+  return new Option(m.nombre, m.nombre);
+}
+function pintarOpciones(select, lista) {
+  const elegido = select.value;
+  select.replaceChildren(select.options[0] ?? new Option('Ninguno', ''), ...lista.map(opcionMinisterio));
+  if ([...select.options].some((o) => o.value === elegido)) select.value = elegido;
 }
 
 // Foto de la galería: un botón que abre el visor (galeria.js)

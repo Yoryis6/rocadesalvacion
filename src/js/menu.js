@@ -27,7 +27,7 @@ export function iniciarMenu() {
   const ruta = normalizar(location.pathname);
   document.querySelectorAll('.menu a, .barra-movil a').forEach((a) => {
     const destino = normalizar(new URL(a.href).pathname);
-    const esActual = destino === ruta || (destino !== '/' && destino === '/ministerios' && ruta.startsWith('/ministerios/'));
+    const esActual = destino === ruta || (destino !== '/' && destino === '/ministerios' && (ruta.startsWith('/ministerios/') || ruta === '/ministerio'));
     if (esActual) a.setAttribute('aria-current', 'page');
   });
 }

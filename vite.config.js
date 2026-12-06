@@ -1,5 +1,6 @@
 // Configuración de Vite para el sitio de la Iglesia Roca de Salvación.
-// - Sitio de varias páginas: toma automáticamente todos los .html de la raíz y de /ministerios.
+// - Sitio de varias páginas: toma automáticamente todos los .html de la raíz y de /admin.
+//   Desde el 6/12/2026 cada ministerio usa la página única ministerio.html?m=clave (ya no hay carpeta /ministerios).
 // - Parciales: <!-- incluir:nombre --> se reemplaza por src/parciales/nombre.html
 //   (encabezado, pie y barra móvil se escriben una sola vez).
 import { defineConfig } from 'vite';
@@ -13,7 +14,7 @@ const carpetaParciales = resolve(raiz, 'src/parciales');
 // Busca las páginas .html en la raíz y en las subcarpetas indicadas
 function buscarPaginas() {
   const entradas = {};
-  const carpetas = ['.', 'ministerios', 'admin'];
+  const carpetas = ['.', 'admin'];
   for (const carpeta of carpetas) {
     for (const archivo of readdirSync(resolve(raiz, carpeta))) {
       if (!archivo.endsWith('.html')) continue;

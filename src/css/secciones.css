@@ -133,15 +133,16 @@ button.evento__imagen:focus-visible { outline: 3px solid var(--dorado); outline-
 .eventos-carrusel .evento__descripcion { display: none; }
 .evento__descripcion { color: var(--gris-niebla); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
 /* Agenda (carrusel desde el 6/12/2026): la descripción sí se ve, en 3 líneas como antes en la rejilla */
-.eventos-carrusel--agenda .evento__descripcion { display: -webkit-box; }
+.eventos-carrusel--agenda .evento__descripcion, .eventos-carrusel--ministerios .evento__descripcion { display: -webkit-box; }
 /* Agenda en computador: texto a la izquierda y carrusel a la derecha, como los testimonios.
    Así las tarjetas, con su descripción, caben completas bajo el menú sin achicarse. */
 @media (min-width: 1024px) {
-  .eventos-agenda-bloque { display: grid; grid-template-columns: minmax(220px, 1fr) auto; gap: var(--e-6); align-items: center; }
-  .eventos-agenda-bloque > .encabezado-seccion { margin-bottom: 0; }
+  .eventos-agenda-bloque, .ministerios-bloque { display: grid; grid-template-columns: minmax(220px, 1fr) auto; gap: var(--e-6); align-items: center; }
+  .eventos-agenda-bloque > .encabezado-seccion, .ministerios-bloque > .encabezado-seccion { margin-bottom: 0; }
 }
 @media (min-width: 1024px) and (min-height: 640px) {
-  [data-secciones-completas] .eventos-carrusel--agenda { --ancho-evento: clamp(240px, calc((100dvh - 400px) * 0.8), 320px); }
+  [data-secciones-completas] .eventos-carrusel--agenda,
+  [data-secciones-completas] .eventos-carrusel--ministerios { --ancho-evento: clamp(240px, calc((100dvh - 400px) * 0.8), 320px); }
 }
 
 .evento__fecha {
@@ -152,6 +153,11 @@ button.evento__imagen:focus-visible { outline: 3px solid var(--dorado); outline-
 .evento__fecha span { font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; }
 
 /* ---------- Ministerios ---------- */
+/* Tarjetas de ministerio en el carrusel (6/12/2026, pedido del usuario): las mismas tarjetas 4:5 de los eventos
+   de Agenda; toda la tarjeta lleva a la página del ministerio. */
+.evento--ministerio .provisional { place-items: start center; padding-top: var(--e-5); }
+.evento--ministerio .ministerio__flecha { margin-top: auto; }
+.evento--ministerio:hover .ministerio__flecha { transform: translateX(6px); }
 .ministerio .tarjeta__imagen { aspect-ratio: 3 / 4; }
 /* Mientras no hay foto, el aviso «Foto …» va arriba: centrado chocaba con el nombre del ministerio en celular */
 .ministerio .provisional { place-items: start center; padding-top: var(--e-5); }
@@ -491,6 +497,8 @@ a.calendario__actividad-titulo { text-decoration: underline; text-underline-offs
      La primera sección llena lo que deja la cabecera (--alto-cabecera-pagina lo mide ajuste-secciones.js)
      y centra su contenido; sin la medida, mide según su contenido. */
   [data-secciones-completas] > .cabecera-pagina + .seccion { min-height: calc(100svh - var(--alto-cabecera-pagina, 100svh)); }
+  /* Excepción: una primera sección muy alta (el carrusel de Ministerios) ocupa su propia pantalla */
+  [data-secciones-completas] > .cabecera-pagina + .seccion--pantalla { min-height: calc(100svh - var(--alto-encabezado)); }
   /* Secciones oscuras con mucho contenido (prédicas, eventos, oración): menos relleno arriba y abajo
      para que quepan completas y centradas bajo el menú. Las claras conservan el suyo por el difuminado. */
   [data-secciones-completas] > .seccion:not(.seccion--clara) { padding-block: clamp(var(--e-6), 6svh, var(--e-8)); }

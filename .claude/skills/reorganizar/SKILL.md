@@ -11,7 +11,7 @@ Antes de nada, lee CLAUDE.md, sección 3 (reglas para no romper lo que ya funcio
    - Busca quién usa la función, clase o archivo antes de cambiarla. En PowerShell:
      ```powershell
      cd H:\PROYECTOS\rocadesalvacion
-     Select-String -Path *.html,ministerios\*.html,src\**\*,admin\**\* -Pattern "nombre"
+     Select-String -Path *.html,src\**\*,admin\**\* -Pattern "nombre"
      ```
      Revisa páginas, `src/js/`, `src/css/`, `src/parciales/`, `admin/` y `supabase/`.
    - No toques piezas compartidas (`.tarjeta`, `.rejilla`, `.boton`, `.contenedor`, `.seccion`, `data-aparecer`, `data-lista`) para arreglar una sola sección: usa la clase propia de esa sección (CLAUDE.md, sección 3, regla 3).

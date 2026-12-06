@@ -5,7 +5,7 @@
 -- Todo ocurre dentro de una transacción que se DESHACE al final: no deja datos de prueba.
 -- Resultado: una tabla con cada prueba y «OK» o «FALLA». Todas deben decir OK.
 --
--- Comprueba la seguridad de las migraciones 001 a 007 (supabase/migraciones):
+-- Comprueba la seguridad de las migraciones 001 a 008 (supabase/migraciones):
 --   qué puede y qué NO puede hacer un visitante sin sesión (anon) y cada rol del panel
 --   (administrador, editor, oracion). La guía completa está en docs/pruebas-seguridad.md.
 --
@@ -35,6 +35,11 @@ insert into public.eventos (titulo, fecha, publicado) values
   ('EV-OCULTO', '2027-01-02', false);
 
 insert into public.textos (clave, tipo, valor) values ('general.prueba', 'texto', 'Texto de prueba');
+
+-- Ministerios (migración 008): uno publicado y uno oculto
+insert into public.ministerios (clave, nombre, publicado) values
+  ('prueba-publicado', 'MIN-PUB', true),
+  ('prueba-oculto',    'MIN-OCULTO', false);
 
 insert into public.peticiones_oracion (nombre, peticion, autorizacion) values
   ('Persona', 'Peticion de prueba, por favor orar.', true);
@@ -247,6 +252,22 @@ exception
     insert into r (prueba, resultado, detalle) values ('El visitante NO puede modificar eventos', 'OK', 'bloqueado: ' || sqlerrm);
 end $$;
 
+-- Ministerios (migración 008)
+insert into r (prueba, resultado, detalle)
+select 'El visitante ve los ministerios publicados',
+  case when count(*) = 1 then 'OK' else 'FALLA' end, count(*) || ' visibles'
+from public.ministerios where nombre = 'MIN-PUB';
+
+select pg_temp.sin_lectura('El visitante NO ve los ministerios ocultos',
+  'select count(*) from public.ministerios where nombre = ''MIN-OCULTO''');
+
+do $$ begin
+  insert into public.ministerios (clave, nombre) values ('prueba-colado', 'MIN-COLADO');
+  insert into r (prueba, resultado, detalle) values ('El visitante NO puede crear ministerios', 'FALLA', 'lo insertó');
+exception when others then
+  insert into r (prueba, resultado, detalle) values ('El visitante NO puede crear ministerios', 'OK', 'bloqueado: ' || sqlerrm);
+end $$;
+
 -- Reacciones (función pública reaccionar_testimonio)
 do $$
 declare g integer;
@@ -297,6 +318,22 @@ do $$ begin
   insert into r (prueba, resultado) values ('El editor puede crear, cambiar y borrar eventos', 'OK');
 exception when others then
   insert into r (prueba, resultado, detalle) values ('El editor puede crear, cambiar y borrar eventos', 'FALLA', sqlerrm);
+end $$;
+
+insert into r (prueba, resultado, detalle)
+select 'El editor ve los ministerios ocultos',
+  case when count(*) = 1 then 'OK' else 'FALLA' end, count(*) || ' visibles'
+from public.ministerios where nombre = 'MIN-OCULTO';
+
+do $$ begin
+  insert into public.ministerios (clave, nombre) values ('prueba-editor', 'MIN-EDITOR');
+  update public.ministerios set lema = 'Lema de prueba' where clave = 'prueba-editor';
+  insert into public.fotos (ministerio, imagen) values ('prueba-editor', 'https://ejemplo.co/foto.webp');
+  delete from public.fotos where ministerio = 'prueba-editor';
+  delete from public.ministerios where clave = 'prueba-editor';
+  insert into r (prueba, resultado) values ('El editor puede crear, cambiar y borrar ministerios (y subir fotos a uno nuevo)', 'OK');
+exception when others then
+  insert into r (prueba, resultado, detalle) values ('El editor puede crear, cambiar y borrar ministerios (y subir fotos a uno nuevo)', 'FALLA', sqlerrm);
 end $$;
 
 do $$ begin
@@ -369,6 +406,13 @@ exception
     insert into r (prueba, resultado, detalle) values ('El equipo de oración NO puede crear eventos', 'OK', 'bloqueado: ' || sqlerrm);
   when others then
     insert into r (prueba, resultado, detalle) values ('El equipo de oración NO puede crear eventos', 'OK', 'bloqueado: ' || sqlerrm);
+end $$;
+
+do $$ begin
+  insert into public.ministerios (clave, nombre) values ('prueba-oracion', 'MIN-ORACION');
+  insert into r (prueba, resultado, detalle) values ('El equipo de oración NO puede crear ministerios', 'FALLA', 'lo insertó');
+exception when others then
+  insert into r (prueba, resultado, detalle) values ('El equipo de oración NO puede crear ministerios', 'OK', 'bloqueado: ' || sqlerrm);
 end $$;
 
 -- ===================================================== Administrador

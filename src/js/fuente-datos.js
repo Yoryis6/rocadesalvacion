@@ -34,6 +34,10 @@ const consultas = {
     pedir: () => supabase.from('cumpleanos').select('nombre, dia, mes').eq('publicado', true).order('mes').order('dia'),
     ajustar: (c) => c,
   },
+  ministerios: {
+    pedir: () => supabase.from('ministerios').select('clave, nombre, lema, reuniones, lider, lugar, imagen').eq('publicado', true).order('orden').order('nombre'),
+    ajustar: (m) => ({ ...m, lema: m.lema ?? '', reuniones: m.reuniones ?? '', lider: m.lider ?? '', lugar: m.lugar ?? '', imagen: m.imagen ?? '' }),
+  },
   fotos: {
     pedir: () => supabase.from('fotos').select('ministerio, imagen, descripcion').eq('publicado', true).order('creado', { ascending: false }).limit(200),
     ajustar: (f) => ({ ...f, descripcion: f.descripcion ?? '' }),

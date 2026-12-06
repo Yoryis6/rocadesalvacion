@@ -19,7 +19,7 @@ Requiere Node.js 22.22 o superior (`node -v` para revisar).
 
 ```text
 index.html, nosotros.html, ...   Páginas (cada .html nuevo en la raíz se publica solo)
-ministerios/                     Una página por ministerio
+ministerio.html                  Página única de cada ministerio (?m=clave, datos del panel)
 src/parciales/                   Encabezado, pie y barra móvil (se escriben una sola vez)
 src/css/variables.css            Colores, fuentes y espacios: cambiar aquí cambia todo el sitio
 src/css/base.css                 Reinicio y utilidades

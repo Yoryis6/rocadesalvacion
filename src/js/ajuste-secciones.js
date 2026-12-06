@@ -7,6 +7,7 @@
 // el primer destino es la portada del inicio o la cabecera de cada página interna (decisión del usuario, 5/12/2026).
 // En las páginas internas la primera sección comparte la primera pantalla con la cabecera, así que no es destino:
 // si lo fuera, quedaría arriba sola y con media sección siguiente debajo (revisión de diseño, 6/12/2026).
+// Excepción: .seccion--pantalla (como el carrusel de Ministerios) es tan alta que ocupa su propia pantalla.
 
 const ESPERA_MS = 180;      // tiempo sin desplazarse para considerar que el usuario se detuvo
 const DISTANCIA = 0.35;     // en la dirección del movimiento: hasta 35 % de la pantalla
@@ -18,7 +19,7 @@ export function iniciarAjusteSecciones(lenis) {
   if (!lenis || !contenedor) return;
 
   const secciones = [document.querySelector('.portada, .cabecera-pagina'), ...contenedor.querySelectorAll(':scope > .seccion, :scope > .versiculo')]
-    .filter((s) => s && !s.matches('.cabecera-pagina + .seccion'));
+    .filter((s) => s && !s.matches('.cabecera-pagina + .seccion:not(.seccion--pantalla)'));
   let temporizador = null;
   let ajustando = false;
   let direccion = 1;

@@ -7,7 +7,7 @@ Sitio web oficial de la Iglesia Cristiana Roca de Salvación (Barranquilla). Inf
 
 ## Cómo está hecho
 - Stack: HTML + CSS + JavaScript puro con **Vite 8** (servidor y compilador). Sitio de varias páginas. Librerías instaladas por npm: GSAP 3 + ScrollTrigger, Lenis y fuentes con @fontsource. Sin React, Tailwind ni CDN (ver CSP). Node.js 22.22 o superior.
-- Páginas: 16 páginas públicas (`*.html` y `ministerios/*.html`); el panel administrativo `admin/index.html` (`/admin`) es privado (fuera de buscadores: `robots.txt` lo excluye y lleva `<meta name="robots" content="noindex, nofollow">`).
+- Páginas: 12 páginas públicas (`*.html`; cada ministerio usa `ministerio.html?m=clave`); el panel administrativo `admin/index.html` (`/admin`) es privado (fuera de buscadores: `robots.txt` lo excluye y lleva `<meta name="robots" content="noindex, nofollow">`).
 - Código propio: `src/js/` · Estilos: `src/css/` · Parciales: `src/parciales/` · Datos públicos de respaldo: `public/data/` · Imágenes: `public/img/`.
 - Archivos que no se editan a mano: los que lista `.claude/hooks/proteger.py` — `CUENTAS*.md` y `.env` (ni se leen), `dist/`, `logos/`, los `.docx` y las migraciones ya aplicadas de `supabase/migraciones/`.
 
@@ -19,4 +19,4 @@ Sitio web oficial de la Iglesia Cristiana Roca de Salvación (Barranquilla). Inf
 - Tablas principales (esquema `public`): `administradores`, `servicios`, `eventos`, `predicas`, `testimonios`, `cumpleanos`, `fotos`, `peticiones_oracion`, `mensajes_contacto`, `textos`. Fotos en el bucket `imagenes`.
 - Roles del panel (columna `rol` de `administradores`): `administrador` (todo), `editor` (contenido del sitio) y `oracion` (solo peticiones de oración). El público no tiene cuenta: solo lee lo publicado y envía oración, contacto y testimonios (quedan sin aprobar).
 - Seguridad: RLS en todas las tablas; los permisos los hace cumplir la base de datos, no la página. Pruebas en `supabase/tests/permisos.sql` y guía completa en `docs/pruebas-seguridad.md`.
-- Migraciones en `supabase/migraciones/` (en orden, 001 a 007; cómo aplicarlas en `supabase/LEEME.md`). Una nueva por cada cambio; las aplicadas no se tocan.
+- Migraciones en `supabase/migraciones/` (en orden, 001 a 008; cómo aplicarlas en `supabase/LEEME.md`). Una nueva por cada cambio; las aplicadas no se tocan.

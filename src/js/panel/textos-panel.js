@@ -8,11 +8,11 @@ import { supabase } from '../supabase.js';
 import { subirImagen, borrarImagen } from './imagenes.js';
 import { avisarCambio } from '../cambios.js';
 
-// Orden de lectura: las páginas de cada ministerio van primero para que su texto sea el «original»
+// Los datos de cada ministerio (nombre, lema, reuniones, líder, lugar y foto) ya no van aquí:
+// se cambian en la opción «Ministerios» del panel (6/12/2026). Aquí queda la página única ministerio.html.
 const PAGINAS = [
   '/index.html', '/nosotros.html', '/predicas.html', '/agenda.html',
-  '/ministerios/jovenes.html', '/ministerios/damas.html', '/ministerios/caballeros.html',
-  '/ministerios/ninos.html', '/ministerios/servicio-social.html', '/ministerios.html',
+  '/ministerios.html', '/ministerio.html',
   '/comunidad.html', '/oracion.html', '/ofrendas.html', '/contacto.html',
   '/politica-de-datos.html', '/404.html',
 ];
@@ -25,6 +25,7 @@ const GRUPOS = {
   predicas: 'Prédicas',
   agenda: 'Agenda',
   ministerios: 'Ministerios',
+  ministerio: 'Página de cada ministerio',
   comunidad: 'Comunidad',
   oracion: 'Oración',
   ofrendas: 'Ofrendas',
@@ -44,8 +45,7 @@ const SECCIONES = {
   'nosotros.pastores': 'Nuestros pastores', 'nosotros.historia': 'Historia y declaración de fe',
   'predicas.vivo': 'Transmisión en vivo', 'predicas.archivo': 'Prédicas anteriores',
   'agenda.horarios': 'Horarios', 'agenda.eventos': 'Eventos', 'agenda.calendario': 'Calendario mensual',
-  'ministerios.jovenes': 'Jóvenes', 'ministerios.damas': 'Damas', 'ministerios.caballeros': 'Caballeros',
-  'ministerios.ninos': 'Niños y escuela dominical', 'ministerios.servicio-social': 'Servicio social',
+  'ministerio.galeria': 'Galería',
   'comunidad.testimonios': 'Testimonios', 'comunidad.cumpleanos': 'Cumpleaños', 'comunidad.comparte': 'Comparte tu testimonio',
   'contacto.llegar': '¿Cómo llegar?', 'ofrendas.proximamente': 'Próximamente', 'politica.texto': 'Texto de la política',
 };

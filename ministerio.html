@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ministerio · Iglesia Roca de Salvación</title>
+  <meta name="description" content="Conoce los ministerios de la Iglesia Roca de Salvación en Barranquilla: reuniones, líderes y fotos de cada uno.">
+  <meta name="theme-color" content="#0b1020">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_CO">
+  <meta property="og:title" content="Ministerios · Iglesia Roca de Salvación">
+  <meta property="og:description" content="Conoce los ministerios de la Iglesia Roca de Salvación en Barranquilla.">
+  <meta property="og:image" content="/img/compartir.jpg">
+  <script type="module" src="/src/js/main.js"></script>
+</head>
+<body>
+  <!-- incluir:encabezado -->
+
+  <!-- Página única de cada ministerio (6/12/2026): /ministerio.html?m=clave.
+       Los datos salen del panel (tabla «ministerios»); los pinta src/js/ministerio.js. -->
+  <main id="contenido" data-secciones-completas data-pagina-ministerio>
+    <section class="cabecera-pagina">
+      <div class="contenedor">
+        <ol class="migas" aria-label="Ruta">
+          <li><a href="/index.html">Inicio</a></li>
+          <li><a href="/ministerios.html">Ministerios</a></li>
+          <li aria-current="page" data-ministerio-campo="nombre">Ministerio</li>
+        </ol>
+        <span class="etiqueta">Ministerio</span>
+        <h1 data-ministerio-campo="nombre">Cargando…</h1>
+        <p data-ministerio-campo="lema"></p>
+      </div>
+    </section>
+
+    <section class="seccion" data-ministerio-datos>
+      <div class="contenedor rejilla rejilla--3" data-aparecer-grupo>
+        <article class="tarjeta"><div class="tarjeta__cuerpo"><span class="etiqueta">Reuniones</span><p data-ministerio-campo="reuniones">[Por confirmar]</p></div></article>
+        <article class="tarjeta"><div class="tarjeta__cuerpo"><span class="etiqueta">Líder</span><p data-ministerio-campo="lider">[Por confirmar]</p></div></article>
+        <article class="tarjeta"><div class="tarjeta__cuerpo"><span class="etiqueta">Lugar</span><p data-ministerio-campo="lugar">[Por confirmar]</p></div></article>
+      </div>
+      <div class="contenedor ministerio-no-encontrado" data-ministerio-no-encontrado hidden>
+        <div class="en-construccion">
+          <h2>No encontramos este ministerio</h2>
+          <p>Puede que haya cambiado de nombre o que ya no esté publicado.</p>
+          <a class="boton boton--dorado" href="/ministerios.html">Ver todos los ministerios</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="seccion seccion--clara" aria-labelledby="titulo-galeria" data-ministerio-galeria>
+      <div class="contenedor">
+        <div class="encabezado-seccion" data-aparecer>
+          <span class="etiqueta" data-texto="ministerio.galeria.etiqueta">Galería</span>
+          <h2 id="titulo-galeria"><span data-texto="ministerio.galeria.titulo">Galería y actividades de</span> <span data-ministerio-campo="nombre-minuscula">este ministerio</span></h2>
+          <p data-texto="ministerio.galeria.texto">Momentos que vivimos juntos como familia. Toca una foto para verla en grande.</p>
+        </div>
+        <div class="galeria" data-lista="fotos" data-ministerio="" data-aparecer-grupo data-vacio="Pronto compartiremos aquí las fotos de este ministerio."></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- incluir:pie -->
+  <!-- incluir:barra-movil -->
+</body>
+</html>

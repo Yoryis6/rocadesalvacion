@@ -20,6 +20,7 @@ import { escucharCambios } from './cambios.js';
 import { iniciarGaleria } from './galeria.js';
 import { iniciarTestimonios } from './testimonios.js';
 import { iniciarCalendario, actualizarCalendario } from './calendario.js';
+import { prepararPaginaMinisterio, actualizarPaginaMinisterio } from './ministerio.js';
 
 document.documentElement.classList.add('js');
 
@@ -27,12 +28,14 @@ iniciarMenu();
 iniciarContador();
 iniciarFormularios();
 // Lo que se cambia en el panel aparece al instante en las páginas abiertas, sin recargar
-escucharCambios((tabla) => (tabla === 'textos' ? cargarTextos() : recargar(tabla).then(() => actualizarCalendario(tabla))));
+escucharCambios((tabla) => (tabla === 'textos' ? cargarTextos() : recargar(tabla).then(() => { actualizarCalendario(tabla); actualizarPaginaMinisterio(tabla); })));
 iniciarGaleria();
 iniciarTestimonios();
 iniciarCarruseles();
 medirCabecera();
 iniciarCalendario();
+prepararPaginaMinisterio();
+actualizarPaginaMinisterio();
 
 // Primero se carga el contenido dinámico (listas y textos del panel) y después se preparan
 // las animaciones, así las tarjetas nuevas y el título de la portada salen con su texto final.

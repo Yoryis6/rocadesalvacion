@@ -49,20 +49,21 @@ El proyecto ya está configurado (sección 2). No vuelvas a preguntar lo que ya 
 ### 2.3 Estructura del código
 
 ```text
-*.html y ministerios/*.html   Páginas. Cada .html nuevo en la raíz o en ministerios/ se compila solo (vite.config.js)
+*.html                        Páginas (12). Cada .html nuevo en la raíz se compila solo (vite.config.js). Cada ministerio usa ministerio.html?m=clave
 src/parciales/                Encabezado, pie y barra móvil. Se insertan con <!-- incluir:nombre -->
 src/css/variables.css         Colores, fuentes, espacios
 src/css/base.css              Reinicio y utilidades
 src/css/componentes.css       Piezas compartidas: botones, tarjetas, menú, formularios, pie, barra móvil
 src/css/secciones.css         Secciones de páginas (portada, eventos, prédicas, etc.)
 src/js/main.js                Punto de entrada (importa fuentes, CSS y módulos)
-src/js/datos.js               Pinta las listas data-lista="horarios|eventos|predicas|testimonios|cumpleanos|fotos"
+src/js/datos.js               Pinta las listas data-lista="horarios|eventos|predicas|testimonios|cumpleanos|fotos|ministerios|menu-ministerios|opciones-ministerios"
 src/js/contador.js            Próximo servicio y aviso «En vivo» (lee servicios.json)
 src/js/desplazamiento.js      Lenis + animaciones GSAP (data-aparecer, data-aparecer-grupo, data-numero)
 src/js/testimonios.js         Carrusel de testimonios (rota cada 6 s, puntos, flechas, deslizar) y reacciones sin cuenta
 src/js/galeria.js             Visor de fotos de la galería de cada ministerio (X, Esc, flechas, deslizar)
 src/js/carrusel.js            Carrusel de eventos del inicio (cada 6 s) y de Agenda (cada 8 s, data-intervalo): 2 tarjetas a la vez (1 en celular) que rotan con giro 3D
 src/js/calendario.js          Calendario mensual de Agenda: servicios de cada semana, eventos y prédicas por día
+src/js/ministerio.js          Página única de cada ministerio (ministerio.html?m=clave): datos del panel y su galería
 src/js/ajuste-secciones.js    Ajuste automático a secciones al desplazar (todas las páginas, solo computador)
 src/js/menu.js                Menú fijo, menú móvil y página activa
 src/js/formularios.js         Formularios públicos (oración, contacto y testimonio): validan y guardan en Supabase
@@ -97,7 +98,7 @@ docs/pruebas-seguridad.md     Guía de pruebas de seguridad: base de datos, nave
   - Para un servicio externo nuevo (Supabase, mapa de Google, video de Facebook): agregarlo a la CSP en **los dos** archivos y avisar al usuario.
 - Contenido dinámico: **siempre `textContent`**, nunca `innerHTML` con datos.
 - **Todo texto, enlace o foto fija nueva** que se agregue a una página lleva su clave para que se pueda cambiar desde el panel:
-  - `data-texto="pagina.seccion.campo"` (textos), `data-enlace="general.facebook"` (direcciones), `data-imagen="ministerios.jovenes.foto"` (en el recuadro `.provisional`).
+  - `data-texto="pagina.seccion.campo"` (textos), `data-enlace="general.facebook"` (direcciones), `data-imagen="nosotros.pastores.pastor-foto"` (en el recuadro `.provisional`). Los datos de cada ministerio no van aquí: tienen su propia opción «Ministerios» en el panel.
   - Claves en minúsculas, sin tildes, separadas por puntos; las repetidas en varias páginas (dirección, Facebook, ministerios) usan la misma clave.
   - El panel las encuentra solo (no hay lista aparte). Si el texto mezcla partes (como el título del cierre), cada parte va en su propio `<span>`.
   - No llevan clave: menú, migas, etiquetas de formularios, casillas de autorización ni textos que pinta el JavaScript.
@@ -116,7 +117,7 @@ docs/pruebas-seguridad.md     Guía de pruebas de seguridad: base de datos, nave
 2. **Cambiar solo lo pedido.** No «mejores» otras partes de paso, no renombres clases, no reordenes código que no se pidió.
 3. **No tocar piezas compartidas para arreglar una sección.** Clases como `.tarjeta`, `.rejilla`, `.boton`, `.contenedor`, `.seccion`, `.etiqueta` y los atributos `data-aparecer`, `data-lista` se usan en muchas páginas. Para cambiar una sola sección, crea o usa una regla con la clase propia de esa sección (ejemplo: `.evento`, `.carrusel`). Antes de tocar una pieza compartida, busca dónde se usa:
    ```powershell
-   Select-String -Path *.html,ministerios\*.html,src\**\* -Pattern "tarjeta"
+   Select-String -Path *.html,src\**\* -Pattern "tarjeta"
    ```
 4. **No volver a poner lo que el usuario pidió quitar** (ver sección 3.2).
 5. **Verificar después de cada cambio**, en este orden:
@@ -141,6 +142,7 @@ docs/pruebas-seguridad.md     Guía de pruebas de seguridad: base de datos, nave
 - [ ] Próximos eventos: ver decisiones del 3/12/2026 y del 5/12/2026 en 3.2 (2 tarjetas verticales 4:5 que rotan con giro 3D, completas con sus controles en la pantalla de 1903 × 911 y de 1366 × 768; la imagen se abre en grande; sin desplazamiento lateral en celular). En Agenda, el mismo carrusel rota cada 8 s, con la descripción visible y el texto a la izquierda en computador.
 - [ ] Prédicas: destacada a la izquierda y lista a la derecha; en celular, una debajo de otra.
 - [ ] Calendario de Agenda: abre en el mes actual con hoy marcado; flechas y «Hoy» cambian de mes (3 atrás, 12 adelante); tocar un día muestra su detalle; en celular, lista de los días con actividades; el mes cabe completo en 1903 × 911 y 1366 × 768.
+- [ ] Ministerios (Inicio y Ministerios): tarjetas 4:5 del panel que rotan cada 8 s como las de Agenda; toda la tarjeta lleva a `/ministerio.html?m=clave`; el submenú y el formulario de testimonio muestran los ministerios del panel; una clave que no existe muestra «No encontramos este ministerio».
 - [ ] Testimonios, cumpleaños y tarjetas de ministerios se llenan (no quedan vacíos). La galería de cada ministerio muestra sus fotos o el aviso «Pronto compartiremos…»; el visor abre, pasa de foto y cierra con la X y con `Esc`.
 - [ ] Testimonios (Inicio y Comunidad): una tarjeta visible, rota sola cada 6 s, puntos y flechas funcionan; tocarla la abre en grande y al cerrarla sigue rotando; las reacciones suman y se quitan; sin desplazamiento lateral en celular.
 - [ ] Formularios (oración, contacto, testimonio): no se envían sin la casilla de autorización; muestran el mensaje de estado. Un testimonio enviado no aparece en el sitio hasta aprobarlo en el panel y llegar su fecha de salida (fila de 2 días; «Publicar ahora» lo adelanta).
@@ -219,6 +221,10 @@ docs/pruebas-seguridad.md     Guía de pruebas de seguridad: base de datos, nave
   - **Computador:** texto, leyenda y detalle del día a la izquierda; el mes a la derecha, de lunes a domingo, con hoy en dorado. Cada casilla muestra hasta 2 nombres y «+N más»; tocar un día muestra hora, lugar y descripción (las prédicas abren su video de Facebook). Flechas, botón «Hoy» y rango de 3 meses atrás a 12 adelante.
   - **Tableta:** una columna (mes y debajo el detalle). **Celular:** lista de los días del mes con actividades, desde hoy.
   - Los eventos pasados no aparecen (la base de datos solo entrega los próximos).
+- 6/12/2026, **ministerios desde el panel** (pedido del usuario):
+  - Nueva opción **«Ministerios»** en el panel: nombre, dirección corta (se arma sola con el nombre y no se cambia después), frase, reuniones, líder, lugar, foto 4:5, orden y «Mostrar en el sitio». Los **5 de siempre pasaron al panel** (migración 008, con lo que ya se hubiera cambiado en «Textos y fotos de las páginas»).
+  - **Una sola página para todos**: `/ministerio.html?m=clave` (decisión del usuario). Se borraron las 5 páginas fijas de `ministerios/`; el submenú, las tarjetas y el formulario de testimonio usan la lista del panel. «Fotos de ministerios» ofrece los ministerios de la base de datos.
+  - **Tarjetas como las de Agenda** (pedido del usuario): en Inicio («Encuentra tu lugar») y en Ministerios, tarjetas verticales 4:5 que **rotan cada 8 s con giro 3D**, texto a la izquierda en computador. Toda la tarjeta lleva a la página del ministerio. En la página Ministerios, el carrusel ocupa su propia pantalla (`.seccion--pantalla`) porque no cabe junto a la cabecera.
 - 5/12/2026: el botón Borrar del panel pide confirmación con **«¿Estás seguro?»** (pedido del usuario); se toca otra vez para borrar.
 - 4/12/2026, **estadísticas de visitas**: se dejan para la publicación. Irán en el panel como sección «Visitas» **solo de consulta**, con Vercel Web Analytics leído por una función protegida en Vercel (la clave de Vercel nunca va en la página).
 - 4/12/2026: en `console.error`, `console.log` y similares, el primer argumento siempre es un texto fijo; los datos van como argumentos aparte (regla de seguridad del análisis de código).
@@ -260,7 +266,7 @@ docs/pruebas-seguridad.md     Guía de pruebas de seguridad: base de datos, nave
 3. Fotos autorizadas: alabanza, ministerios, pastores, fachada. Video de portada de 10 a 15 s sin sonido (opcional).
 4. Reemplazar los **datos de ejemplo** de `public/data/` (eventos, prédicas, testimonios, cumpleaños).
 5. Calendario mensual en Agenda: hecho (6/12/2026). Galería por ministerio: hecha (5/12/2026).
-6. Panel administrativo: funcionando (4/12/2026) con migraciones 001 a 007 (pruebas de permisos: 40 OK, 5/12/2026). Falta: poner la clave pública en Vercel al publicar y agregar ministerios nuevos desde el panel (hoy los cinco ministerios tienen página fija). «Comparte tu testimonio»: hecho (5/12/2026).
+6. Panel administrativo: funcionando (4/12/2026) con migraciones 001 a 008 (pruebas de permisos: 40 OK el 5/12/2026; con la 008 se suman 7 pruebas de ministerios). Ministerios desde el panel: hecho (6/12/2026). Falta: poner la clave pública en Vercel al publicar. «Comparte tu testimonio»: hecho (5/12/2026).
 7. Medios de ofrendas (decisión de los pastores).
 8. Repositorio en GitHub: hecho (3/12/2026). Publicar **solo cuando el usuario apruebe el sitio**: dominio, publicación en Vercel, `sitemap.xml`, perfil de empresa en Google.
 9. Revisión del borrador de la política de datos (NIT, correo).
@@ -321,6 +327,6 @@ Al final, fuera de los agentes, una línea con lo que el usuario debe hacer (por
 |---|---|---|
 | 1. Estrategia y diseño | Hecha | Mapa, secciones, paleta y tipografías |
 | 2. Textos | Hecha | Borrador con datos de ejemplo |
-| 3. Implementación | En curso | Plantilla base, 16 páginas y panel conectado a Supabase hechos; faltan datos reales y ministerios nuevos desde el panel |
+| 3. Implementación | En curso | Plantilla base, 12 páginas (una sola para todos los ministerios) y panel conectado a Supabase hechos; faltan datos reales |
 | 4. Revisión móvil y pruebas | En curso | Revisión automática de las 16 páginas en 4 anchos sin fallos (6/12/2026); falta la revisión en celulares reales |
 | 5. Buscadores y lanzamiento | Pendiente | |

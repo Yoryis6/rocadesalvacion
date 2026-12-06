@@ -10,7 +10,7 @@ import { supabase } from './supabase.js';
 
 const CANAL = 'cambios-del-sitio';
 const EVENTO = 'cambio';
-export const TABLAS_PUBLICAS = ['eventos', 'predicas', 'servicios', 'testimonios', 'cumpleanos', 'fotos', 'textos'];
+export const TABLAS_PUBLICAS = ['eventos', 'predicas', 'servicios', 'testimonios', 'cumpleanos', 'fotos', 'textos', 'ministerios'];
 
 let canal = null;
 const obtenerCanal = () => (canal ??= supabase.channel(CANAL));

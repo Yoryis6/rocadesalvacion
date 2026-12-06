@@ -1,0 +1,10 @@
+{
+  "_nota": "MINISTERIOS DE EJEMPLO (respaldo si la base de datos no responde). clave: va en la dirección /ministerio.html?m=clave y une las fotos de la galería. imagen: vacío para imagen provisional.",
+  "ministerios": [
+    { "clave": "jovenes", "nombre": "Jóvenes", "lema": "Una generación apasionada por Jesús.", "reuniones": "", "lider": "", "lugar": "", "imagen": "" },
+    { "clave": "damas", "nombre": "Damas", "lema": "Mujeres de fe, oración y propósito.", "reuniones": "", "lider": "", "lugar": "", "imagen": "" },
+    { "clave": "caballeros", "nombre": "Caballeros", "lema": "Hombres firmes que lideran con amor.", "reuniones": "", "lider": "", "lugar": "", "imagen": "" },
+    { "clave": "ninos", "nombre": "Niños y escuela dominical", "lema": "Niños que crecen en la Palabra con alegría.", "reuniones": "", "lider": "", "lugar": "", "imagen": "" },
+    { "clave": "servicio-social", "nombre": "Servicio social", "lema": "Fe en acción: esperanza para nuestro barrio.", "reuniones": "", "lider": "", "lugar": "", "imagen": "" }
+  ]
+}

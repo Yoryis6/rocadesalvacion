@@ -6,10 +6,19 @@
 
 export const DIAS = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
 export const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+// Opciones de «Fotos de ministerios». Al abrir esa opción se reemplazan por los ministerios de la base
+// de datos (también los ocultos), así los ministerios nuevos aparecen solos (6/12/2026).
+const GENERAL = ['general', 'General de la iglesia'];
 const MINISTERIOS = [
   ['jovenes', 'Jóvenes'], ['damas', 'Damas'], ['caballeros', 'Caballeros'],
-  ['ninos', 'Niños y escuela dominical'], ['servicio-social', 'Servicio social'], ['general', 'General de la iglesia'],
+  ['ninos', 'Niños y escuela dominical'], ['servicio-social', 'Servicio social'], GENERAL,
 ];
+
+// «Alabanza y adoración» → «alabanza-y-adoracion» (para la dirección /ministerio.html?m=…)
+export function claveDesdeNombre(nombre) {
+  return (nombre ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40).replace(/-+$/, '');
+}
 const CONTENIDO = ['administrador', 'editor'];
 
 const fechaLarga = (iso) => {
@@ -125,6 +134,30 @@ export const TIPOS = {
     resumen: (f) => [f.nombre, `${f.dia} de ${MESES[f.mes - 1]?.toLowerCase() ?? ''}`],
   },
 
+  ministerios: {
+    nombre: 'Ministerios',
+    roles: CONTENIDO,
+    orden: { columna: 'orden', ascendente: true },
+    visible: 'publicado',
+    campos: [
+      { nombre: 'nombre', etiqueta: 'Nombre del ministerio', tipo: 'texto', requerido: true, maximo: 60, ayuda: 'Ejemplo: Alabanza, Matrimonios, Intercesión.' },
+      { nombre: 'clave', etiqueta: 'Dirección corta (opcional: se arma sola con el nombre)', tipo: 'texto', maximo: 40, patron: '[a-z0-9]+(-[a-z0-9]+)*', soloAlCrear: true,
+        ayuda: 'Solo minúsculas, números y guiones. Va en la dirección de su página: /ministerio.html?m=alabanza. No se puede cambiar después, porque une las fotos de la galería.' },
+      { nombre: 'lema', etiqueta: 'Frase corta', tipo: 'texto', maximo: 160, ayuda: 'Ejemplo: Una generación apasionada por Jesús.' },
+      { nombre: 'reuniones', etiqueta: 'Día y hora de reunión', tipo: 'texto', maximo: 120, ayuda: 'Ejemplo: Sábados 5:00 p. m.' },
+      { nombre: 'lider', etiqueta: 'Líder', tipo: 'texto', maximo: 80 },
+      { nombre: 'lugar', etiqueta: 'Lugar de reunión', tipo: 'texto', maximo: 120 },
+      { nombre: 'imagen', etiqueta: 'Foto de la tarjeta', tipo: 'imagen', carpeta: 'ministerios',
+        ayuda: 'Se ve mejor vertical (4:5, por ejemplo 1080 × 1350). Solo fotos con autorización; de niños, con autorización escrita de sus padres.' },
+      { nombre: 'orden', etiqueta: 'Orden en la lista (1 sale primero)', tipo: 'numero', requerido: true, minimo: 1, maximoNumero: 99, inicial: 10 },
+      { nombre: 'publicado', etiqueta: 'Mostrar en el sitio', tipo: 'casilla', inicial: true },
+    ],
+    resumen: (f) => [f.nombre, f.lema ?? '', `Página: /ministerio.html?m=${f.clave} · orden ${f.orden}`],
+    miniatura: 'imagen',
+    // Si no se escribió la dirección corta, se arma con el nombre
+    antesDeGuardar: (datos, editando) => { if (!editando && !datos.clave) datos.clave = claveDesdeNombre(datos.nombre); },
+  },
+
   fotos: {
     nombre: 'Fotos de ministerios',
     roles: CONTENIDO,
@@ -139,6 +172,12 @@ export const TIPOS = {
     ],
     resumen: (f) => [MINISTERIOS.find(([v]) => v === f.ministerio)?.[1] ?? f.ministerio, f.descripcion || 'Sin descripción'],
     miniatura: 'imagen',
+    // Antes de mostrar el formulario: la lista de ministerios sale de la base de datos
+    preparar: async (supabase) => {
+      const { data, error } = await supabase.from('ministerios').select('clave, nombre').order('orden').order('nombre');
+      if (error || !data?.length) return; // si falla, quedan los cinco de siempre
+      MINISTERIOS.splice(0, MINISTERIOS.length, ...data.map((m) => [m.clave, m.nombre]), GENERAL);
+    },
   },
 
   // Pantalla especial (textos-panel.js): todos los textos, enlaces y fotos fijas de las páginas
