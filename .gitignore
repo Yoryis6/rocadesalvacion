@@ -10,6 +10,13 @@ dist/
 # Archivo personal con las cuentas y contraseñas del proyecto: nunca se sube ni lo lee Claude
 CUENTAS*.md
 
+# Ajustes locales del editor
+.vscode/
+
+# Caché de Python (hook .claude/hooks/proteger.py)
+__pycache__/
+*.pyc
+
 # Archivos del sistema y registros
 *.log
 .DS_Store

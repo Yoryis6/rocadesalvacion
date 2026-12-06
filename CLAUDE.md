@@ -80,6 +80,11 @@ src/js/panel/cuenta.js        Ojo para ver la contraseña, «Olvidé mi contrase
 src/css/panel.css             Estilos propios del panel
 supabase/migraciones/*.sql    Base de datos: tablas, seguridad por filas y permisos (aplicar en orden)
 supabase/LEEME.md             Cómo aplicar las migraciones y crear administradores
+supabase/tests/permisos.sql   Pruebas automáticas de permisos (RLS): lo que puede y no puede el visitante y cada rol del panel
+docs/pruebas-seguridad.md     Guía de pruebas de seguridad: base de datos, navegador, secretos y cabeceras
+.claude/hooks/proteger.py     Bloquea leer o editar archivos delicados: CUENTAS*.md y .env (ni leer), dist/, logos/, los .docx y las migraciones ya aplicadas
+.claude/skills/               Habilidades para Claude Code: publicar, reorganizar y revision-codigo
+.claude/arquitectura.md       Resumen de la arquitectura (la fuente completa es este CLAUDE.md)
 ```
 
 **Generador:** las páginas internas se crearon una vez con un generador. **Ya no se usa**: cada página se edita directamente.

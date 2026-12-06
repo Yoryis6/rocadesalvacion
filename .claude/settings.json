@@ -1,0 +1,26 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Edit(./.env)",
+      "Edit(./.env.*)",
+      "Read(./CUENTAS*.md)",
+      "Edit(./CUENTAS*.md)",
+      "Write(./CUENTAS*.md)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Read|Edit|MultiEdit|Write|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if python -c \"\" >/dev/null 2>&1; then P=python; else P=python3; fi; exec \"$P\" \"$CLAUDE_PROJECT_DIR/.claude/hooks/proteger.py\""
+          }
+        ]
+      }
+    ]
+  }
+}
