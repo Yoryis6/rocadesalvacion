@@ -13,7 +13,7 @@ El proyecto ya está configurado (sección 2). No vuelvas a preguntar lo que ya 
 ## 2. CONTEXTO DEL PROYECTO
 
 - **Nombre:** Sitio web oficial de la **Iglesia Cristiana Roca de Salvación**.
-- **Ubicación:** Barranquilla, barrio Carrizal. Dirección exacta: **pendiente**.
+- **Ubicación:** Cra 3C # 49C - 23, barrio Carrizal, Barranquilla, Atlántico (dato del usuario, 6/12/2026).
 - **Pastores:** Pastor **José Sarmiento** y Pastora **Sandra Martínez**. Aprueban la propuesta y todo texto institucional.
 - **Propósito:** informar horarios de servicios, prédicas, escuela dominical y eventos; acoger a visitantes nuevos; recibir peticiones de oración; mostrar ministerios, testimonios de milagros, cumpleaños y servicio social.
 - **Público:** congregación actual, visitantes nuevos de Barranquilla y familias que buscan iglesia. La mayoría entra desde el celular.
@@ -261,7 +261,7 @@ docs/pruebas-seguridad.md     Guía de pruebas de seguridad: base de datos, nave
 ## 5. PENDIENTES
 
 1. Datos de la iglesia:
-   - dirección exacta;
+   - dirección exacta: hecha (6/12/2026, Cra 3C # 49C - 23, Carrizal);
    - horarios reales (reemplazar `public/data/servicios.json`);
    - teléfono o WhatsApp;
    - logo en buena calidad si hay otra versión.
