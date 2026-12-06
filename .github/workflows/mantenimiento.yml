@@ -177,6 +177,7 @@ jobs:
     env:
       DB_URL: ${{ secrets.SUPABASE_DB_URL }}
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Verificar RLS, permisos de visitantes y políticas abiertas
         if: env.DB_URL != ''
         run: |
@@ -188,6 +189,18 @@ jobs:
           ABIERTAS=$(psql "$DB_URL" -X -t -A -c "select string_agg(tablename||'.'||policyname, ', ') from pg_policies where schemaname='public' and (qual='true' or with_check='true') and 'anon' = any(roles);")
           [ -z "$ABIERTAS" ] || echo "::warning::Políticas abiertas a visitantes, confirmar que sea intencional: $ABIERTAS"
           exit $falta
+      - name: Pruebas de permisos (supabase/tests/permisos.sql)
+        if: env.DB_URL != ''
+        run: |
+          psql "$DB_URL" -X -v ON_ERROR_STOP=1 -A -t -F '|' -f supabase/tests/permisos.sql > resultado.txt
+          cat resultado.txt
+          ok=$(grep -cE '^[0-9]+\|OK\|' resultado.txt || true)
+          falla=$(grep -cE '^[0-9]+\|FALLA\|' resultado.txt || true)
+          echo "### Permisos: $ok OK, $falla FALLA" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$falla" -gt 0 ] || [ "$ok" -eq 0 ]; then
+            echo "::error::Hay pruebas de permisos en FALLA (o no se ejecutó ninguna)"
+            exit 1
+          fi
 
   intrusion_activa:
     name: Prueba de intrusión activa (OWASP ZAP, manual)
