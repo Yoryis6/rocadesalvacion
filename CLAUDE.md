@@ -138,7 +138,7 @@ docs/pruebas-seguridad.md     Guía de pruebas de seguridad: base de datos, nave
 - [ ] `npm run verificar` sin errores.
 - [ ] Consola del navegador (F12) sin errores rojos en Inicio y en una página interna.
 - [ ] Menú fijo: fondo de vidrio al bajar; la página actual subrayada en dorado.
-- [ ] Menú móvil (≤ 1080 px): abre, cierra con la X, con `Esc` y al tocar un enlace.
+- [ ] Menú móvil (≤ 1080 px): abre, cierra con la X, con `Esc` y al tocar un enlace. **También después de bajar** (con el encabezado de vidrio): ocupa toda la pantalla y se ven todos los enlaces (falla del 9/12/2026: el `backdrop-filter` del encabezado lo encerraba en 72 px).
 - [ ] Barra inferior del celular (≤ 760 px) con Inicio, En vivo, Oración, Ofrendar; no tapa el contenido final.
 - [ ] Barra superior: «Próximo servicio · faltan …»; en celular el texto se corta con «…», no salta de línea.
 - [ ] Portada alineada a la izquierda y tarjetas de horarios visibles completas en la primera pantalla del computador.

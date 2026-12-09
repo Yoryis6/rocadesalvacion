@@ -93,6 +93,13 @@
     overflow-y: auto;
   }
   .menu.abierto { opacity: 1; visibility: visible; }
+  /* El reinicio «ul[class] { padding: 0 }» de base.css le ganaba al relleno del menú: los enlaces quedaban pegados al borde (9/12/2026) */
+  ul.menu { padding: var(--e-8) var(--e-5) var(--e-5); }
+  @media (max-height: 800px) { ul.menu { padding-top: var(--e-6); gap: 0; } }
+  /* Menú abierto después de bajar (9/12/2026, falla vista en celular): el vidrio del encabezado (backdrop-filter)
+     hace que el menú fijo se mida dentro del encabezado de 72 px y quede escondido hacia arriba. Con el menú
+     abierto se quita el vidrio (el menú ya tiene su propio fondo y difuminado). */
+  html.menu-abierto .encabezado.con-fondo { -webkit-backdrop-filter: none; backdrop-filter: none; transition: none; }
   .menu > li > a:not(.boton) { font-family: var(--fuente-titulos); font-size: 1.6rem; color: var(--blanco-hueso); padding: var(--e-2) 0; }
   .submenu { position: static; opacity: 1; visibility: visible; transform: none; background: none; border: 0; box-shadow: none; padding: 0 0 var(--e-2) var(--e-3); }
   .menu__acciones { margin: var(--e-4) 0 0; flex-direction: column; }
