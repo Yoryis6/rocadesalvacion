@@ -192,7 +192,8 @@ jobs:
           [ -z "$SIN_RLS" ] || { echo "::error::Tablas SIN RLS (cualquiera puede leerlas): $SIN_RLS"; falta=1; }
           ANON=$(psql "$DB_URL" -X -t -A -c "select string_agg(distinct table_name||':'||privilege_type, ', ') from information_schema.role_table_grants where table_schema='public' and grantee='anon' and privilege_type in ('TRUNCATE','DELETE','UPDATE');")
           [ -z "$ANON" ] || { echo "::error::Visitantes sin sesión con permisos peligrosos: $ANON"; falta=1; }
-          ABIERTAS=$(psql "$DB_URL" -X -t -A -c "select string_agg(tablename||'.'||policyname, ', ') from pg_policies where schemaname='public' and (qual='true' or with_check='true') and 'anon' = any(roles);")
+          ABIERTAS=$(psql "$DB_URL" -X -t -A -c "select string_agg(tablename||'.'||policyname, ', ') from pg_policies where schemaname='public' and (qual='true' or with_check='true') and 'anon' = any(roles) and not (tablename='textos' and policyname='leer textos');")
+          # «textos.leer textos» es abierta a propósito (los textos del sitio son públicos; prueba 5 de permisos.sql)
           [ -z "$ABIERTAS" ] || echo "::warning::Políticas abiertas a visitantes, confirmar que sea intencional: $ABIERTAS"
           exit $falta
       - name: Pruebas de permisos (supabase/tests/permisos.sql)
@@ -240,8 +241,10 @@ jobs:
       - name: Exportar y cifrar
         if: env.DB_URL != '' && env.CLAVE != ''
         run: |
-          npx --yes supabase@latest db dump --db-url "$DB_URL" -f esquema.sql
-          npx --yes supabase@latest db dump --db-url "$DB_URL" --data-only -f datos.sql
+          # Versión fija de la herramienta de Supabase (9/12/2026): con «@latest», la opción --db-url
+          # (desaparece en la versión 4) habría roto el respaldo sin aviso. Para actualizar, cambiar el número aquí.
+          npx --yes supabase@3.5.0 db dump --remote="$DB_URL" -f esquema.sql
+          npx --yes supabase@3.5.0 db dump --remote="$DB_URL" --data-only -f datos.sql
           tar -czf respaldo.tar.gz esquema.sql datos.sql
           gpg --batch --yes --pinentry-mode loopback --passphrase "$CLAVE" -c respaldo.tar.gz
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
