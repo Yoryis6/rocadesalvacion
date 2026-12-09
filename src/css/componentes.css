@@ -83,27 +83,51 @@
 .hamburguesa[aria-expanded='true'] .hamburguesa__linea:nth-child(3) { opacity: 0; }
 .hamburguesa[aria-expanded='true'] .hamburguesa__linea:nth-child(4) { transform: translateY(-7px) rotate(-45deg); }
 
+/* «Ver todos los ministerios» solo existe en el menú del celular (en computador «Ministerios» ya lleva ahí) */
+.menu .menu__grupo > a.submenu__todos { display: none; }
+
+/* Menú del celular y la tableta (9/12/2026, pedido del usuario): baja como una PERSIANA desde el encabezado,
+   semitransparente, con las opciones a la DERECHA, justo bajo el botón del menú. «Ministerios» se despliega
+   al tocarlo (menu.js) en vez de mostrar todos los ministerios de entrada. */
 @media (max-width: 1080px) {
   .hamburguesa { display: block; }
-  .menu {
-    position: fixed; inset: 0; z-index: 55; flex-direction: column; align-items: stretch; justify-content: center;
-    gap: var(--e-1); padding: var(--e-8) var(--e-5) var(--e-5);
-    background: rgb(11 16 32 / 0.97); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
-    opacity: 0; visibility: hidden; transition: opacity var(--transicion), visibility var(--transicion);
-    overflow-y: auto;
+  ul.menu {
+    position: absolute; top: 100%; z-index: 55;
+    right: max(var(--e-4), (100% - var(--ancho-contenedor)) / 2);
+    width: min(320px, 100% - 2 * var(--e-4));
+    max-height: calc(100dvh - var(--alto-encabezado) - 96px); overflow-y: auto; overscroll-behavior: contain;
+    flex-direction: column; align-items: stretch; gap: 0;
+    padding: var(--e-2) var(--e-4) var(--e-4);
+    background: rgb(11 16 32 / 0.8); -webkit-backdrop-filter: blur(16px) saturate(1.3); backdrop-filter: blur(16px) saturate(1.3);
+    border: 1px solid var(--azul-borde); border-top: 0; border-radius: 0 0 18px 18px; box-shadow: var(--sombra-tarjeta);
+    text-align: right;
+    /* Persiana: el recorte se abre de arriba hacia abajo */
+    clip-path: inset(0 0 100% 0); visibility: hidden;
+    transition: clip-path 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s linear 0.35s;
   }
-  .menu.abierto { opacity: 1; visibility: visible; }
-  /* El reinicio «ul[class] { padding: 0 }» de base.css le ganaba al relleno del menú: los enlaces quedaban pegados al borde (9/12/2026) */
-  ul.menu { padding: var(--e-8) var(--e-5) var(--e-5); }
-  @media (max-height: 800px) { ul.menu { padding-top: var(--e-6); gap: 0; } }
-  /* Menú abierto después de bajar (9/12/2026, falla vista en celular): el vidrio del encabezado (backdrop-filter)
-     hace que el menú fijo se mida dentro del encabezado de 72 px y quede escondido hacia arriba. Con el menú
-     abierto se quita el vidrio (el menú ya tiene su propio fondo y difuminado). */
-  html.menu-abierto .encabezado.con-fondo { -webkit-backdrop-filter: none; backdrop-filter: none; transition: none; }
-  .menu > li > a:not(.boton) { font-family: var(--fuente-titulos); font-size: 1.6rem; color: var(--blanco-hueso); padding: var(--e-2) 0; }
-  .submenu { position: static; opacity: 1; visibility: visible; transform: none; background: none; border: 0; box-shadow: none; padding: 0 0 var(--e-2) var(--e-3); }
-  .menu__acciones { margin: var(--e-4) 0 0; flex-direction: column; }
-  .menu__acciones .boton { min-height: 52px; font-size: 1rem; }
+  ul.menu.abierto { clip-path: inset(0 0 0 0); visibility: visible; transition: clip-path 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s; }
+  /* Con el menú abierto se quita el vidrio del encabezado: un difuminado dentro de otro no deja ver el fondo
+     difuminado del menú (y antes encerraba el menú en 72 px, falla del 9/12/2026) */
+  html.menu-abierto .encabezado.con-fondo { background: rgb(11 16 32 / 0.95); -webkit-backdrop-filter: none; backdrop-filter: none; transition: none; }
+  .menu > li > a:not(.boton) {
+    font-family: var(--fuente-titulos); font-size: 1.15rem; color: var(--blanco-hueso);
+    padding: 0.7rem 0; border-radius: 0; border-bottom: 1px solid var(--azul-borde);
+  }
+  .menu a[aria-current='page']:not(.boton) { box-shadow: none; color: var(--dorado); }
+  /* Ministerios: flecha que gira al desplegar */
+  .menu__grupo > a[aria-expanded]::after { content: '▾'; display: inline-block; margin-left: 0.5rem; color: var(--dorado); transition: transform var(--transicion); }
+  .menu__grupo > a[aria-expanded='true']::after { transform: rotate(180deg); }
+  .submenu {
+    position: static; min-width: 0; opacity: 1; visibility: visible; transform: none;
+    background: none; border: 0; border-radius: 0; box-shadow: none; padding: var(--e-1) 0;
+    display: none;
+  }
+  .menu__grupo:hover .submenu, .menu__grupo:focus-within .submenu { transform: none; }
+  .menu__grupo.desplegado .submenu, .menu .menu__grupo.desplegado > a.submenu__todos { display: block; }
+  .submenu a, .submenu__todos { padding: 0.5rem 0; border-radius: 0; font-size: 0.98rem; color: var(--gris-niebla); text-decoration: none; }
+  .menu .menu__grupo > a.submenu__todos { font-family: var(--fuente-texto); font-size: 0.98rem; color: var(--dorado); padding: 0.5rem 0 0.7rem; }
+  .menu__acciones { margin: var(--e-3) 0 0; flex-direction: column; gap: var(--e-2); }
+  .menu__acciones .boton { min-height: 48px; font-size: 1rem; }
 }
 
 /* ---------- Encabezado de sección ---------- */
