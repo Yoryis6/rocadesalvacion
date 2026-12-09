@@ -70,6 +70,10 @@ function origenDelSitio(texto) {
 const SITIO = origenDelSitio(process.env.SITIO_URL
   || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : ''));
 
+// Sitio en revisión (9/12/2026): con SITIO_PRIVADO=si (variable en Vercel) Google no lo indexa mientras
+// los pastores lo revisan con datos de ejemplo. Al lanzarlo, borrar la variable en Vercel y volver a publicar.
+const PRIVADO = process.env.SITIO_PRIVADO === 'si';
+
 // Páginas que no van en el sitemap ni llevan dirección canónica fija
 const SIN_SITEMAP = new Set(['404', 'admin/index', 'ministerio']);
 
@@ -91,6 +95,7 @@ function buscadores() {
           '<meta property="og:image:height" content="630">',
           '<meta property="og:image:alt" content="Iglesia Cristiana Roca de Salvación, Barranquilla">',
         ];
+        if (PRIVADO && !html.includes('name="robots"')) etiquetas.push('<meta name="robots" content="noindex, nofollow">');
         if (SITIO) {
           // WhatsApp y Facebook solo muestran la imagen si su dirección es completa
           html = html.replace('content="/img/compartir.jpg"', `content="${SITIO}/img/compartir.jpg"`);
@@ -118,10 +123,12 @@ function buscadores() {
     },
     // robots.txt y sitemap.xml se crean al compilar
     generateBundle() {
-      const robots = ['# Creado al compilar (vite.config.js, buscadores)', 'User-agent: *', 'Allow: /', 'Disallow: /admin/'];
-      if (SITIO) robots.push('', `Sitemap: ${SITIO}/sitemap.xml`);
+      const robots = PRIVADO
+        ? ['# Creado al compilar (vite.config.js, buscadores). Sitio en revisión: SITIO_PRIVADO=si', 'User-agent: *', 'Disallow: /']
+        : ['# Creado al compilar (vite.config.js, buscadores)', 'User-agent: *', 'Allow: /', 'Disallow: /admin/'];
+      if (SITIO && !PRIVADO) robots.push('', `Sitemap: ${SITIO}/sitemap.xml`);
       this.emitFile({ type: 'asset', fileName: 'robots.txt', source: `${robots.join('\n')}\n` });
-      if (!SITIO) return;
+      if (!SITIO || PRIVADO) return;
       const hoy = new Date().toISOString().slice(0, 10);
       const paginas = Object.keys(buscarPaginas()).filter((n) => !SIN_SITEMAP.has(n) && !n.startsWith('admin'))
         .sort((a, b) => (a === 'index' ? -1 : b === 'index' ? 1 : a.localeCompare(b)));
