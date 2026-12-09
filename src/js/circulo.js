@@ -10,6 +10,8 @@
 // - Gira solo cada pocos segundos; se detiene con el cursor encima y con «reducir movimiento».
 //   Flechas, puntos, teclado y deslizar. Tocar una tarjeta de los lados la trae al frente; la del frente abre el ministerio.
 // - La posición de cada franja se pone con element.style (CSSOM), permitido por la CSP.
+import { ROTACION } from './rotacion.js';
+
 const sinMovimiento = window.matchMedia('(prefers-reduced-motion: reduce)');
 const FRANJAS = 9;          // franjas por tarjeta: más franjas, curva más suave
 const SEPARACION = 0.1;     // espacio entre tarjetas, como fracción del ancho de una tarjeta
@@ -19,7 +21,7 @@ function prepararCirculo(marco) {
   const cilindro = marco.querySelector('[data-circulo-cilindro]');
   const controles = marco.querySelector('[data-circulo-controles]');
   const puntos = marco.querySelector('[data-circulo-puntos]');
-  const intervalo = Number(marco.dataset.intervalo) || 4500;
+  const intervalo = ROTACION;
   let tarjetas = [];
   let franjas = [];   // { nodo, tarjeta, angulo } (ángulo propio de la franja en el cilindro, en radianes)
   let radio = 300;

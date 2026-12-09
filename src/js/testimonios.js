@@ -1,7 +1,7 @@
 // Testimonios: carrusel que rota solo y reacciones («Gloria a Dios», «Aleluya», «Cristo Vive»).
 //
 // Carrusel (decisión del usuario, 5/12/2026, referencia casaroca.org): se ve una tarjeta a la vez,
-// cambia sola cada 6 segundos girando en 3D hacia la izquierda, con puntos y flechas abajo,
+// cambia sola cada ROTACION (rotacion.js, 5 s desde el 9/12/2026) girando en 3D hacia la izquierda, con puntos y flechas abajo,
 // y se puede deslizar en el celular. Se detiene mientras el cursor o el teclado están sobre él,
 // y no rota solo con «reducir movimiento».
 // Al tocar una tarjeta se abre en grande para leerla completa; al tocarla otra vez vuelve y sigue rotando.
@@ -9,8 +9,8 @@
 // Reacciones: sin cuenta. Cada navegador recuerda sus reacciones (localStorage) para poder quitarlas.
 // La base de datos solo cuenta reacciones de testimonios aprobados (función reaccionar_testimonio).
 import { supabase } from './supabase.js';
+import { ROTACION } from './rotacion.js';
 
-const INTERVALO = 6000;
 const GIRO = 700; // lo que dura el giro de una tarjeta (igual que en secciones.css)
 const MEMORIA = 'roca-reacciones';
 const sinMovimiento = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -49,7 +49,7 @@ function prepararCarrusel(marco) {
   function arrancar() {
     clearInterval(reloj);
     if (tarjetas.length < 2 || sinMovimiento.matches) return;
-    reloj = setInterval(() => { if (!pausado && !document.hidden && !marco.dataset.ampliado) siguiente(); }, INTERVALO);
+    reloj = setInterval(() => { if (!pausado && !document.hidden && !marco.dataset.ampliado) siguiente(); }, ROTACION);
   }
 
   // Marca las tarjetas cuyo texto no cabe completo (muestran «Toca para leer completo»)

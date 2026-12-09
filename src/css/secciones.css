@@ -365,7 +365,8 @@ button.evento__imagen:focus-visible { outline: 3px solid var(--dorado); outline-
 }
 .oracion-bloque p { color: #cfd3dc; margin-top: var(--e-3); }
 .oracion-bloque .formulario { background: var(--arena); color: var(--tinta-oscura); padding: var(--e-5); border-radius: var(--radio-tarjeta); }
-@media (max-width: 900px) { .oracion-bloque { grid-template-columns: 1fr; } }
+@media (max-width: 900px) { .oracion-bloque { grid-template-columns: minmax(0, 1fr); } .oracion-bloque > * { min-width: 0; } }
+@media (max-width: 560px) { .oracion-bloque { padding: var(--e-4); gap: var(--e-5); } .oracion-bloque .formulario { padding: var(--e-4); } }
 
 /* ---------- Comparte tu testimonio (Inicio; antes en Comunidad) ---------- */
 .comparte {
@@ -389,7 +390,10 @@ button.evento__imagen:focus-visible { outline: 3px solid var(--dorado); outline-
   [data-secciones-completas] .comparte .formulario > :nth-child(n + 3) { grid-column: 1 / -1; }
   [data-secciones-completas] .comparte textarea { min-height: 84px; }
 }
-@media (max-width: 900px) { .comparte { grid-template-columns: 1fr; } }
+/* Una columna en celular y tableta. minmax(0, 1fr) y min-width: 0: sin esto la columna crecía al ancho
+   mínimo del formulario y la tarjeta blanca se salía del recuadro (9/12/2026, visto en un celular de 360 px) */
+@media (max-width: 900px) { .comparte { grid-template-columns: minmax(0, 1fr); } .comparte > * { min-width: 0; } }
+@media (max-width: 560px) { .comparte { padding: var(--e-4); gap: var(--e-5); } .comparte .formulario { padding: var(--e-4); } }
 
 /* ---------- Cumpleaños ---------- */
 .cumpleanos { display: flex; flex-wrap: wrap; gap: var(--e-3); }

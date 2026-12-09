@@ -1,12 +1,13 @@
 // Carrusel de eventos del inicio (decisión del usuario, 5/12/2026) y de Agenda (6/12/2026):
-// se ven 2 tarjetas a la vez (1 en celular; en el inicio, 3 desde el 6/12/2026 con data-por-vista-maximo="3", 2 en tableta) y rotan solas con giro 3D, como los testimonios: cada 6 segundos
-// en el inicio y cada 8 en Agenda (data-intervalo="8000" en el marco), para verlas con más calma.
+// se ven 2 tarjetas a la vez (1 en celular; en el inicio, 3 desde el 6/12/2026 con data-por-vista-maximo="3", 2 en tableta) y rotan solas con giro 3D, como los testimonios.
+// Desde el 9/12/2026 todas rotan con el mismo tiempo (ROTACION, en rotacion.js).
 // la de la izquierda sale girando hacia la izquierda, la de la derecha pasa a su lugar y entra una nueva
 // girando desde la derecha. Puntos y flechas abajo; deslizar en el celular. Se detiene con el cursor encima,
 // mientras el visor de la imagen está abierto, y no rota solo con «reducir movimiento».
 // Al tocar la imagen de un evento se abre en grande (visor de galeria.js).
 // Si hay tantas tarjetas como caben (o menos), se ven quietas y sin controles.
-const INTERVALO = 6000; // si el marco no trae data-intervalo
+import { ROTACION } from './rotacion.js';
+
 const GIRO = 700; // igual que la transición en secciones.css
 const sinMovimiento = window.matchMedia('(prefers-reduced-motion: reduce)');
 const celular = window.matchMedia('(max-width: 760px)');
@@ -16,7 +17,7 @@ function prepararCarrusel(marco) {
   const pista = marco.querySelector('.eventos-carrusel__pista');
   const controles = marco.querySelector('[data-eventos-controles]');
   const puntos = marco.querySelector('[data-eventos-puntos]');
-  const intervalo = Number(marco.dataset.intervalo) || INTERVALO;
+  const intervalo = ROTACION;
   const maximo = Number(marco.dataset.porVistaMaximo) || 2; // cumpleaños de Comunidad: 1 tarjeta por bloque
   const retraso = Number(marco.dataset.retraso) || 0; // los tres bloques de cumpleaños no giran a la vez
   let espera = null;

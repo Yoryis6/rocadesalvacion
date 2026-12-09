@@ -184,6 +184,9 @@
 /* ---------- Formularios ---------- */
 .formulario { display: grid; gap: var(--e-3); }
 .campo { display: grid; gap: var(--e-1); }
+/* Los campos nunca más anchos que su tarjeta (9/12/2026): en una rejilla, el ancho mínimo propio de un
+   campo de texto empujaba el formulario fuera de su recuadro en celulares de 320 a 360 px */
+.formulario > *, .campo > * { min-width: 0; }
 .campo label { font-weight: 600; font-size: 0.95rem; }
 .campo input, .campo select, .campo textarea {
   width: 100%; min-height: 52px; padding: 0.875rem 1rem; border-radius: 12px;
