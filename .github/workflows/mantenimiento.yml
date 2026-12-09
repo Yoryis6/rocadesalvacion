@@ -104,7 +104,9 @@ jobs:
       - uses: treosh/lighthouse-ci-action@3e7e23fb74242897f95c0ba9cabad3d0227b9b18 # 12.6.2
         with:
           urls: ${{ vars.SITIO_URL }}
-          configPath: ./lighthouserc.json
+          # Mientras el sitio está en revisión (variable SITIO_PRIVADO=si en GitHub), Google no debe indexarlo:
+          # «noindex» baja la nota de buscadores a propósito, así que esa categoría solo avisa (9/12/2026).
+          configPath: ${{ vars.SITIO_PRIVADO == 'si' && './lighthouserc-revision.json' || './lighthouserc.json' }}
           runs: 3
           uploadArtifacts: true
           temporaryPublicStorage: true

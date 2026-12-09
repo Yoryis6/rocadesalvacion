@@ -1,4 +1,0 @@
-Contact: mailto:TU_CORREO
-Expires: 2027-12-01T00:00:00.000Z
-Preferred-Languages: es, en
-Canonical: https://TU_DOMINIO/.well-known/security.txt

@@ -128,6 +128,13 @@ function buscadores() {
         : ['# Creado al compilar (vite.config.js, buscadores)', 'User-agent: *', 'Allow: /', 'Disallow: /admin/'];
       if (SITIO && !PRIVADO) robots.push('', `Sitemap: ${SITIO}/sitemap.xml`);
       this.emitFile({ type: 'asset', fileName: 'robots.txt', source: `${robots.join('\n')}\n` });
+      // security.txt (RFC 9116): a quién avisar de un problema de seguridad. Se crea al compilar para que la
+      // dirección sea la real y la fecha de vencimiento (máximo un año) se renueve sola en cada publicación.
+      if (SITIO) {
+        const vence = new Date(Date.now() + 330 * 24 * 60 * 60 * 1000).toISOString();
+        const seguridad = [`Contact: ${SITIO}/contacto`, `Expires: ${vence}`, 'Preferred-Languages: es, en', `Canonical: ${SITIO}/.well-known/security.txt`];
+        this.emitFile({ type: 'asset', fileName: '.well-known/security.txt', source: `${seguridad.join('\n')}\n` });
+      }
       if (!SITIO || PRIVADO) return;
       const hoy = new Date().toISOString().slice(0, 10);
       const paginas = Object.keys(buscarPaginas()).filter((n) => !SIN_SITEMAP.has(n) && !n.startsWith('admin'))
