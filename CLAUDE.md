@@ -128,7 +128,8 @@ docs/pruebas-seguridad.md     Guía de pruebas de seguridad: base de datos, nave
    2. Mira en el navegador la sección cambiada **y las otras secciones que usan las mismas clases**, en tres anchos: computador 1440 px, tableta 900 px, celular 390 px.
       Revisa **con las animaciones activas** y en varios momentos (al cargar, a 0,5 s y a 3 s), no solo con «reducir movimiento»: el 3/12/2026 las tarjetas de horarios se veían bien sin animaciones y desalineadas o invisibles con ellas. Prueba también el tamaño real de la pantalla del usuario: 1903 × 911, y el portátil más común: 1366 × 768.
    3. Recorre la lista de la sección 3.1.
-   4. **Comprueba que el archivo en el PC sea la versión nueva** (contenido o tamaño). El 3/12/2026 un cambio se reportó como hecho y en el PC había quedado la versión vieja.
+   4. Si cambió JavaScript (también `vite.config.js`): análisis de seguridad con Semgrep sin hallazgos nuevos (el mismo que corre en GitHub; ver 3.2, 9/12/2026).
+   5. **Comprueba que el archivo en el PC sea la versión nueva** (contenido o tamaño). El 3/12/2026 un cambio se reportó como hecho y en el PC había quedado la versión vieja.
 6. **Registrar cada decisión del usuario** en la sección 3.2, con fecha, en una línea.
 7. **Decirle al usuario qué archivos cambiaron** y cómo verlo (`Ctrl + F5` para recargar sin caché).
 
@@ -240,6 +241,10 @@ docs/pruebas-seguridad.md     Guía de pruebas de seguridad: base de datos, nave
   - Barra superior dentro de una región (`<aside aria-label="Próximo servicio">`). Título oculto «Nuestros ministerios» para lectores de pantalla en Ministerios. Días del calendario con `h3`.
   - El botón «Ofrendar» del menú ya no se tacha de subrayado ni cambia de color al estar en la página Ofrendas.
   - Revisión con axe en las 11 páginas (computador y celular): sin fallos. Queda solo el panel, que no tiene región principal en la pantalla de entrada (el validador no permite dos `<main>`).
+- 9/12/2026, **mantenimiento revisado** (pedido del usuario: validar todo el sitio, corregir y prevenir):
+  - El análisis de seguridad (Semgrep) fallaba desde el 6/12/2026 por `Object.assign` sobre datos de `JSON.parse` en `vite.config.js`. Corregido con un objeto nuevo (`{ ...JSON.parse(json), … }`); `SITIO_URL` se valida con `new URL()` y se usa solo su origen.
+  - **Regla para el futuro:** no usar `Object.assign` sobre datos leídos (JSON, formularios, base de datos); crear un objeto nuevo. Antes de entregar, Claude corre Semgrep con las reglas de `semgrep/semgrep-rules` (las de `semgrep.dev` no se descargan desde su entorno) y revisa que no haya hallazgos nuevos de `javascript.lang.security`.
+  - El flujo `mantenimiento.yml` avisa (⚠️ en el resumen) si faltan los secretos de Supabase, y mantiene **una sola incidencia abierta** (etiqueta `auditoria`) que se cierra sola cuando todo pasa. Las 4 incidencias viejas se cerraron a mano.
 - 6/12/2026, **todo en 100 en Lighthouse** (pedido del usuario: su profesor les enseñó a validar que todo quede en 100):
   - Resultado: las 10 páginas públicas en **100 en las 5 categorías** (rendimiento, accesibilidad, buenas prácticas, buscadores y navegación para agentes de IA), en computador y en celular. La 404 da 66 en buscadores **a propósito**: lleva `noindex` para que Google no guarde la página de error.
   - **Se mide con la versión compilada** (`npm run build` y `npm run preview`, http://localhost:4173), nunca con `npm run dev`: en desarrollo Vite no comprime nada y pone los estilos con JavaScript después de cargar, por eso ahí sale 51 en rendimiento y el contenido «salta» (CLS 1,08). Eso no pasa en el sitio publicado.

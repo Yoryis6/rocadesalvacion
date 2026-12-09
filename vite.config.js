@@ -54,9 +54,21 @@ function parciales() {
 // variable SITIO_URL (ejemplo: https://rocadesalvacion.org). Mientras tanto, en Vercel se usa sola la dirección
 // de producción que Vercel asigna (VERCEL_PROJECT_PRODUCTION_URL). En el PC no hay dirección: no se agregan
 // direcciones canónicas ni sitemap, para no anunciar en Google una dirección que no es de la iglesia.
-const SITIO = (process.env.SITIO_URL
-  || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : '')
-).replace(/\/+$/, '');
+// Se valida como dirección web y se deja solo su origen (https://dominio): así nunca puede colar comillas
+// ni otro texto dentro de las etiquetas que se escriben en las páginas (revisión de seguridad, 9/12/2026).
+function origenDelSitio(texto) {
+  if (!texto) return '';
+  try {
+    const direccionWeb = new URL(texto);
+    if (direccionWeb.protocol !== 'https:' && direccionWeb.protocol !== 'http:') throw new Error('protocolo');
+    return direccionWeb.origin;
+  } catch {
+    console.warn('SITIO_URL no es una dirección web válida; se compila sin dirección del sitio.');
+    return '';
+  }
+}
+const SITIO = origenDelSitio(process.env.SITIO_URL
+  || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : ''));
 
 // Páginas que no van en el sitemap ni llevan dirección canónica fija
 const SIN_SITEMAP = new Set(['404', 'admin/index', 'ministerio']);
@@ -88,9 +100,10 @@ function buscadores() {
           // Datos para Google del inicio: se completan con la dirección del sitio, el logo y la imagen
           html = html.replace(/(<script type="application\/ld\+json">)([\s\S]*?)(<\/script>)/, (todo, abre, json, cierra) => {
             try {
-              const datos = JSON.parse(json);
-              Object.assign(datos, { url: `${SITIO}/`, logo: `${SITIO}/img/logo-512.png`, image: `${SITIO}/img/compartir.jpg` });
-              return `${abre}\n  ${JSON.stringify(datos)}\n  ${cierra}`;
+              // Objeto nuevo en vez de Object.assign sobre lo leído (regla insecure-object-assign del análisis
+              // de seguridad: el 6/12/2026 hizo fallar el mantenimiento automático)
+              const completos = { ...JSON.parse(json), url: `${SITIO}/`, logo: `${SITIO}/img/logo-512.png`, image: `${SITIO}/img/compartir.jpg` };
+              return `${abre}\n  ${JSON.stringify(completos)}\n  ${cierra}`;
             } catch { return todo; }
           });
         }

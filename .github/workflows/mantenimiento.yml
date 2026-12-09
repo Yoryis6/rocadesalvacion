@@ -178,6 +178,12 @@ jobs:
       DB_URL: ${{ secrets.SUPABASE_DB_URL }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Sin el secreto, las pruebas no corren: se avisa en vez de pasar en silencio (9/12/2026)
+      - name: Avisar si falta el secreto SUPABASE_DB_URL
+        if: env.DB_URL == ''
+        run: |
+          echo "::warning::Falta el secreto SUPABASE_DB_URL: NO se revisó la seguridad por filas ni los permisos (MANTENIMIENTO.md, sección 4)."
+          echo "### ⚠️ Seguridad por filas: NO revisada (falta el secreto SUPABASE_DB_URL)" >> "$GITHUB_STEP_SUMMARY"
       - name: Verificar RLS, permisos de visitantes y políticas abiertas
         if: env.DB_URL != ''
         run: |
@@ -226,6 +232,11 @@ jobs:
       DB_URL: ${{ secrets.SUPABASE_DB_URL }}
       CLAVE: ${{ secrets.RESPALDO_CLAVE }}
     steps:
+      - name: Avisar si faltan los secretos del respaldo
+        if: env.DB_URL == '' || env.CLAVE == ''
+        run: |
+          echo "::warning::Faltan los secretos SUPABASE_DB_URL o RESPALDO_CLAVE: NO se hizo el respaldo de la base de datos (MANTENIMIENTO.md, sección 4)."
+          echo "### ⚠️ Respaldo: NO se hizo (faltan SUPABASE_DB_URL o RESPALDO_CLAVE)" >> "$GITHUB_STEP_SUMMARY"
       - name: Exportar y cifrar
         if: env.DB_URL != '' && env.CLAVE != ''
         run: |
@@ -251,11 +262,29 @@ jobs:
         run: |
           echo "## Auditoría $(date +%F)" >> "$GITHUB_STEP_SUMMARY"
           echo '${{ toJSON(needs) }}' | jq -r 'to_entries[] | "- \(.key): \(.value.result)"' >> "$GITHUB_STEP_SUMMARY"
-      - name: Crear incidencia si algo falló
+      # Una sola incidencia abierta por fallos (9/12/2026): si ya hay una, se le agrega un comentario con la
+      # nueva ejecución en vez de crear otra cada día; cuando todo vuelve a pasar en main, se cierra sola.
+      - name: Avisar en una sola incidencia si algo falló
         if: contains(toJSON(needs.*.result), 'failure') && github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh issue create --repo "${{ github.repository }}" \
-            --title "Auditoría con fallos $(date +%F)" \
-            --body "Revisar: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          ENLACE="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          FALLAS=$(echo '${{ toJSON(needs) }}' | jq -r '[to_entries[] | select(.value.result == "failure") | .key] | join(", ")')
+          ABIERTA=$(gh issue list --repo "${{ github.repository }}" --state open --label auditoria --json number -q '.[0].number')
+          if [ -n "$ABIERTA" ]; then
+            gh issue comment "$ABIERTA" --repo "${{ github.repository }}" --body "$(date +%F): sigue fallando ($FALLAS). Revisar: $ENLACE"
+          else
+            gh label create auditoria --repo "${{ github.repository }}" --color d93f0b --description "Fallos del mantenimiento automático" 2>/dev/null || true
+            gh issue create --repo "${{ github.repository }}" --label auditoria \
+              --title "Auditoría con fallos ($FALLAS)" \
+              --body "$(date +%F): falló $FALLAS. Revisar: $ENLACE"
+          fi
+      - name: Cerrar la incidencia cuando todo vuelve a pasar
+        if: ${{ !contains(toJSON(needs.*.result), 'failure') && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for n in $(gh issue list --repo "${{ github.repository }}" --state open --label auditoria --json number -q '.[].number'); do
+            gh issue close "$n" --repo "${{ github.repository }}" --comment "Resuelto: la auditoría pasó el $(date +%F) (${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})."
+          done

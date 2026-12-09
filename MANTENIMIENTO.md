@@ -24,7 +24,8 @@
 - **En cada cambio:** HTML, enlaces rotos, seguridad del código (Semgrep), claves filtradas (Gitleaks), librerías vulnerables (Retire.js y npm).
 - **Cada lunes o a mano:** rendimiento (mínimo 90 y 95 en `lighthouserc.json`), cabeceras de seguridad, HTTPS, security.txt, TLS, intrusión pasiva (OWASP ZAP), RLS de Supabase y respaldo cifrado.
 - **Solo a mano:** intrusión activa (ataque simulado).
-- **Auditoría:** resumen de todo; si algo falla, se abre una incidencia en GitHub.
+- **Auditoría:** resumen de todo. Si algo falla, se abre **una sola** incidencia en GitHub (etiqueta `auditoria`); las fallas siguientes se agregan como comentario y, cuando todo vuelve a pasar en `main`, se cierra sola.
+- **Si faltan los secretos** `SUPABASE_DB_URL` o `RESPALDO_CLAVE`, la revisión de RLS y el respaldo **no se hacen** y el resumen lo avisa con ⚠️ (antes pasaban en verde sin hacer nada).
 
 ## 4. Configuración (una sola vez, PowerShell en la carpeta del proyecto)
 
@@ -79,4 +80,4 @@ gpg -d respaldo.tar.gz.gpg > respaldo.tar.gz
 
 | Fecha | Tarea | Resultado | Acción tomada |
 |---|---|---|---|
-| | | | |
+| 2026-12-09 | Revisión completa (GitHub y local) | Semgrep falló desde el 6/12 (3 ejecuciones y 3 incidencias): `Object.assign` sobre datos leídos con `JSON.parse` en `vite.config.js`. RLS y respaldo no corren: faltan los secretos. Lo demás bien: HTML, enlaces, claves filtradas, librerías (0 vulnerabilidades), 71 pruebas de regresión, Lighthouse 98–100 | Se arregló `vite.config.js` (objeto nuevo y dirección del sitio validada); el flujo avisa cuando faltan secretos y usa una sola incidencia que se cierra sola |
