@@ -30,7 +30,8 @@
 ## 4. Configuración (una sola vez, PowerShell en la carpeta del proyecto)
 
 ```powershell
-gh variable set SITIO_URL --body "https://TU_DOMINIO"
+gh variable set SITIO_URL --body "https://rocadesalvacion.vercel.app"
+gh variable set SITIO_PRIVADO --body "si"   # solo mientras los pastores revisan; al lanzar: gh variable delete SITIO_PRIVADO
 gh secret set SUPABASE_DB_URL
 gh secret set RESPALDO_CLAVE
 gh workflow run "Mantenimiento automatico"
@@ -82,3 +83,4 @@ gpg -d respaldo.tar.gz.gpg > respaldo.tar.gz
 |---|---|---|---|
 | 2026-12-09 | Revisión completa (GitHub y local) | Semgrep falló desde el 6/12 (3 ejecuciones y 3 incidencias): `Object.assign` sobre datos leídos con `JSON.parse` en `vite.config.js`. RLS y respaldo no corren: faltan los secretos. Lo demás bien: HTML, enlaces, claves filtradas, librerías (0 vulnerabilidades), 71 pruebas de regresión, Lighthouse 98–100 | Se arregló `vite.config.js` (objeto nuevo y dirección del sitio validada); el flujo avisa cuando faltan secretos y usa una sola incidencia que se cierra sola |
 | 2026-12-09 | Secretos de Supabase creados; nueva revisión | Las 49 pruebas de permisos OK, todas las tablas con RLS, respaldo cifrado generado. Avisos: la herramienta de respaldo usaba una opción que desaparece en su versión 4; «textos.leer textos» salía como política abierta (es intencional) | Herramienta de Supabase fijada en 3.5.0 con `--remote`; la política de textos queda como excepción conocida |
+| 2026-12-09 | Publicación de prueba en Vercel | https://rocadesalvacion.vercel.app en línea con datos de Supabase; cabeceras de seguridad bien; `noindex` activo. Consola: aviso de la CSP por `upgrade-insecure-requests` en modo informe; `security.txt` tenía TU_CORREO y TU_DOMINIO | Se quitó esa directiva del modo informe; `security.txt` se crea al compilar con la dirección real; Lighthouse semanal con reglas de revisión mientras el sitio es privado |
