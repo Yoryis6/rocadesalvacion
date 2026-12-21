@@ -1,7 +1,7 @@
 # Cabeceras de seguridad para Cloudflare Pages o Netlify (copiar a la raíz del sitio publicado).
-# La CSP arranca en modo solo informe: revisa la consola del navegador (F12), agrega los
-# servicios externos que uses y luego cambia «Content-Security-Policy-Report-Only» por
-# «Content-Security-Policy».
+# CSP obligatoria desde el 2026-12-20 (antes solo informe), igual que TYGUAS: probada en todas las
+# páginas y en el panel sin errores. Imágenes y videos solo del sitio y de Supabase Storage. Si se
+# agrega un servicio externo (mapas, videos, analítica…), hay que sumarlo aquí y en vercel.json.
 
 /*
   Strict-Transport-Security: max-age=63072000; includeSubDomains
@@ -10,7 +10,7 @@
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
   Cross-Origin-Opener-Policy: same-origin
-  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob: https:; font-src 'self'; connect-src 'self' https://xefwfgbrnambwvjowtcu.supabase.co wss://xefwfgbrnambwvjowtcu.supabase.co; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; manifest-src 'self'
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob: https://xefwfgbrnambwvjowtcu.supabase.co; font-src 'self'; media-src 'self' blob: https://xefwfgbrnambwvjowtcu.supabase.co; connect-src 'self' https://xefwfgbrnambwvjowtcu.supabase.co wss://xefwfgbrnambwvjowtcu.supabase.co; frame-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; manifest-src 'self'; upgrade-insecure-requests
 
 # Archivos compilados (llevan su huella en el nombre): se guardan un año en el navegador
 /assets/*

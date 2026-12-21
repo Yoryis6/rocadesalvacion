@@ -78,10 +78,16 @@ function prepararCarrusel(marco) {
       p.addEventListener('click', () => { mostrar(i, i < actual ? 'atras' : 'adelante'); arrancar(); });
       return p;
     }));
+    // Botón propio para el teclado (2026-12-20): antes la tarjeta entera era role="button" y adentro
+    // tenía los botones de reacción (axe «nested-interactive», WCAG 4.1.2). Con el mouse o el dedo
+    // se sigue tocando la tarjeta; el botón solo se ve cuando recibe el foco con el teclado.
     tarjetas.forEach((t) => {
-      t.tabIndex = 0;
-      t.setAttribute('role', 'button');
-      t.setAttribute('aria-label', `Leer completo el testimonio de ${t.querySelector('strong').textContent}`);
+      if (t.querySelector('.testimonio__teclado')) return;
+      const leer = document.createElement('button');
+      leer.type = 'button';
+      leer.className = 'testimonio__teclado visualmente-oculto-enfocable';
+      leer.textContent = `Leer completo el testimonio de ${t.querySelector('strong').textContent}`;
+      t.append(leer);
     });
     marcarReaccionesGuardadas(pista);
     actual = 0;
@@ -108,12 +114,14 @@ function prepararCarrusel(marco) {
     const distancia = e.clientX - inicioX;
     inicioX = null;
     if (Math.abs(distancia) > 50) { if (distancia < 0) siguiente(); else previa(); arrancar(); return; }
+    if (e.target.closest('.testimonio__teclado')) return; // el botón del teclado abre con su propio clic
     const tarjeta = e.target.closest('.testimonio--activo');
     if (tarjeta) ampliar(tarjeta, marco, arrancar);
   });
-  pista.addEventListener('keydown', (e) => {
+  pista.addEventListener('click', (e) => {
+    if (!e.target.closest('.testimonio__teclado')) return;
     const tarjeta = e.target.closest('.testimonio--activo');
-    if (tarjeta && e.target === tarjeta && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); ampliar(tarjeta, marco, arrancar); }
+    if (tarjeta) ampliar(tarjeta, marco, arrancar);
   });
 
   // Las tarjetas llegan después (desde la base de datos): se arma cuando cambian
@@ -144,6 +152,7 @@ function ampliar(tarjeta, marco, alCerrar) {
   copia.removeAttribute('role');
   copia.removeAttribute('tabindex');
   copia.removeAttribute('aria-label');
+  copia.querySelector('.testimonio__teclado')?.remove();
   copia.inert = false;
   const cerrar = document.createElement('button');
   cerrar.type = 'button';
@@ -155,7 +164,7 @@ function ampliar(tarjeta, marco, alCerrar) {
   pista.textContent = 'Toca la tarjeta otra vez para volver';
   ventana.replaceChildren(copia, cerrar, pista);
   marco.dataset.ampliado = 'si';
-  ventana.onclose = () => { delete marco.dataset.ampliado; tarjeta.focus({ preventScroll: true }); alCerrar(); };
+  ventana.onclose = () => { delete marco.dataset.ampliado; (tarjeta.querySelector('.testimonio__teclado') ?? tarjeta).focus({ preventScroll: true }); alCerrar(); };
   if (!ventana.isConnected) document.body.append(ventana);
   ventana.showModal();
 }

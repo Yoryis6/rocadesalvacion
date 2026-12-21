@@ -60,6 +60,16 @@ p { text-wrap: pretty; max-width: 65ch; }
   position: absolute !important; width: 1px; height: 1px; overflow: hidden;
   clip-path: inset(50%); white-space: nowrap;
 }
+.visualmente-oculto-enfocable:not(:focus) {
+  position: absolute !important; width: 1px; height: 1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap;
+}
+/* Botón «Leer completo» de los testimonios: invisible hasta que llega el foco del teclado
+   (como «Saltar al contenido»). */
+.testimonio__teclado:focus {
+  align-self: flex-start; background: var(--dorado); color: var(--azul-noche);
+  padding: var(--e-2) var(--e-3); border: 0; border-radius: 8px; font-weight: 600; cursor: pointer;
+}
 .saltar {
   position: absolute; left: var(--e-3); top: -100px; z-index: 100;
   background: var(--dorado); color: var(--azul-noche); padding: var(--e-2) var(--e-3);

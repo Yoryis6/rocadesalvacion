@@ -18,9 +18,10 @@ on:
         type: boolean
         default: false
 
+# Solo lectura para todos los trabajos; el permiso de crear incidencias lo tiene únicamente
+# «auditoria» (igual que TYGUAS y la plantilla, 2026-12-20).
 permissions:
   contents: read
-  issues: write
 
 concurrency:
   group: mantenimiento-${{ github.ref }}
@@ -36,13 +37,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
       - name: Instalar y compilar el sitio
         run: npm ci && npm run build
       - name: Validar HTML
-        run: npx --yes html-validate "${{ env.CARPETA_SITIO }}/**/*.html"
+        run: npx --yes html-validate@11.29.0 "${{ env.CARPETA_SITIO }}/**/*.html"
       - name: Buscar enlaces rotos
         uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         with:
@@ -50,6 +51,7 @@ jobs:
             --no-progress
             --max-retries 2
             --accept "200..=299,403,429"
+            --fallback-extensions html
             --root-dir "${{ github.workspace }}/${{ env.CARPETA_SITIO }}"
             "${{ env.CARPETA_SITIO }}/**/*.html"
 
@@ -57,11 +59,11 @@ jobs:
   codigo:
     name: Análisis de seguridad del código
     runs-on: ubuntu-latest
-    container: semgrep/semgrep
+    container: semgrep/semgrep:1.189.0   # versión fija: Dependabot no la actualiza, revisarla a mano
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Analizar (OWASP Top 10, JavaScript, secretos)
-        run: semgrep scan --config p/default --config p/owasp-top-ten --config p/javascript --config p/secrets --error
+        run: semgrep scan --config p/default --config p/owasp-top-ten --config p/javascript --config p/secrets --exclude node_modules --exclude dist --error
 
   secretos:
     name: Claves filtradas en el historial
@@ -83,13 +85,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
       - name: Instalar y compilar el sitio
         run: npm ci && npm run build
       - name: Librerías JavaScript incluidas en el sitio
-        run: npx --yes retire --path "${{ env.CARPETA_SITIO }}" --severity low
+        run: npx --yes retire@6.1.2 --path "${{ env.CARPETA_SITIO }}" --severity low
       - name: Dependencias npm
         if: hashFiles('package-lock.json') != ''
         run: npm audit --audit-level=low
@@ -262,6 +264,9 @@ jobs:
     needs: [html, codigo, secretos, librerias, rendimiento, cabeceras, tls, intrusion_pasiva, supabase, intrusion_activa, respaldo]
     if: always()
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write   # para abrir o cerrar la incidencia de la auditoría
     steps:
       - name: Resumen
         run: |

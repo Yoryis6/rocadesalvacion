@@ -369,3 +369,19 @@ Al final, fuera de los agentes, una línea con lo que el usuario debe hacer (por
 | 3. Implementación | En curso | Plantilla base, 11 páginas (una sola para todos los ministerios) y panel conectado a Supabase hechos; faltan datos reales |
 | 4. Revisión móvil y pruebas | En curso | Revisión automática de las 11 páginas en 4 anchos sin fallos; rendimiento y accesibilidad revisados con Lighthouse y axe (6/12/2026); falta la revisión en celulares reales |
 | 5. Buscadores y lanzamiento | En curso | Metadatos, imagen para compartir, datos de Google, robots.txt, sitemap.xml y llms.txt listos (6/12/2026); falta el dominio, publicar en Vercel y el perfil de empresa en Google |
+
+## Herramientas del kit
+- Antes de escribir código con cualquier librería externa, consulta su documentación actual con context7.
+- Para buscar funciones y referencias usa serena (solo lectura) en vez de leer archivos completos.
+- Para probar páginas usa playwright: ábrelas, revisa la consola y los errores.
+- Antes de cada commit muestra la lista de archivos y corre una revisión de código.
+- Si una herramienta no está disponible, usa Grep, Read o búsqueda web y avísalo en la respuesta.
+---
+
+## MANTENIMIENTO SEGÚN LA GUÍA DEL 2026-12-20 — ESTADO: ACTIVO
+Pedido del usuario (2026-12-20): todos los proyectos con las mismas reglas de seguridad y mantenimiento que TYGUAS (versión de referencia en `H:\PROYECTOS\plantilla`).
+- Dos flujos: `.github/workflows/mantenimiento.yml` (el de siempre, con sus mejoras propias: avisos si faltan secretos, una sola incidencia que se cierra sola y la excepción revisada de `textos.leer textos`) y `.github/workflows/mantenimiento-complementario.yml` (accesibilidad con `scripts/accesibilidad.cjs` —axe-core, WCAG 2.2 AA, celular y computador—, buscadores, pruebas de JavaScript, dominio y vigilancia diaria). Guía: `docs/mantenimiento-complementario.md`.
+- Mientras el sitio esté en `rocadesalvacion.vercel.app`, la revisión del dominio omite vencimiento, SPF, DMARC, CAA y DNSSEC (es una dirección provisional). Al tener dominio propio: cambiar `SITIO_URL`, crear `SITIO_PROVISIONAL` (la de vercel.app) y, con Supabase, `SUPABASE_URL` y `SUPABASE_PUBLICA`; en el dominio SPF, DMARC, CAA y DNSSEC (sección 2.1 de la plantilla).
+- Cambios del 2026-12-20: CSP **obligatoria** (antes solo informe) en `vercel.json` y `_headers`, con imágenes y videos solo del sitio y de Supabase (antes `https:` completo); permisos del flujo por trabajo; Semgrep, Retire y html-validate en versión fija; enlaces sin «.html» en Lychee. Accesibilidad: 0 violaciones en 12 páginas tras corregir los días del calendario de la Agenda (el nombre accesible ahora incluye el número visible) y la tarjeta de testimonio de Inicio (ya no es un botón con botones adentro: tiene su propio botón «Leer completo…» que solo se ve con el teclado; con el mouse o el dedo se sigue tocando la tarjeta).
+- **Meta:** Lighthouse 100 en las cuatro categorías, cero errores de accesibilidad, cero vulnerabilidades altas, cabeceras y TLS en A o A+. Los mínimos de `lighthouserc.json` son un piso: nunca se bajan sin permiso del usuario.
+- Si un flujo sale en rojo, corregirlo es prioridad. Nunca se «arregla» una revisión quitándola, bajando un mínimo o agregando una excepción sin revisarla y anotarla en «Falsos positivos».

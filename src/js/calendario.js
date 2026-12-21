@@ -135,9 +135,12 @@ function pintarRejilla(dias, hoy) {
     if (clave < hoy) boton.classList.add('calendario__dia--pasado');
     boton.setAttribute('aria-pressed', String(clave === estado.elegido));
     const cuenta = actividades.length ? `${actividades.length} ${actividades.length === 1 ? 'actividad' : 'actividades'}` : 'sin actividades';
-    boton.setAttribute('aria-label', `${nombreDia(fecha)}, ${cuenta}${clave === hoy ? ' (hoy)' : ''}`);
-
+    // Sin aria-label (2026-12-20): el nombre accesible debe incluir lo que se ve (axe
+    // «label-content-name-mismatch», WCAG 2.5.3). El día de la semana, el mes y la cuenta van como
+    // texto oculto alrededor del número visible: «martes 2 de diciembre, 1 actividad (hoy)».
+    boton.append(el('span', 'visualmente-oculto', `${DIAS[fecha.getDay()]} `));
     boton.append(el('span', 'calendario__numero', String(fecha.getDate())));
+    boton.append(el('span', 'visualmente-oculto', ` de ${MESES[fecha.getMonth()]}, ${cuenta}${clave === hoy ? ' (hoy)' : ''}.`));
     actividades.slice(0, MAXIMO_EN_CASILLA).forEach((a) => {
       const linea = el('span', `calendario__marca calendario__marca--${a.tipo}`);
       // En la casilla solo el nombre (el color dice el tipo); la hora y el lugar van en el detalle del día

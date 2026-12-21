@@ -23,7 +23,7 @@ El proyecto ya está configurado (sección 2). No vuelvas a preguntar lo que ya 
 - **Documentos del proyecto (no modificar sin pedido del usuario):**
   - `Propuesta sitio web Iglesia Roca de Salvación.docx`: propuesta para los pastores, 12 secciones, plan de 9 semanas.
   - `logos/`: archivos originales del logo. No se publican; las versiones optimizadas están en `public/img/`.
-  - Plan completo de las 7 fases (mapa, textos, sistema visual, técnica, móvil, buscadores, lanzamiento) en el documento «Plan del sitio web de la iglesia cristiana» de Codex.
+  - Plan completo de las 7 fases (mapa, textos, sistema visual, técnica, móvil, buscadores, lanzamiento) en el documento «Plan del sitio web de la iglesia cristiana» de Claude.
 
 ### 2.1 Stack (decidido, no cambiar sin decisión explícita del usuario)
 
@@ -61,7 +61,8 @@ src/js/contador.js            Próximo servicio y aviso «En vivo» (lee servici
 src/js/desplazamiento.js      Lenis + animaciones GSAP (data-aparecer, data-aparecer-grupo, data-numero)
 src/js/testimonios.js         Carrusel de testimonios (rota cada 6 s, puntos, flechas, deslizar) y reacciones sin cuenta
 src/js/galeria.js             Visor de fotos de la galería de cada ministerio (X, Esc, flechas, deslizar)
-src/js/carrusel.js            Carrusel de eventos del inicio (cada 6 s) y de Agenda (cada 8 s, data-intervalo): 2 tarjetas a la vez (1 en celular) que rotan con giro 3D
+src/js/rotacion.js            Tiempo de rotación de todas las tarjetas (5 s)
+src/js/carrusel.js            Carrusel de eventos del inicio y de Agenda: 2 tarjetas a la vez (1 en celular) que rotan con giro 3D
 src/js/circulo.js             Cilindro de la página Ministerios: tarjetas curvas (franjas en 3D) que giran
 src/js/calendario.js          Calendario mensual de Agenda: servicios de cada semana, eventos y prédicas por día
 src/js/ministerio.js          Página única de cada ministerio (ministerio.html?m=clave): datos del panel y su galería
@@ -87,9 +88,9 @@ supabase/migraciones/*.sql    Base de datos: tablas, seguridad por filas y permi
 supabase/LEEME.md             Cómo aplicar las migraciones y crear administradores
 supabase/tests/permisos.sql   Pruebas automáticas de permisos (RLS): lo que puede y no puede el visitante y cada rol del panel
 docs/pruebas-seguridad.md     Guía de pruebas de seguridad: base de datos, navegador, secretos y cabeceras
-.Codex/hooks/proteger.py     Bloquea leer o editar archivos delicados: CUENTAS*.md y .env (ni leer), dist/, logos/, los .docx y las migraciones ya aplicadas
-.Codex/skills/               Habilidades para Codex: publicar, reorganizar y revision-codigo
-.Codex/arquitectura.md       Resumen de la arquitectura (la fuente completa es este AGENTS.md)
+.claude/hooks/proteger.py     Bloquea leer o editar archivos delicados: CUENTAS*.md y .env (ni leer), dist/, logos/, los .docx y las migraciones ya aplicadas
+.claude/skills/               Habilidades para Claude Code: publicar, reorganizar y revision-codigo
+.claude/arquitectura.md       Resumen de la arquitectura (la fuente completa es este CLAUDE.md)
 ```
 
 **Generador:** las páginas internas se crearon una vez con un generador. **Ya no se usa**: cada página se edita directamente.
@@ -128,7 +129,8 @@ docs/pruebas-seguridad.md     Guía de pruebas de seguridad: base de datos, nave
    2. Mira en el navegador la sección cambiada **y las otras secciones que usan las mismas clases**, en tres anchos: computador 1440 px, tableta 900 px, celular 390 px.
       Revisa **con las animaciones activas** y en varios momentos (al cargar, a 0,5 s y a 3 s), no solo con «reducir movimiento»: el 3/12/2026 las tarjetas de horarios se veían bien sin animaciones y desalineadas o invisibles con ellas. Prueba también el tamaño real de la pantalla del usuario: 1903 × 911, y el portátil más común: 1366 × 768.
    3. Recorre la lista de la sección 3.1.
-   4. **Comprueba que el archivo en el PC sea la versión nueva** (contenido o tamaño). El 3/12/2026 un cambio se reportó como hecho y en el PC había quedado la versión vieja.
+   4. Si cambió JavaScript (también `vite.config.js`): análisis de seguridad con Semgrep sin hallazgos nuevos (el mismo que corre en GitHub; ver 3.2, 9/12/2026).
+   5. **Comprueba que el archivo en el PC sea la versión nueva** (contenido o tamaño). El 3/12/2026 un cambio se reportó como hecho y en el PC había quedado la versión vieja.
 6. **Registrar cada decisión del usuario** en la sección 3.2, con fecha, en una línea.
 7. **Decirle al usuario qué archivos cambiaron** y cómo verlo (`Ctrl + F5` para recargar sin caché).
 
@@ -137,7 +139,7 @@ docs/pruebas-seguridad.md     Guía de pruebas de seguridad: base de datos, nave
 - [ ] `npm run verificar` sin errores.
 - [ ] Consola del navegador (F12) sin errores rojos en Inicio y en una página interna.
 - [ ] Menú fijo: fondo de vidrio al bajar; la página actual subrayada en dorado.
-- [ ] Menú móvil (≤ 1080 px): abre, cierra con la X, con `Esc` y al tocar un enlace.
+- [ ] Menú móvil (≤ 1080 px): baja como persiana bajo el botón, a la derecha, semitransparente; cierra con la X, con `Esc`, al tocar un enlace y al tocar fuera. «Ministerios» se despliega al tocarlo (con «Ver todos los ministerios →»). **También después de bajar** la página, todas las opciones se ven (falla del 9/12/2026). En computador, «Ver todos» no aparece y «Ministerios» abre su página.
 - [ ] Barra inferior del celular (≤ 760 px) con Inicio, En vivo, Oración, Ofrendar; no tapa el contenido final.
 - [ ] Barra superior: «Próximo servicio · faltan …»; en celular el texto se corta con «…», no salta de línea.
 - [ ] Portada alineada a la izquierda y tarjetas de horarios visibles completas en la primera pantalla del computador.
@@ -145,7 +147,7 @@ docs/pruebas-seguridad.md     Guía de pruebas de seguridad: base de datos, nave
 - [ ] Próximos eventos: ver decisiones del 3/12/2026 y del 5/12/2026 en 3.2 (3 tarjetas verticales 4:5 a la vista —2 en tableta, 1 en celular— que rotan con giro 3D, completas con sus controles en la pantalla de 1903 × 911 y de 1366 × 768; la imagen se abre en grande; sin desplazamiento lateral en celular). En Agenda, el mismo carrusel rota cada 8 s, con la descripción visible y el texto a la izquierda en computador.
 - [ ] Prédicas: destacada a la izquierda y lista a la derecha; en celular, una debajo de otra.
 - [ ] Calendario de Agenda: abre en el mes actual con hoy marcado; flechas y «Hoy» cambian de mes (3 atrás, 12 adelante); tocar un día muestra su detalle; en celular, lista de los días con actividades; el mes cabe completo en 1903 × 911 y 1366 × 768.
-- [ ] Ministerios: en el inicio, tarjetas 4:5 del panel que rotan cada 8 s como las de Agenda; en la página Ministerios, el carrusel en círculo centrado, que gira solo y cabe con sus controles bajo el menú; toda la tarjeta lleva a `/ministerio.html?m=clave`; el submenú y el formulario de testimonio muestran los ministerios del panel; una clave que no existe muestra «No encontramos este ministerio».
+- [ ] Ministerios: en el inicio, tarjetas 4:5 del panel que rotan cada 5 s con el giro de Agenda; en la página Ministerios, el carrusel en círculo centrado, que gira solo y cabe con sus controles bajo el menú; toda la tarjeta lleva a `/ministerio.html?m=clave`; el submenú y el formulario de testimonio muestran los ministerios del panel; una clave que no existe muestra «No encontramos este ministerio».
 - [ ] Cumpleaños del inicio: 3 bloques (mes pasado, este mes, próximo mes) con su mes escrito; cada uno rota solo y sus flechas y puntos se ven completos en 1903 × 911 y 1366 × 768.
 - [ ] Testimonios, cumpleaños y tarjetas de ministerios se llenan (no quedan vacíos). La galería de cada ministerio muestra sus fotos o el aviso «Pronto compartiremos…»; el visor abre, pasa de foto y cierra con la X y con `Esc`.
 - [ ] Testimonios del inicio: una tarjeta visible, rota sola cada 6 s, puntos y flechas funcionan; tocarla la abre en grande y al cerrarla sigue rotando; las reacciones suman y se quitan; sin desplazamiento lateral en celular.
@@ -158,7 +160,7 @@ docs/pruebas-seguridad.md     Guía de pruebas de seguridad: base de datos, nave
 - [ ] Panel `/admin`: entrar, ver el selector, agregar, editar, ocultar y borrar; el rol `oracion` solo ve peticiones. El letrero de pendientes muestra los números correctos y baja al aprobar o marcar.
 - [ ] Con el sitio abierto en otra pestaña, crear o editar un evento en el panel lo muestra en el sitio en 1 o 2 segundos, sin recargar (lo mismo con prédicas, horarios, testimonios, cumpleaños, fotos y textos).
 - [ ] Panel «Textos y fotos de las páginas»: cambiar un texto lo muestra en el sitio al instante; «Restaurar original» lo devuelve; sin la tabla o sin conexión el sitio muestra los textos originales.
-- [ ] Sin barras de desplazamiento horizontales en celular (la página no se mueve de lado).
+- [ ] Sin barras de desplazamiento horizontales en celular (la página no se mueve de lado), y **ninguna tarjeta ni formulario se sale de su recuadro** en 320, 360 y 390 px (también con la letra al 125 %).
 
 ### 3.2 Decisiones del usuario (no revertir)
 
@@ -195,7 +197,7 @@ docs/pruebas-seguridad.md     Guía de pruebas de seguridad: base de datos, nave
 - 3/12/2026: **repositorio en GitHub**: https://github.com/Yoryis6/rocadesalvacion (rama `main`). El usuario lo creó y pidió enlazarlo el mismo día. La propuesta en Word (`*.docx`) no se sube (`.gitignore`). Aún **no se publica** en Vercel: eso espera a que el usuario apruebe el sitio.
 - Flujo con GitHub: antes de cambiar algo en el PC, `git pull`; después de verificar, `git add .`, `git commit -m "qué cambió"` y `git push`. Cada envío a `main` dispara `.github/workflows/mantenimiento.yml`.
 - 4/12/2026: el archivo `.github/workflows/mantenimiento.yml` está protegido en el PC (las herramientas remotas no pueden escribirlo). Los cambios a ese archivo se hacen en GitHub y el usuario los trae con `git pull`.
-- 6/12/2026: la carpeta `.Codex/` (protector, habilidades, arquitectura) también está protegida en el PC para las herramientas remotas. Sus cambios los aplica el usuario con los comandos de PowerShell que se le entreguen.
+- 6/12/2026: la carpeta `.claude/` (protector, habilidades, arquitectura) también está protegida en el PC para las herramientas remotas. Sus cambios los aplica el usuario con los comandos de PowerShell que se le entreguen.
 - 4/12/2026: la revisión «Claves filtradas en el historial» necesita el permiso `pull-requests: read` en su trabajo; sin él falla en las propuestas automáticas de actualización (Dependabot).
 - 4/12/2026, **panel administrativo**:
   - Base de datos en la **cuenta de Supabase de la iglesia** (los datos quedan a nombre de la iglesia, responsable ante la Ley 1581): `https://xefwfgbrnambwvjowtcu.supabase.co`. El usuario entra a esa organización como Developer.
@@ -205,7 +207,7 @@ docs/pruebas-seguridad.md     Guía de pruebas de seguridad: base de datos, nave
   - Si la base de datos no responde en 4 s o no hay `.env`, el sitio muestra los datos de `public/data/*.json`.
   - La clave secreta y la contraseña de la base de datos nunca van en el código ni en el chat.
   - 4/12/2026: primer administrador del panel creado y funcionando. Los usuarios del panel se crean con «Add user» → «Create new user» y «Auto Confirm User», nunca con «Send invitation» (ver `supabase/LEEME.md`). El archivo `.env` lo crea el usuario en su PC (las herramientas remotas no pueden escribirlo).
-- 5/12/2026: **`CUENTAS PROYECTOS.md`** (en la raíz del proyecto) es el archivo personal del usuario con cuentas y contraseñas. **Codex nunca lo abre, lo lee, lo copia ni lo menciona por contenido**, y no se sube a GitHub (`.gitignore`: `CUENTAS*.md`). Se subió por error el 4/12/2026 en `59a11ef`; se sacó del repositorio y el usuario cambia esas contraseñas.
+- 5/12/2026: **`CUENTAS PROYECTOS.md`** (en la raíz del proyecto) es el archivo personal del usuario con cuentas y contraseñas. **Claude nunca lo abre, lo lee, lo copia ni lo menciona por contenido**, y no se sube a GitHub (`.gitignore`: `CUENTAS*.md`). Se subió por error el 4/12/2026 en `59a11ef`; se sacó del repositorio y el usuario cambia esas contraseñas.
 - 4/12/2026, **cuenta del panel**: todos los campos de contraseña tienen un **ojo** para mostrarla u ocultarla (pedido del usuario; se agrega solo a cualquier `input[type=password]` con `agregarOjos()`). Pantallas de «¿Olvidaste tu contraseña?» y «Crea tu contraseña» para enlaces de invitación y recuperación. El mensaje de recuperación es el mismo exista o no el correo. Requiere configurar en Supabase «URL Configuration» y, para correos a personas fuera del equipo, un SMTP propio (ver `supabase/LEEME.md`).
 - 4/12/2026, **solo el administrador tiene cuenta** (decisión del usuario, para no complicar el desarrollo): únicamente quien actualiza el sitio inicia sesión en `/admin`. Los miembros de la iglesia **no tienen cuenta**: ven el sitio y, como máximo, participan en lo interactivo con formularios sin registro (oración, contacto, testimonio y, si se crea, inscripción a un evento). No construir registro, perfiles ni inicio de sesión para miembros. Como solo el administrador recibe correos de recuperación y es miembro del equipo de Supabase, no hace falta un servicio de correo propio.
 - 4/12/2026, **todo el contenido se actualiza desde el panel** (pedido del usuario: lo hará la persona que asignen los pastores o ellos mismos): además de eventos, prédicas, horarios, testimonios, cumpleaños y fotos, la opción «Textos y fotos de las páginas» cambia los 172 textos, enlaces y fotos fijas de las 16 páginas (tabla `textos`, migración 003). Si una clave no está guardada se ve el texto original del HTML.
@@ -228,7 +230,7 @@ docs/pruebas-seguridad.md     Guía de pruebas de seguridad: base de datos, nave
 - 6/12/2026, **ministerios desde el panel** (pedido del usuario):
   - Nueva opción **«Ministerios»** en el panel: nombre, dirección corta (se arma sola con el nombre y no se cambia después), frase, reuniones, líder, lugar, foto 4:5, orden y «Mostrar en el sitio». Los **5 de siempre pasaron al panel** (migración 008, con lo que ya se hubiera cambiado en «Textos y fotos de las páginas»).
   - **Una sola página para todos**: `/ministerio.html?m=clave` (decisión del usuario). Se borraron las 5 páginas fijas de `ministerios/`; el submenú, las tarjetas y el formulario de testimonio usan la lista del panel. «Fotos de ministerios» ofrece los ministerios de la base de datos.
-  - **Tarjetas como las de Agenda** (pedido del usuario): en Inicio («Encuentra tu lugar») y en Ministerios, tarjetas verticales 4:5 que **rotan cada 8 s con giro 3D**, texto a la izquierda en computador. Toda la tarjeta lleva a la página del ministerio. En la página Ministerios, el carrusel ocupa su propia pantalla (`.seccion--pantalla`) porque no cabe junto a la cabecera.
+  - **Tarjetas como las de Agenda** (pedido del usuario): en Inicio («Encuentra tu lugar») y en Ministerios, tarjetas verticales 4:5 que **rotan cada 8 s con giro 3D**, texto a la izquierda en computador. Toda la tarjeta lleva a la página del ministerio. **9/12/2026 (pedido del usuario): en el inicio rotan cada 5 s** (8 s se sentía lento; `data-intervalo="5000"`). En la página Ministerios, el carrusel ocupa su propia pantalla (`.seccion--pantalla`) porque no cabe junto a la cabecera.
   - **6/12/2026 (pedido del usuario): en la página Ministerios, carrusel en círculo** (`circulo.js`): las tarjetas recorren una órbita en 3D vista un poco desde arriba, centrada en la sección; la del frente grande y nítida, las de los lados inclinadas y tenues, las de atrás pequeñas. Gira solo cada 4,5 s por el arco (no en línea recta), con flechas, puntos, teclado y deslizar; se detiene con el cursor encima. Tocar una tarjeta de los lados la trae al frente; la del frente abre el ministerio. Cada tarjeta lleva su propia perspectiva para que nunca se crucen. En el inicio, «Encuentra tu lugar» sigue con el carrusel de 2 tarjetas. Corrección del mismo día (pedido del usuario): el título de la página y el círculo se ven completos juntos al entrar, sin bajar: cabecera compacta (`.cabecera-pagina--compacta`) y tarjetas que se ajustan al alto que queda (`.seccion--circulo`); ya no es sección de pantalla propia. Tarjetas del círculo más anchas (pedido del usuario: se veían delgadas): foto en 4:3 y hasta 320 px de ancho. **Tarjetas curvas sobre un cilindro** (corrección del usuario, mismo día: no quería caras planas): todas las tarjetas, **también la del frente**, se ven curvas pegadas a la superficie de un cilindro que gira; entre todas completan el cilindro, visto un poco desde arriba (7°), con las de atrás como silueta oscura tenue. Técnica: cada tarjeta se dibuja como 9 franjas verticales (copias recortadas de la tarjeta) en un cilindro 3D compartido; las tarjetas originales del panel quedan en la lista oculta `circulo__fuente` y solo la franja central de la tarjeta del frente es enfocable y leída por lectores de pantalla.
 - 6/12/2026, **cilindro de Ministerios: fotos más grandes** (pedido del usuario, con las fotos reales subidas en el panel): la foto mide 0,95 de alto por cada 1 de ancho (antes 4:3) y llena todo su recuadro (`object-fit: cover`, recortando más abajo que arriba para no cortar cabezas). La tarjeta crece hacia arriba: la sección del cilindro ya no tiene relleno arriba, así que queda a unos 45 px de la frase del título (antes 105 px). En computador sigue cabiendo con sus controles en 1903 × 911, 1600 × 800, 1366 × 768 y 1280 × 720. La proporción es la variable `--foto` de `.circulo`.
 - 6/12/2026, **cilindro de Ministerios: cursor encima** (pedido del usuario): se ilumina en dorado el borde de **toda la tarjeta**, no solo la franja bajo el cursor (`circulo__franja--encima` en todas las franjas de esa tarjeta). Así tampoco se descuadra «Conocer →».
@@ -240,6 +242,14 @@ docs/pruebas-seguridad.md     Guía de pruebas de seguridad: base de datos, nave
   - Barra superior dentro de una región (`<aside aria-label="Próximo servicio">`). Título oculto «Nuestros ministerios» para lectores de pantalla en Ministerios. Días del calendario con `h3`.
   - El botón «Ofrendar» del menú ya no se tacha de subrayado ni cambia de color al estar en la página Ofrendas.
   - Revisión con axe en las 11 páginas (computador y celular): sin fallos. Queda solo el panel, que no tiene región principal en la pantalla de entrada (el validador no permite dos `<main>`).
+- 9/12/2026, **una sola rotación para todas las tarjetas: 5 s** (pedido del usuario): eventos del inicio y de Agenda, ministerios, testimonios, cumpleaños y el cilindro de Ministerios. El tiempo está en **un solo lugar**, `src/js/rotacion.js` (`ROTACION = 5000`); ya no se usa `data-intervalo` en el HTML. Los tres bloques de cumpleaños siguen desfasados para no girar a la vez (0; 1,7 s; 3,4 s).
+- 9/12/2026, **nada fuera de su recuadro en celular** (pedido del usuario, visto en un celular de 360 px): en «Comparte tu testimonio» y «¿Necesitas oración?» la tarjeta blanca del formulario se salía del recuadro oscuro, porque en una rejilla el ancho mínimo propio de los campos de texto la empujaba. Corregido con `minmax(0, 1fr)` y `min-width: 0` (`secciones.css`, y en `.formulario > *, .campo > *` de `componentes.css` para todos los formularios), y relleno más chico bajo 560 px. Revisado en 320, 360, 375, 390, 412 y 768 px, también con la letra del celular al 125 %.
+- 9/12/2026, **menú del celular como persiana** (pedido del usuario, viéndolo en su celular): antes ocupaba toda la pantalla y, después de bajar, quedaba escondido hacia arriba (el vidrio del encabezado lo encerraba en 72 px). Ahora baja como persiana desde el encabezado, **semitransparente** (80 %, con difuminado), con las opciones **a la derecha** bajo el botón del menú, ancho hasta 320 px; se cierra al tocar fuera. **«Ministerios» se despliega al tocarlo** (flecha ▾) en vez de mostrar todo de entrada, y al final trae «Ver todos los ministerios →». En computador no cambia nada.
+- 9/12/2026, **publicación de prueba en Vercel para los pastores** (aprobada por el usuario): dirección gratis `*.vercel.app` (plan Hobby). Mientras se revisa con datos de ejemplo, la variable `SITIO_PRIVADO=si` en Vercel hace que Google no lo indexe (`noindex` en todas las páginas, `robots.txt` con `Disallow: /`, sin sitemap). **Al lanzar:** borrar `SITIO_PRIVADO` en Vercel **y en las variables de GitHub**, poner el dominio en `SITIO_URL` (Vercel y GitHub) y volver a publicar. Publicado el 9/12/2026 en https://rocadesalvacion.vercel.app (datos reales de Supabase, cabeceras de seguridad correctas). Con `SITIO_PRIVADO=si` en GitHub, la revisión semanal de Lighthouse usa `lighthouserc-revision.json` (buscadores solo avisa). `security.txt` ahora se crea al compilar (contacto: página `/contacto`; vence a los 330 días y se renueva en cada publicación). Se quitó `upgrade-insecure-requests` de la CSP en modo informe (el navegador lo ignora y marcaba error en consola): **volver a ponerlo al pasar la CSP a obligatoria**. Dominio propio después: `.org` en Cloudflare (unos 11 dólares al año), pendiente de los pastores.
+- 9/12/2026, **mantenimiento revisado** (pedido del usuario: validar todo el sitio, corregir y prevenir):
+  - El análisis de seguridad (Semgrep) fallaba desde el 6/12/2026 por `Object.assign` sobre datos de `JSON.parse` en `vite.config.js`. Corregido con un objeto nuevo (`{ ...JSON.parse(json), … }`); `SITIO_URL` se valida con `new URL()` y se usa solo su origen.
+  - **Regla para el futuro:** no usar `Object.assign` sobre datos leídos (JSON, formularios, base de datos); crear un objeto nuevo. Antes de entregar, Claude corre Semgrep con las reglas de `semgrep/semgrep-rules` (las de `semgrep.dev` no se descargan desde su entorno) y revisa que no haya hallazgos nuevos de `javascript.lang.security`.
+  - El flujo `mantenimiento.yml` avisa (⚠️ en el resumen) si faltan los secretos de Supabase, y mantiene **una sola incidencia abierta** (etiqueta `auditoria`) que se cierra sola cuando todo pasa. Las 4 incidencias viejas se cerraron a mano.
 - 6/12/2026, **todo en 100 en Lighthouse** (pedido del usuario: su profesor les enseñó a validar que todo quede en 100):
   - Resultado: las 10 páginas públicas en **100 en las 5 categorías** (rendimiento, accesibilidad, buenas prácticas, buscadores y navegación para agentes de IA), en computador y en celular. La 404 da 66 en buscadores **a propósito**: lleva `noindex` para que Google no guarde la página de error.
   - **Se mide con la versión compilada** (`npm run build` y `npm run preview`, http://localhost:4173), nunca con `npm run dev`: en desarrollo Vite no comprime nada y pone los estilos con JavaScript después de cargar, por eso ahí sale 51 en rendimiento y el contenido «salta» (CLS 1,08). Eso no pasa en el sitio publicado.
@@ -301,8 +311,8 @@ docs/pruebas-seguridad.md     Guía de pruebas de seguridad: base de datos, nave
 9. Revisión del borrador de la política de datos (NIT, correo).
 10. Aviso por correo de testimonios nuevos (función de Supabase + Resend gratis): cuando el usuario defina el correo que los recibe; para enviar a los pastores hace falta verificar el dominio.
 11. Al publicar en Vercel: sección «Visitas» del panel, solo de consulta (Vercel Web Analytics con una función protegida que comprueba la sesión del administrador).
-12. Configurar en GitHub los secretos `SUPABASE_DB_URL` y `RESPALDO_CLAVE` (`MANTENIMIENTO.md`, sección 4): sin ellos, la revisión semanal salta las pruebas de permisos y el respaldo cifrado. Los escribe el usuario; Codex no maneja la contraseña de la base de datos.
-13. Antes del lanzamiento: pasar la CSP de «solo informe» a obligatoria en `vercel.json` y `_headers` (`docs/pruebas-seguridad.md`, sección 4).
+12. Configurar en GitHub los secretos `SUPABASE_DB_URL` y `RESPALDO_CLAVE` (`MANTENIMIENTO.md`, sección 4): sin ellos, la revisión semanal salta las pruebas de permisos y el respaldo cifrado. Los escribe el usuario; Claude no maneja la contraseña de la base de datos.
+13. Antes del lanzamiento: pasar la CSP de «solo informe» a obligatoria en `vercel.json` y `_headers` (`docs/pruebas-seguridad.md`, sección 4), y al hacerlo volver a agregar `upgrade-insecure-requests`.
 
 ---
 
@@ -359,3 +369,19 @@ Al final, fuera de los agentes, una línea con lo que el usuario debe hacer (por
 | 3. Implementación | En curso | Plantilla base, 11 páginas (una sola para todos los ministerios) y panel conectado a Supabase hechos; faltan datos reales |
 | 4. Revisión móvil y pruebas | En curso | Revisión automática de las 11 páginas en 4 anchos sin fallos; rendimiento y accesibilidad revisados con Lighthouse y axe (6/12/2026); falta la revisión en celulares reales |
 | 5. Buscadores y lanzamiento | En curso | Metadatos, imagen para compartir, datos de Google, robots.txt, sitemap.xml y llms.txt listos (6/12/2026); falta el dominio, publicar en Vercel y el perfil de empresa en Google |
+
+## Herramientas del kit
+- Antes de escribir código con cualquier librería externa, consulta su documentación actual con context7.
+- Para buscar funciones y referencias usa serena (solo lectura) en vez de leer archivos completos.
+- Para probar páginas usa playwright: ábrelas, revisa la consola y los errores.
+- Antes de cada commit muestra la lista de archivos y corre una revisión de código.
+- Si una herramienta no está disponible, usa Grep, Read o búsqueda web y avísalo en la respuesta.
+---
+
+## MANTENIMIENTO SEGÚN LA GUÍA DEL 2026-12-20 — ESTADO: ACTIVO
+Pedido del usuario (2026-12-20): todos los proyectos con las mismas reglas de seguridad y mantenimiento que TYGUAS (versión de referencia en `H:\PROYECTOS\plantilla`).
+- Dos flujos: `.github/workflows/mantenimiento.yml` (el de siempre, con sus mejoras propias: avisos si faltan secretos, una sola incidencia que se cierra sola y la excepción revisada de `textos.leer textos`) y `.github/workflows/mantenimiento-complementario.yml` (accesibilidad con `scripts/accesibilidad.cjs` —axe-core, WCAG 2.2 AA, celular y computador—, buscadores, pruebas de JavaScript, dominio y vigilancia diaria). Guía: `docs/mantenimiento-complementario.md`.
+- Mientras el sitio esté en `rocadesalvacion.vercel.app`, la revisión del dominio omite vencimiento, SPF, DMARC, CAA y DNSSEC (es una dirección provisional). Al tener dominio propio: cambiar `SITIO_URL`, crear `SITIO_PROVISIONAL` (la de vercel.app) y, con Supabase, `SUPABASE_URL` y `SUPABASE_PUBLICA`; en el dominio SPF, DMARC, CAA y DNSSEC (sección 2.1 de la plantilla).
+- Cambios del 2026-12-20: CSP **obligatoria** (antes solo informe) en `vercel.json` y `_headers`, con imágenes y videos solo del sitio y de Supabase (antes `https:` completo); permisos del flujo por trabajo; Semgrep, Retire y html-validate en versión fija; enlaces sin «.html» en Lychee. Accesibilidad: 0 violaciones en 12 páginas tras corregir los días del calendario de la Agenda (el nombre accesible ahora incluye el número visible) y la tarjeta de testimonio de Inicio (ya no es un botón con botones adentro: tiene su propio botón «Leer completo…» que solo se ve con el teclado; con el mouse o el dedo se sigue tocando la tarjeta).
+- **Meta:** Lighthouse 100 en las cuatro categorías, cero errores de accesibilidad, cero vulnerabilidades altas, cabeceras y TLS en A o A+. Los mínimos de `lighthouserc.json` son un piso: nunca se bajan sin permiso del usuario.
+- Si un flujo sale en rojo, corregirlo es prioridad. Nunca se «arregla» una revisión quitándola, bajando un mínimo o agregando una excepción sin revisarla y anotarla en «Falsos positivos».

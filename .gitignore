@@ -24,3 +24,5 @@ Thumbs.db
 
 # Documentos internos de la iglesia (la propuesta para los pastores no se publica)
 *.docx
+.claude/settings.local.json
+.serena/
