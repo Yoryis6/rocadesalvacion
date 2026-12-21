@@ -121,6 +121,9 @@ jobs:
             n="${p%.html}"
             [ "$n" = "404" ] && continue
             case " $PRIVADAS " in *" $n "*) continue;; esac
+            # Las páginas con noindex (privadas o en revisión) no van a los buscadores: no se les exige
+            # descripción ni canónica (2026-12-20, nueva-clave.html de san-diego).
+            grep -qiE '<meta[^>]+name="robots"[^>]+noindex' "$p" && continue
             grep -qiE '<html[^>]* lang="es' "$p" || { echo "::error file=$p::Falta lang=\"es\" en <html>"; falta=1; }
             grep -qiE '<title>[^<]{10,}</title>' "$p" || { echo "::error file=$p::Falta un título de al menos 10 caracteres"; falta=1; }
             grep -qiE '<meta[^>]+name="description"' "$p" || { echo "::error file=$p::Falta la descripción (meta description)"; falta=1; }
