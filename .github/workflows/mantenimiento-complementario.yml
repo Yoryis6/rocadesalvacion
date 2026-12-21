@@ -86,18 +86,33 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
+      # Se compila con las mismas variables que Vercel (vite.config.js, buscadores()): con
+      # SITIO_URL agrega canónicas y sitemap; con SITIO_PRIVADO=si (sitio en revisión de los
+      # pastores) pone noindex y robots.txt con «Disallow: /», y a propósito no hay sitemap ni
+      # canónicas (CLAUDE.md, 9/12/2026). Antes se compilaba sin ellas y la revisión fallaba.
       - name: Compilar el sitio
+        env:
+          SITIO_URL: ${{ vars.SITIO_URL }}
+          SITIO_PRIVADO: ${{ vars.SITIO_PRIVADO }}
         run: |
           if [ -f package.json ]; then npm ci && npm run build; else bash scripts/build-site.sh; fi
       - name: Revisar
         env:
-          SITIO: ${{ vars.SITIO_URL }}
+          SITIO: ${{ vars.SITIO_PRIVADO != 'si' && vars.SITIO_URL || '' }}
+          PRIVADO: ${{ vars.SITIO_PRIVADO }}
           PRIVADAS: ${{ vars.PAGINAS_PRIVADAS }}
         run: |
           shopt -s nullglob
           cd "$CARPETA_SITIO"
           falta=0
           [ -f robots.txt ] || { echo "::error::Falta robots.txt"; falta=1; }
+          if [ "$PRIVADO" = "si" ]; then
+            echo "::notice::Sitio en revisión (SITIO_PRIVADO=si): se exige noindex y no se revisan sitemap ni canónicas"
+            grep -qE '^Disallow: /$' robots.txt || { echo "::error::robots.txt debe llevar «Disallow: /» mientras el sitio es privado"; falta=1; }
+            for p in *.html; do
+              grep -qiE '<meta[^>]+name="robots"[^>]+noindex' "$p" || { echo "::error file=$p::Falta noindex mientras el sitio es privado"; falta=1; }
+            done
+          fi
           if [ -n "$SITIO" ]; then
             [ -f sitemap.xml ] || { echo "::error::Falta sitemap.xml"; falta=1; }
             [ -f sitemap.xml ] && ! grep -q "${SITIO%/}" sitemap.xml && { echo "::error::sitemap.xml no usa la dirección oficial ${SITIO}"; falta=1; }
