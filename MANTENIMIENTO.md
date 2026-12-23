@@ -21,9 +21,9 @@
 
 ## 3. Proceso automático (`.github/workflows/mantenimiento.yml`)
 
-- **En cada cambio:** HTML, enlaces rotos, seguridad del código (Semgrep), claves filtradas (Gitleaks), librerías vulnerables (Retire.js y npm).
-- **Cada lunes o a mano:** rendimiento (mínimo 90 y 95 en `lighthouserc.json`), cabeceras de seguridad, HTTPS, security.txt, TLS, intrusión pasiva (OWASP ZAP), RLS de Supabase y respaldo cifrado.
-- **Solo a mano:** intrusión activa (ataque simulado).
+- **En cada cambio:** HTML, enlaces rotos, que no se publiquen respaldos, claves ni documentos internos, seguridad del código (Semgrep), claves filtradas (Gitleaks), librerías vulnerables (Retire.js y npm).
+- **Cada lunes o a mano:** rendimiento (mínimo 90 y 95 en `lighthouserc.json`), cabeceras de seguridad, HTTPS, security.txt, archivos privados descargables (respaldos, `.git`, `.env`), nota de Mozilla Observatory (rojo por debajo de A, aviso si no es A+), TLS, intrusión pasiva (OWASP ZAP), RLS de Supabase y respaldo cifrado.
+- **Solo a mano:** intrusión activa (ataque simulado), mejor contra una **copia de pruebas** con `objetivo_activo` (si se deja vacía, ataca el sitio en vivo y avisa).
 - **Auditoría:** resumen de todo. Si algo falla, se abre **una sola** incidencia en GitHub (etiqueta `auditoria`); las fallas siguientes se agregan como comentario y, cuando todo vuelve a pasar en `main`, se cierra sola.
 - **Si faltan los secretos** `SUPABASE_DB_URL` o `RESPALDO_CLAVE`, la revisión de RLS y el respaldo **no se hacen** y el resumen lo avisa con ⚠️ (antes pasaban en verde sin hacer nada).
 
@@ -43,7 +43,7 @@ gh workflow run "Mantenimiento automatico"
 
 ```powershell
 gh workflow run "Mantenimiento automatico"
-gh workflow run "Mantenimiento automatico" -f escaneo_activo=true
+gh workflow run "Mantenimiento automatico" -f escaneo_activo=true -f objetivo_activo=https://direccion-de-la-copia
 gh run list --workflow "Mantenimiento automatico" --limit 5
 gh run view --web
 gh issue list
@@ -76,6 +76,7 @@ gpg -d respaldo.tar.gz.gpg > respaldo.tar.gz
 - [ ] Recuperar contraseña con un correo ajeno: no debe revelar si la cuenta existe.
 - [ ] Cerrar sesión y pulsar «atrás»: no deben verse datos.
 - [ ] Revisar Supabase → Advisors → Security y Performance.
+- [ ] Pentesting manual paso a paso (control de acceso entre dos cuentas, manipulación de valores, sesión, CSRF, mensajes de error y archivos): `docs/pruebas-seguridad.md`, sección 5.
 
 ## 7. Bitácora
 
