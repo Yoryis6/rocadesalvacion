@@ -1,6 +1,6 @@
 # Arquitectura del sistema — Iglesia Cristiana Roca de Salvación
 
-Resumen corto para orientarse. La fuente completa y obligatoria es `CLAUDE.md` (y su copia `AGENTS.md`, si existe); si algo de aquí no coincide, manda `CLAUDE.md`.
+Resumen corto para orientarse. La fuente completa y obligatoria es `CLAUDE.md`; si algo de aquí no coincide, manda `CLAUDE.md`.
 
 ## Qué es
 Sitio web oficial de la Iglesia Cristiana Roca de Salvación (Barranquilla). Informa horarios, prédicas y eventos, acoge a visitantes nuevos, recibe peticiones de oración y muestra ministerios, testimonios y cumpleaños. La mayoría entra desde el celular.

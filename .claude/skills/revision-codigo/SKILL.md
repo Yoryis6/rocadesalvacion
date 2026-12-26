@@ -27,6 +27,6 @@ Revisa los archivos nuevos o cambiados (`git diff` y `git status`) en este orden
    - Se respetan la paleta y las tipografías de `variables.css` (CLAUDE.md, 2.2); nada de colores sueltos.
    - Se ve bien en computador (1440 px), tableta (900 px) y celular (390 px), sin barra horizontal en celular.
 5. **Documentación**
-   - `CLAUDE.md` describe el cambio. Si existe `AGENTS.md`, quedó sincronizado con `CLAUDE.md` (hoy no existe: no se crea).
+   - `CLAUDE.md` describe el cambio.
 6. **Reporte final**
    - Primero los errores graves, luego las mejoras, cada uno con ruta del archivo y número de línea, en español sencillo.
